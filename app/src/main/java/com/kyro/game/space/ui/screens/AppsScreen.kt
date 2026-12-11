@@ -232,8 +232,8 @@ fun AppsScreen(
     if (showPermissionBlockedDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionBlockedDialog = false },
-            containerColor = Color(0xFF141724),
-            shape = RoundedCornerShape(22.dp),
+            containerColor = Color(0xFF181D26),
+            shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -256,7 +256,7 @@ fun AppsScreen(
                 Text(
                     text = strings.cannotAddGamesDesc,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFC0CDDE),
+                    color = Color(0xFFDCE1E8),
                     lineHeight = 20.sp
                 )
             },
@@ -272,7 +272,7 @@ fun AppsScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = KyroCyan,
-                        contentColor = Color(0xFF061424)
+                        contentColor = Color(0xFF0F1D2A)
                     )
                 ) {
                     Text(strings.btnConnectShizuku, fontWeight = FontWeight.Bold)
@@ -280,7 +280,7 @@ fun AppsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showPermissionBlockedDialog = false }) {
-                    Text(strings.btnClose, color = Color(0xFFA0A7BD))
+                    Text(strings.btnClose, color = Color(0xFF98A2AF))
                 }
             }
         )

@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.components
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -119,8 +121,8 @@ fun PlayBoostSettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
-        containerColor = Color(0xFF0D101A),
-        shape = RoundedCornerShape(24.dp),
+        containerColor = Color(0xFF0F1318),
+        shape = MaterialTheme.shapes.extraLarge,
         modifier = Modifier
             .fillMaxWidth(0.94f)
             .widthIn(max = responsive.dialogMaxWidth)
@@ -157,15 +159,14 @@ fun PlayBoostSettingsDialog(
                         Text(
                             text = strings.playBoostTitle,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 0.9.sp,
+                            fontWeight = FontWeight.Bold,
                             color = Color.White,
                             maxLines = 1
                         )
                         Text(
                             text = strings.playBoostSubtitle,
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF8E99B3),
+                            color = Color(0xFF98A2AF),
                             fontSize = 10.5.sp
                         )
                     }
@@ -177,9 +178,9 @@ fun PlayBoostSettingsDialog(
                     border = BorderStroke(1.dp, tierAccentColor.copy(alpha = 0.45f))
                 ) {
                     Text(
-                        text = activeTier.title.uppercase(),
+                        text = activeTier.title,
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = NoxDisplayFamily,
                         fontWeight = FontWeight.Bold,
                         color = tierAccentColor,
                         fontSize = 9.5.sp,
@@ -199,9 +200,8 @@ fun PlayBoostSettingsDialog(
                         text = strings.playBoostPresetHeader,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF8E99B3),
+                        color = Color(0xFF98A2AF),
                         fontSize = 10.sp,
-                        letterSpacing = 0.7.sp
                     )
 
                     Row(
@@ -247,7 +247,7 @@ fun PlayBoostSettingsDialog(
                         Text(
                             text = activeTier.subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFD5DCEC),
+                            color = Color(0xFFDCE1E8),
                             fontSize = 11.sp,
                             lineHeight = 15.sp,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
@@ -255,7 +255,7 @@ fun PlayBoostSettingsDialog(
                     }
                 }
 
-                HorizontalDivider(color = Color(0xFF1F263B))
+                HorizontalDivider(color = Color(0xFF20262F))
 
                 // 2. Scrollable 5-Stage Thermal-Safe Execution Checklist
                 Column(
@@ -274,9 +274,8 @@ fun PlayBoostSettingsDialog(
                             text = strings.playBoostStagesHeader,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF8E99B3),
+                            color = Color(0xFF98A2AF),
                             fontSize = 10.sp,
-                            letterSpacing = 0.7.sp
                         )
                         val count = listOf(
                             deepRamPurge,
@@ -288,7 +287,7 @@ fun PlayBoostSettingsDialog(
                         Text(
                             text = "$count/${PlayBoostConfig.TOTAL_STAGES} Active",
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = NoxDisplayFamily,
                             fontWeight = FontWeight.Bold,
                             color = tierAccentColor,
                             fontSize = 10.5.sp
@@ -349,7 +348,7 @@ fun PlayBoostSettingsDialog(
                     OutlinedButton(
                         onClick = onRestoreDefaults,
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, Color(0xFF2D354F)),
+                        border = BorderStroke(1.dp, Color(0xFF2A313C)),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -358,14 +357,14 @@ fun PlayBoostSettingsDialog(
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = null,
-                            tint = Color(0xFFA2AEC6),
+                            tint = Color(0xFF98A2AF),
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = strings.playBoostRestoreBtn,
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFA2AEC6),
+                            color = Color(0xFF98A2AF),
                             fontSize = 10.5.sp
                         )
                     }
@@ -417,7 +416,7 @@ fun PlayBoostSettingsDialog(
             ) {
                 Text(
                     text = strings.btnCancel,
-                    color = Color(0xFF8E99B3),
+                    color = Color(0xFF98A2AF),
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -436,10 +435,10 @@ private fun BoostTierChipCard(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) accentColor.copy(alpha = 0.16f) else Color(0xFF141826),
+        color = if (selected) accentColor.copy(alpha = 0.16f) else Color(0xFF181D26),
         border = BorderStroke(
             width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) accentColor else Color(0xFF232A40)
+            color = if (selected) accentColor else Color(0xFF20262F)
         ),
         modifier = modifier
     ) {
@@ -453,17 +452,17 @@ private fun BoostTierChipCard(
             Text(
                 text = tier.levelTag,
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = NoxDisplayFamily,
                 fontWeight = FontWeight.Bold,
-                color = if (selected) accentColor else Color(0xFF7B86A2),
+                color = if (selected) accentColor else Color(0xFF6B7584),
                 fontSize = 8.5.sp,
                 maxLines = 1
             )
             Text(
                 text = tier.title,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Black,
-                color = if (selected) Color.White else Color(0xFFB5BFD6),
+                fontWeight = FontWeight.Bold,
+                color = if (selected) Color.White else Color(0xFFDCE1E8),
                 fontSize = 11.5.sp,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
@@ -486,10 +485,10 @@ private fun BoostChecklistItemRow(
     Surface(
         onClick = { onCheckedChange(!checked) },
         shape = RoundedCornerShape(12.dp),
-        color = if (checked) Color(0xFF151B2C) else Color(0xFF101420),
+        color = if (checked) Color(0xFF181D26) else Color(0xFF0F1318),
         border = BorderStroke(
             width = 1.dp,
-            color = if (checked) accentColor.copy(alpha = 0.45f) else Color(0xFF1F263A)
+            color = if (checked) accentColor.copy(alpha = 0.45f) else Color(0xFF20262F)
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -508,14 +507,14 @@ private fun BoostChecklistItemRow(
                 colors = CheckboxDefaults.colors(
                     checkedColor = accentColor,
                     checkmarkColor = Color.Black,
-                    uncheckedColor = Color(0xFF535E7A)
+                    uncheckedColor = Color(0xFF6B7584)
                 ),
                 modifier = Modifier.size(22.dp)
             )
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (checked) accentColor else Color(0xFF687494),
+                tint = if (checked) accentColor else Color(0xFF6B7584),
                 modifier = Modifier.size(18.dp)
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -523,13 +522,13 @@ private fun BoostChecklistItemRow(
                     text = title,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (checked) Color.White else Color(0xFFAAB4CA),
+                    color = if (checked) Color.White else Color(0xFF98A2AF),
                     fontSize = 12.sp
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF818DA8),
+                    color = Color(0xFF98A2AF),
                     fontSize = 10.sp,
                     lineHeight = 13.5.sp
                 )

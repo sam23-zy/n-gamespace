@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
@@ -124,7 +126,7 @@ fun NetworkOptimizerScreen(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -174,11 +176,10 @@ fun NetworkOptimizerScreen(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
-                                        text = netState.activeTransport.label.uppercase(),
+                                        text = netState.activeTransport.label,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = pingColor,
-                                        letterSpacing = 0.6.sp,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -200,7 +201,7 @@ fun NetworkOptimizerScreen(
                                 Text(
                                     text = "IP: ${netState.activePingHost} • ${netState.privateDnsHostname}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxDisplayFamily,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 10.sp,
                                     maxLines = 1,
@@ -223,7 +224,7 @@ fun NetworkOptimizerScreen(
                                 Text(
                                     text = stats.pingMs?.let { "${it}ms" } ?: "N/A",
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     color = pingColor,
                                     maxLines = 1
                                 )
@@ -232,7 +233,6 @@ fun NetworkOptimizerScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 9.sp,
-                                    letterSpacing = 0.6.sp,
                                     maxLines = 1
                                 )
                             }
@@ -278,7 +278,7 @@ fun NetworkOptimizerScreen(
                     // Status Log Banner
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFF0E0E14),
+                        color = Color(0xFF0F1318),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -402,7 +402,7 @@ fun NetworkOptimizerScreen(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -429,7 +429,6 @@ fun NetworkOptimizerScreen(
                             text = "WI-FI & MOBILE DATA TUNING",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
                         )
                     }
 
@@ -621,7 +620,6 @@ fun NetworkOptimizerScreen(
                         text = "GAMING DNS SERVERS",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.6.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -823,7 +821,7 @@ private fun DnsResolverCard(
                     Text(
                         text = "${preset.primaryIp} • ${preset.secondaryIp} (${preset.privateDnsHostname})",
                         style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = NoxDisplayFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 10.sp,
                         maxLines = 1,
@@ -836,7 +834,7 @@ private fun DnsResolverCard(
                     Text(
                         text = benchmark.avgPingMs?.let { "Avg ${it}ms" } ?: "-- ms",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         color = pingColor
                     )
                     Text(

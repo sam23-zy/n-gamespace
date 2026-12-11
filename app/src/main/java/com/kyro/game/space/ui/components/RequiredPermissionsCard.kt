@@ -169,7 +169,7 @@ fun RequiredPermissionsCard(
         modifier = modifier
             .fillMaxWidth()
             .testTag("required_permissions_card"),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
@@ -199,7 +199,6 @@ fun RequiredPermissionsCard(
                         text = strings.reqPermissionsTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -341,7 +340,7 @@ private fun PermissionRowItem(
             .fillMaxWidth()
             .testTag("permission_item_${perm.id}"),
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFF1E1E26),
+        color = Color(0xFF1C222B),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
             MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)

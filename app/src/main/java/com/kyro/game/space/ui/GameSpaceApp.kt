@@ -55,6 +55,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -186,8 +188,7 @@ fun GameSpaceApp(
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontSize = responsive.topBarTitleSize
                             ),
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = if (responsive.isCompactWidth) 0.5.sp else 1.sp,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             color = MaterialTheme.colorScheme.onBackground
@@ -205,10 +206,20 @@ fun GameSpaceApp(
                 )
             },
             bottomBar = {
+                val navDividerColor = MaterialTheme.colorScheme.outlineVariant
                 NavigationBar(
                     containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 6.dp,
-                    modifier = Modifier.testTag("bottom_nav_bar")
+                    tonalElevation = 0.dp,
+                    modifier = Modifier
+                        .testTag("bottom_nav_bar")
+                        .drawBehind {
+                            drawLine(
+                                color = navDividerColor,
+                                start = Offset(0f, 0f),
+                                end = Offset(size.width, 0f),
+                                strokeWidth = 1.dp.toPx()
+                            )
+                        }
                 ) {
                     GameSpaceTab.entries.forEach { tab ->
                         val isSelected = currentTab == tab && activeSubScreen == ToolSubScreen.NONE
@@ -233,15 +244,18 @@ fun GameSpaceApp(
                             label = {
                                 Text(
                                     text = tabLabel,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedTextColor = KyroAccent,
-                                indicatorColor = KyroPrimary
+                                selectedIconColor = KyroAccent,
+                                selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                                indicatorColor = KyroPrimary.copy(alpha = 0.16f),
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             ),
                             modifier = Modifier.testTag("tab_${tab.name.lowercase()}")
                         )
@@ -410,8 +424,8 @@ fun GameSpaceApp(
         if (showExitDialog) {
             AlertDialog(
                 onDismissRequest = { showExitDialog = false },
-                containerColor = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(22.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                shape = MaterialTheme.shapes.extraLarge,
                 title = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -455,7 +469,7 @@ fun GameSpaceApp(
                             repository.deactivateTextureSessionOnExit()
                             (context as? Activity)?.finish()
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = KyroPrimary,
                             contentColor = Color.White

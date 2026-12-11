@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -100,7 +102,7 @@ import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-private val TextureSkyBlue = Color(0xFF56B4E9)
+private val TextureSkyBlue = Color(0xFF6BB8E8)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -198,7 +200,7 @@ fun TextureTunerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("gpu_compatibility_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -245,8 +247,7 @@ fun TextureTunerScreen(
                                 Text(
                                     text = "GPU & ANGLE DRIVER",
                                     style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 0.6.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -270,7 +271,7 @@ fun TextureTunerScreen(
                             Text(
                                 text = "${compat.gpuVendor} • ${compat.gpuRenderer}",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = NoxDisplayFamily,
                                 color = KyroCyan,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -368,7 +369,7 @@ fun TextureTunerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("texture_preview_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -468,9 +469,8 @@ fun TextureTunerScreen(
                                 Text(
                                     text = "BEFORE",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     color = Color.White,
-                                    letterSpacing = 0.8.sp,
                                     fontSize = 10.sp,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
@@ -494,9 +494,8 @@ fun TextureTunerScreen(
                                 Text(
                                     text = afterBadgeLabel,
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     color = if (isHoldingBefore) KyroOrange else TextureSkyBlue,
-                                    letterSpacing = 0.8.sp,
                                     fontSize = 10.sp,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
@@ -514,7 +513,7 @@ fun TextureTunerScreen(
                                 Text(
                                     text = "${config.filterModeLabel} • LOD $lodFormatted • ANGLE",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxDisplayFamily,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White.copy(alpha = 0.9f),
                                     fontSize = 9.sp,
@@ -526,7 +525,7 @@ fun TextureTunerScreen(
 
                             // Bottom-right "Hold: Before" button
                             Surface(
-                                shape = RoundedCornerShape(20.dp),
+                                shape = MaterialTheme.shapes.large,
                                 color = if (isHoldingBefore) {
                                     TextureSkyBlue
                                 } else {
@@ -573,7 +572,7 @@ fun TextureTunerScreen(
                     Surface(
                         onClick = { showTargetPickerDialog = true },
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0E0E15),
+                        color = Color(0xFF0F1318),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -683,7 +682,7 @@ fun TextureTunerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("texture_controls_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -707,7 +706,6 @@ fun TextureTunerScreen(
                                 text = "QUICK PRESETS",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
@@ -723,7 +721,7 @@ fun TextureTunerScreen(
 
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = Color(0xFF0C0E14),
+                            color = Color(0xFF0F1318),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -773,7 +771,7 @@ fun TextureTunerScreen(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (isSelected) {
-                                                    Color(0xFF061320)
+                                                    Color(0xFF0F1D2A)
                                                 } else {
                                                     MaterialTheme.colorScheme.onSurfaceVariant
                                                 },
@@ -832,9 +830,9 @@ fun TextureTunerScreen(
                             colors = SliderDefaults.colors(
                                 thumbColor = Color.White,
                                 activeTrackColor = TextureSkyBlue,
-                                inactiveTrackColor = Color(0xFF232836),
+                                inactiveTrackColor = Color(0xFF20262F),
                                 activeTickColor = Color.White,
-                                inactiveTickColor = Color(0xFF55607A)
+                                inactiveTickColor = Color(0xFF6B7584)
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1082,7 +1080,7 @@ fun TextureTunerScreen(
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = TextureSkyBlue,
-                                contentColor = Color(0xFF061320)
+                                contentColor = Color(0xFF0F1D2A)
                             ),
                             modifier = Modifier
                                 .weight(1f)
@@ -1098,7 +1096,7 @@ fun TextureTunerScreen(
                             Text(
                                 text = if (tunerState.isApplying) "Applying..." else "Save & Apply • ${requiredTextureEnergy}⚡",
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Black
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -1117,7 +1115,7 @@ fun TextureTunerScreen(
         AlertDialog(
             onDismissRequest = { showTargetPickerDialog = false },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(22.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -1427,7 +1425,7 @@ private fun FilterToggleCard(
     Surface(
         onClick = { onCheckedChange(!checked) },
         shape = RoundedCornerShape(14.dp),
-        color = Color(0xFF0E1017),
+        color = Color(0xFF0F1318),
         border = BorderStroke(
             width = 1.dp,
             color = if (checked) {
@@ -1467,7 +1465,7 @@ private fun FilterToggleCard(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color(0xFF061320),
+                    checkedThumbColor = Color(0xFF0F1D2A),
                     checkedTrackColor = TextureSkyBlue
                 )
             )

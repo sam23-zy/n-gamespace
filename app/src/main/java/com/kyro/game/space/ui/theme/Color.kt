@@ -2,27 +2,41 @@ package com.kyro.game.space.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Primary Dark Red & Crimson palette
-val KyroPrimary = Color(0xFFB3261E)
-val KyroPrimaryLight = Color(0xFFD32F2F)
-val KyroAccent = Color(0xFFFF384B)
-val KyroAccentDim = Color(0xFF8B1A14)
+/*
+ * NOX design tokens — "Graphite" palette.
+ *
+ * A cool blue-graphite base keeps long sessions easy on the eyes on OLED panels.
+ * Nox Red is the single brand color and is reserved for primary actions and the
+ * selected state. Green / amber / sky are semantic only: healthy, caution, data.
+ *
+ * Token names are kept from the original palette so every screen picks up the
+ * new values without code changes.
+ */
 
-// Background & Surfaces
-val KyroBackground = Color(0xFF101013)
-val KyroSurface = Color(0xFF18181D)
-val KyroSurfaceVariant = Color(0xFF22222A)
-val KyroSurfaceElevated = Color(0xFF2B2B36)
-val KyroOutline = Color(0xFF383844)
+// Brand — Nox Red
+val KyroPrimary = Color(0xFFD93C44)        // filled primary buttons, selected nav
+val KyroPrimaryLight = Color(0xFFEF5B61)   // pressed / hover tone
+val KyroAccent = Color(0xFFF0656A)         // brand color used on dark surfaces (text, icons)
+val KyroAccentDim = Color(0xFF3A171B)      // brand container
 
-// Text & Content
+// Background & surfaces (low → high elevation)
+val KyroBackground = Color(0xFF0B0E13)
+val KyroSurface = Color(0xFF12161D)
+val KyroSurfaceVariant = Color(0xFF181D26)
+val KyroSurfaceElevated = Color(0xFF20262F)
+val KyroOutline = Color(0xFF2A313C)
+val KyroOutlineVariant = Color(0xFF1F252E)
+
+// Text & content
 val KyroOnPrimary = Color(0xFFFFFFFF)
-val KyroOnBackground = Color(0xFFF2F2F5)
-val KyroOnSurface = Color(0xFFEDEDF2)
-val KyroOnSurfaceVariant = Color(0xFFA5A5B2)
+val KyroOnBackground = Color(0xFFE9EDF2)
+val KyroOnSurface = Color(0xFFE4E8EE)
+val KyroOnSurfaceVariant = Color(0xFF98A2AF)
+val KyroTextFaint = Color(0xFF6B7584)
 
-// Indicator Colors
-val KyroGreen = Color(0xFF00E676)
-val KyroOrange = Color(0xFFFF9100)
-val KyroBlue = Color(0xFF2979FF)
-val KyroCyan = Color(0xFF00E5FF)
+// Semantic indicators
+val KyroGreen = Color(0xFF3CCB8E)   // healthy, connected, applied
+val KyroOrange = Color(0xFFF2A93B)  // caution, warm temperature, pending
+val KyroBlue = Color(0xFF5B9DF5)    // links, secondary information
+val KyroCyan = Color(0xFF6BB8E8)    // data readouts and telemetry
+val KyroError = Color(0xFFFF6B6B)   // errors, overheating

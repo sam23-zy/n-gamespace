@@ -142,7 +142,7 @@ fun AdbCommandDialog(
                         .fillMaxWidth()
                         .heightIn(min = 120.dp, max = 220.dp),
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF0C0C0E)
+                    color = Color(0xFF0F1318)
                 ) {
                     Box(
                         modifier = Modifier
@@ -177,7 +177,7 @@ fun AdbCommandDialog(
                                             fontSize = 11.sp,
                                             lineHeight = 15.sp
                                         ),
-                                        color = Color(0xFFE0E0E0)
+                                        color = Color(0xFFDCE1E8)
                                     )
                                 }
                                 if (result!!.stderr.isNotBlank()) {

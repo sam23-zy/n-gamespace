@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.components
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -142,8 +144,8 @@ fun GameBoostDialog(
         onDismissRequest = {
             if (isCompleted) onDismiss()
         },
-        containerColor = Color(0xFF0F111A),
-        shape = RoundedCornerShape(24.dp),
+        containerColor = Color(0xFF0F1318),
+        shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier.testTag("game_boost_dialog"),
         title = null,
         text = {
@@ -174,10 +176,9 @@ fun GameBoostDialog(
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
-                            text = "${boostConfig.tier.title.uppercase()} • ${strings.gameBoostBadgeSuffix}",
+                            text = "${boostConfig.tier.title} · ${strings.gameBoostBadgeSuffix}",
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp,
+                            fontWeight = FontWeight.Bold,
                             color = tierColor,
                             fontSize = 10.sp
                         )
@@ -191,14 +192,14 @@ fun GameBoostDialog(
                         modifier = Modifier.size(86.dp),
                         strokeWidth = 4.dp,
                         color = tierColor,
-                        trackColor = Color(0xFF1E2235)
+                        trackColor = Color(0xFF20262F)
                     )
 
                     Surface(
                         modifier = Modifier
                             .size(58.dp)
                             .clip(RoundedCornerShape(16.dp)),
-                        color = Color(0xFF181C29)
+                        color = Color(0xFF181D26)
                     ) {
                         if (gameIcon != null) {
                             Image(
@@ -222,7 +223,7 @@ fun GameBoostDialog(
                     Text(
                         text = game.appName,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -231,7 +232,7 @@ fun GameBoostDialog(
                     Text(
                         text = "${(animatedProgress * 100).toInt()}% ${strings.gameBoostOptimizedSuffix}",
                         style = MaterialTheme.typography.titleMedium,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = NoxDisplayFamily,
                         fontWeight = FontWeight.Bold,
                         color = if (isCompleted) KyroGreen else tierColor,
                         fontSize = 14.sp
@@ -246,14 +247,14 @@ fun GameBoostDialog(
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp)),
                     color = tierColor,
-                    trackColor = Color(0xFF1A1F30)
+                    trackColor = Color(0xFF20262F)
                 )
 
                 // Current Action / Status readout
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF141724),
-                    border = BorderStroke(1.dp, Color(0xFF23283B)),
+                    color = Color(0xFF181D26),
+                    border = BorderStroke(1.dp, Color(0xFF20262F)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -278,8 +279,8 @@ fun GameBoostDialog(
                         Text(
                             text = statusText,
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.Monospace,
-                            color = Color(0xFFC0CDDE),
+                            fontFamily = NoxDisplayFamily,
+                            color = Color(0xFFDCE1E8),
                             fontSize = 11.sp,
                             lineHeight = 15.sp,
                             modifier = Modifier.weight(1f)
@@ -332,12 +333,12 @@ fun GameBoostDialog(
             OutlinedButton(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, Color(0xFF32374E)),
+                border = BorderStroke(1.dp, Color(0xFF2A313C)),
                 modifier = Modifier.testTag("boost_cancel_btn")
             ) {
                 Text(
                     text = strings.btnCancel,
-                    color = Color(0xFFA0A7BD)
+                    color = Color(0xFF98A2AF)
                 )
             }
         }
@@ -357,14 +358,14 @@ private fun BoostStepIndicator(
         Icon(
             imageVector = if (isPassed) Icons.Default.CheckCircle else Icons.Default.Speed,
             contentDescription = null,
-            tint = if (isPassed) KyroGreen else Color(0xFF454C68),
+            tint = if (isPassed) KyroGreen else Color(0xFF3A4250),
             modifier = Modifier.size(13.dp)
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (isPassed) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isPassed) Color.White else Color(0xFF6B7494),
+            color = if (isPassed) Color.White else Color(0xFF6B7584),
             fontSize = 11.sp
         )
     }

@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -137,7 +139,7 @@ fun ResolutionChangerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("resolution_changer_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -179,8 +181,7 @@ fun ResolutionChangerScreen(
                                 Text(
                                     text = "RESOLUTION CHANGER",
                                     style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 0.8.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
@@ -219,7 +220,7 @@ fun ResolutionChangerScreen(
                     // 10s Fail-Safe Protection Banner
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF0E0E14),
+                        color = Color(0xFF0F1318),
                         border = BorderStroke(1.dp, KyroCyan.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -263,12 +264,11 @@ fun ResolutionChangerScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 10.sp,
-                                    letterSpacing = 0.6.sp
                                 )
                                 Text(
                                     text = "$sliderWidth × $previewHeight",
                                     style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
@@ -290,7 +290,7 @@ fun ResolutionChangerScreen(
                                 Text(
                                     text = "Density: $previewDpi DPI",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxDisplayFamily,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 10.sp
                                 )
@@ -482,7 +482,6 @@ fun ResolutionChangerScreen(
                         text = "RECOMMENDED PRESETS FOR THIS PHONE",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.6.sp
                     )
                 }
             }
@@ -629,7 +628,7 @@ private fun ResolutionPresetCard(
                 Text(
                     text = "${preset.resolutionLabel} (${preset.scalePercent}% • ${preset.densityDpi} DPI)",
                     style = MaterialTheme.typography.labelSmall,
-                    fontFamily = FontFamily.Monospace,
+                    fontFamily = NoxDisplayFamily,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 10.sp
                 )
@@ -693,7 +692,7 @@ private fun ResolutionConfirmationDialog(
             dismissOnClickOutside = false
         ),
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -708,7 +707,7 @@ private fun ResolutionConfirmationDialog(
                         Text(
                             text = "${resState.countdownSeconds}s",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             color = KyroOrange
                         )
                     }

@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,8 +24,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,33 +48,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kyro.game.space.data.model.GameItem
-import com.kyro.game.space.ui.theme.KyroAccent
-import com.kyro.game.space.ui.theme.KyroCyan
 import com.kyro.game.space.ui.theme.KyroPrimary
+import com.kyro.game.space.ui.theme.KyroSurfaceVariant
 import com.kyro.game.space.ui.theme.appStrings
 import com.kyro.game.space.util.AppIconCache
 
 // Pre-allocated static brushes & shapes to avoid per-frame allocations while scrolling
-private val CardShape = RoundedCornerShape(20.dp)
-private val IconShape = RoundedCornerShape(11.dp)
-private val ButtonShape = RoundedCornerShape(10.dp)
+private val IconShape = RoundedCornerShape(12.dp)
 
-private val VerticalScrimBrush = Brush.verticalGradient(
-    colors = listOf(
-        Color(0x700A0A0E),
-        Color(0xAA0E0E14),
-        Color(0xE6101015)
-    )
-)
-
-private val HorizontalScrimBrush = Brush.horizontalGradient(
-    colors = listOf(
-        Color(0xB30A0A0E),
-        Color(0x380A0A0E),
-        Color(0xB30A0A0E)
-    )
+/** Fades the game's artwork into the card surface from right to left. */
+private val ArtworkFadeBrush = Brush.horizontalGradient(
+    0.0f to KyroSurfaceVariant,
+    0.55f to KyroSurfaceVariant.copy(alpha = 0.82f),
+    1.0f to KyroSurfaceVariant.copy(alpha = 0.35f)
 )
 
 @Composable
@@ -100,70 +85,50 @@ fun GameCard(
         }
     }
 
-    val cardBorder = remember {
-        BorderStroke(1.dp, Color(0x593A4256))
-    }
-
-    Card(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
             .testTag("game_card_${game.packageName}"),
-        shape = CardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF141419)
-        ),
-        border = cardBorder,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 118.dp)
-        ) {
-            // Background Artwork using direct draw alpha (no offscreen saveLayer allocation!)
+        Box(modifier = Modifier.fillMaxWidth()) {
+            // Artwork strip on the trailing side, faded into the surface.
             val iconBitmap = appIconImage
             if (iconBitmap != null) {
                 Image(
                     bitmap = iconBitmap,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    alpha = 0.36f,
+                    alpha = 0.30f,
                     filterQuality = FilterQuality.Low,
-                    modifier = Modifier.matchParentSize()
+                    modifier = Modifier
+                        .matchParentSize()
+                        .padding(start = 120.dp)
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(ArtworkFadeBrush)
                 )
             }
 
-            // Balanced Dark & Vignette Scrim
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(VerticalScrimBrush)
-            )
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(HorizontalScrimBrush)
-            )
-
-            // Content Foreground
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 118.dp)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.SpaceBetween
+                    .padding(start = 14.dp, end = 8.dp, top = 14.dp, bottom = 14.dp)
             ) {
-                // Top Row: App Icon, Name, and Remove Button
+                // Identity row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Crisp Front App Icon
                     Surface(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(48.dp)
                             .clip(IconShape),
-                        color = Color(0xFF22222A)
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest
                     ) {
                         if (iconBitmap != null) {
                             Image(
@@ -176,28 +141,27 @@ fun GameCard(
                             Icon(
                                 imageVector = Icons.Default.VideogameAsset,
                                 contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.padding(8.dp)
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(12.dp)
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = game.appName,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = game.formattedConfigSummary,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = KyroCyan,
-                            fontWeight = FontWeight.Medium,
+                            text = game.formattedConfigSummary.replace(" • ", " · "),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -205,42 +169,42 @@ fun GameCard(
 
                     IconButton(
                         onClick = onRemoveClick,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
                             contentDescription = "Remove from Home",
-                            tint = Color(0xFFA0A3AF),
-                            modifier = Modifier.size(18.dp)
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                // Bottom Row: Playtime / Last played & Compact Customize + Play Buttons
+                // Activity + actions
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(end = 6.dp)
+                            .padding(end = 8.dp)
                     ) {
                         Text(
-                            text = "${strings.cardTotalPrefix}: ${game.formattedPlaytime}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = KyroAccent,
+                            text = "${strings.cardTotalPrefix} ${game.formattedPlaytime}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${strings.cardLastPrefix}: ${game.formattedLastPlayed}",
+                            text = "${strings.cardLastPrefix} ${game.formattedLastPlayed}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFB5B7C2),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -248,65 +212,56 @@ fun GameCard(
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        // Customize / Settings Button
                         FilledTonalButton(
                             onClick = onCustomizeClick,
                             modifier = Modifier
-                                .height(32.dp)
+                                .height(36.dp)
                                 .testTag("customize_button_${game.packageName}"),
-                            shape = ButtonShape,
+                            shape = MaterialTheme.shapes.small,
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = Color(0xCC262632),
-                                contentColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = MaterialTheme.colorScheme.onSurface
                             ),
-                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Tune,
                                 contentDescription = "Customize Game Settings",
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(15.dp)
                             )
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = strings.btnTune,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
+                                style = MaterialTheme.typography.labelLarge,
                                 maxLines = 1
                             )
                         }
 
-                        // Compact Play Button
                         Button(
                             onClick = onPlayClick,
                             modifier = Modifier
-                                .height(32.dp)
+                                .height(36.dp)
                                 .testTag("play_button_${game.packageName}"),
-                            shape = ButtonShape,
+                            shape = MaterialTheme.shapes.small,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = KyroPrimary,
                                 contentColor = Color.White
                             ),
-                            contentPadding = PaddingValues(
-                                horizontal = 11.dp,
-                                vertical = 4.dp
-                            ),
+                            contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription = null,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(3.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = strings.btnPlay,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
-                                letterSpacing = 0.6.sp,
                                 maxLines = 1
                             )
                         }

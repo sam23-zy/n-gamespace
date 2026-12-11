@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -80,13 +81,13 @@ fun ConnectionStatusCard(
             .fillMaxWidth()
             .testTag("connection_status_card")
             .animateContentSize(),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -107,21 +108,12 @@ fun ConnectionStatusCard(
                         .weight(1f)
                         .padding(end = 8.dp)
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Cable,
-                                contentDescription = "Connection Engine",
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    NoxIconTile(
+                        icon = Icons.Default.Cable,
+                        tint = statusColor,
+                        contentDescription = "Connection Engine"
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = when (overview.method) {
@@ -145,40 +137,16 @@ fun ConnectionStatusCard(
                 }
 
                 // Status Badge
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = statusColor.copy(alpha = 0.15f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(
-                            horizontal = if (responsive.isCompactWidth) 8.dp else 10.dp,
-                            vertical = 5.dp
-                        ),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(statusColor)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = when (overview.status) {
-                                ConnectionStatus.CONNECTED -> strings.statusConnected
-                                ConnectionStatus.CONNECTING -> strings.statusConnecting
-                                ConnectionStatus.PERMISSION_REQUIRED -> strings.statusPermission
-                                ConnectionStatus.DISCONNECTED -> strings.statusDisconnected
-                                ConnectionStatus.ERROR -> strings.statusError
-                            },
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = statusColor,
-                            letterSpacing = 0.5.sp,
-                            maxLines = 1
-                        )
-                    }
-                }
+                NoxStatusPill(
+                    label = when (overview.status) {
+                        ConnectionStatus.CONNECTED -> strings.statusConnected
+                        ConnectionStatus.CONNECTING -> strings.statusConnecting
+                        ConnectionStatus.PERMISSION_REQUIRED -> strings.statusPermission
+                        ConnectionStatus.DISCONNECTED -> strings.statusDisconnected
+                        ConnectionStatus.ERROR -> strings.statusError
+                    },
+                    color = statusColor
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -186,11 +154,11 @@ fun ConnectionStatusCard(
             // Details Box
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF1E1E26),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.background.copy(alpha = 0.55f),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
                 )
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -264,16 +232,16 @@ fun ConnectionStatusCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ElevatedButton(
+                Button(
                     onClick = onReconnect,
                     modifier = Modifier
                         .weight(1f)
                         .testTag("reconnect_button"),
-                    colors = ButtonDefaults.elevatedButtonColors(
+                    colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.small,
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                 ) {
                     Icon(
@@ -296,7 +264,7 @@ fun ConnectionStatusCard(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("grant_shizuku_button"),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                     ) {
                         Text(
@@ -312,7 +280,7 @@ fun ConnectionStatusCard(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("setup_adb_daemon_button"),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                     ) {
                         Text(
@@ -328,7 +296,7 @@ fun ConnectionStatusCard(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("grant_root_button"),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                     ) {
                         Text(
@@ -344,7 +312,7 @@ fun ConnectionStatusCard(
                         modifier = Modifier
                             .weight(1f)
                             .testTag("terminal_test_button"),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.small,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 10.dp)
                     ) {
                         Icon(

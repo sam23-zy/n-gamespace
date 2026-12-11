@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -246,15 +247,14 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.Default.SportsEsports,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(if (responsive.isCompactWidth) 19.dp else 22.dp)
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(if (responsive.isCompactWidth) 18.dp else 20.dp)
                     )
-                    Spacer(modifier = Modifier.size(6.dp))
+                    Spacer(modifier = Modifier.size(8.dp))
                     Text(
                         text = strings.myGamesTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = if (responsive.isCompactWidth) 0.4.sp else 0.8.sp,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1
                     )
                 }
@@ -266,11 +266,11 @@ fun HomeScreen(
                     // Play Auto-Boost Settings Button
                     Surface(
                         onClick = { showPlayBoostSettingsDialog = true },
-                        shape = RoundedCornerShape(12.dp),
-                        color = tierBadgeColor.copy(alpha = 0.14f),
+                        shape = CircleShape,
+                        color = tierBadgeColor.copy(alpha = 0.12f),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            tierBadgeColor.copy(alpha = 0.45f)
+                            tierBadgeColor.copy(alpha = 0.30f)
                         ),
                         modifier = Modifier.testTag("open_play_boost_settings_btn")
                     ) {
@@ -290,10 +290,9 @@ fun HomeScreen(
                             )
                             Text(
                                 text = playBoostConfig.tier.title,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = if (responsive.isCompactWidth) 10.5.sp else 11.sp,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.SemiBold,
                                 maxLines = 1
                             )
                             Icon(
@@ -306,12 +305,12 @@ fun HomeScreen(
                     }
 
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = CircleShape,
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
                             text = "${homeGames.size} ${strings.titlesSuffix}",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(
                                 horizontal = if (responsive.isCompactWidth) 8.dp else 10.dp,
@@ -331,13 +330,13 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("empty_games_card"),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant
                     ),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                        MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
@@ -525,8 +524,8 @@ fun HomeScreen(
     showPermissionBlockedDialog?.let { message ->
         AlertDialog(
             onDismissRequest = { showPermissionBlockedDialog = null },
-            containerColor = Color(0xFF141724),
-            shape = RoundedCornerShape(22.dp),
+            containerColor = Color(0xFF181D26),
+            shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -549,7 +548,7 @@ fun HomeScreen(
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFC0CDDE),
+                    color = Color(0xFFDCE1E8),
                     lineHeight = 20.sp
                 )
             },
@@ -565,7 +564,7 @@ fun HomeScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = KyroCyan,
-                        contentColor = Color(0xFF061424)
+                        contentColor = Color(0xFF0F1D2A)
                     )
                 ) {
                     Text(strings.btnConnectShizuku, fontWeight = FontWeight.Bold)
@@ -573,7 +572,7 @@ fun HomeScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showPermissionBlockedDialog = null }) {
-                    Text(strings.btnClose, color = Color(0xFFA0A7BD))
+                    Text(strings.btnClose, color = Color(0xFF98A2AF))
                 }
             }
         )

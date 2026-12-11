@@ -176,7 +176,7 @@ fun GameCustomizeDialog(
             .scale(enterScale)
             .alpha(enterAlpha),
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(22.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -234,14 +234,13 @@ fun GameCustomizeDialog(
                             Icon(
                                 imageVector = Icons.Default.Android,
                                 contentDescription = null,
-                                tint = Color(0xFF00E676),
+                                tint = Color(0xFF3CCB8E),
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = "ANDROID ENGINE TARGET",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -349,7 +348,6 @@ fun GameCustomizeDialog(
                             text = "OPTIMIZATION MODE",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -436,7 +434,6 @@ fun GameCustomizeDialog(
                                 text = "RESOLUTION DOWNSCALE",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
@@ -518,15 +515,14 @@ fun GameCustomizeDialog(
                                 text = "FPS LIMIT",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFF00E676).copy(alpha = 0.14f),
-                            border = BorderStroke(1.dp, Color(0xFF00E676).copy(alpha = 0.35f))
+                            color = Color(0xFF3CCB8E).copy(alpha = 0.14f),
+                            border = BorderStroke(1.dp, Color(0xFF3CCB8E).copy(alpha = 0.35f))
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -536,14 +532,14 @@ fun GameCustomizeDialog(
                                 Icon(
                                     imageVector = Icons.Default.Memory,
                                     contentDescription = null,
-                                    tint = Color(0xFF00E676),
+                                    tint = Color(0xFF3CCB8E),
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
                                     text = "Max Support: $maxDeviceFps FPS",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF00E676),
+                                    color = Color(0xFF3CCB8E),
                                     fontSize = 10.sp
                                 )
                             }

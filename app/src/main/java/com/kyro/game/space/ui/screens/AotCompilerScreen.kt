@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -208,8 +210,8 @@ fun AotCompilerScreen(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF141826)),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF181D26)),
                 border = BorderStroke(1.dp, KyroGreen.copy(alpha = 0.35f))
             ) {
                 Column(
@@ -266,7 +268,7 @@ fun AotCompilerScreen(
                             Text(
                                 text = if (requiredEnergy == 0) "FREE (0⚡)" else "${requiredEnergy}⚡",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = NoxDisplayFamily,
                                 fontWeight = FontWeight.Bold,
                                 color = KyroGreen,
                                 fontSize = 11.sp,
@@ -278,7 +280,7 @@ fun AotCompilerScreen(
                     Text(
                         text = "Standard Android games translate DEX code on-the-fly (JIT) during matches, causing sudden frame drops when new skills or effects appear. AOT Compilation pre-compiles game code into 100% native ARM64 machine instructions before you play.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFB8C2D8),
+                        color = Color(0xFFDCE1E8),
                         lineHeight = 17.sp
                     )
                 }
@@ -289,7 +291,7 @@ fun AotCompilerScreen(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -319,14 +321,13 @@ fun AotCompilerScreen(
                             Text(
                                 text = "1. SELECT TARGET GAME",
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 0.6.sp
+                                fontWeight = FontWeight.Bold,
                             )
                         }
                         Text(
                             text = "Cost: 15⚡",
                             style = MaterialTheme.typography.labelSmall,
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = NoxDisplayFamily,
                             fontWeight = FontWeight.Bold,
                             color = KyroCyan,
                             fontSize = 11.sp
@@ -337,7 +338,7 @@ fun AotCompilerScreen(
                     Surface(
                         onClick = { showTargetPickerDialog = true },
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF0E0E15),
+                        color = Color(0xFF0F1318),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -440,16 +441,15 @@ fun AotCompilerScreen(
                                 text = "GAME AOT COMPILATION STATUS",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF8E99B3),
+                                color = Color(0xFF98A2AF),
                                 fontSize = 10.sp,
-                                letterSpacing = 0.6.sp
                             )
 
                             if (displayGames.size > 4) {
                                 Surface(
                                     onClick = { showAllGamesStatus = !showAllGamesStatus },
                                     shape = RoundedCornerShape(6.dp),
-                                    color = Color(0xFF151D2E)
+                                    color = Color(0xFF181D26)
                                 ) {
                                     Text(
                                         text = if (showAllGamesStatus) "Compact (${displayGames.size})" else "Show All (${displayGames.size})",
@@ -475,23 +475,23 @@ fun AotCompilerScreen(
                                     gameStatus == GameAotStatus.FULL_SPEED -> KyroCyan
                                     gameStatus == GameAotStatus.FAILED -> KyroAccent
                                     gameStatus == GameAotStatus.RESET_DEFAULT -> KyroOrange
-                                    else -> Color(0xFF8E99B3)
+                                    else -> Color(0xFF98A2AF)
                                 }
 
                                 Surface(
                                     onClick = { repository.selectAotTargetPackage(game.packageName) },
                                     shape = RoundedCornerShape(10.dp),
                                     color = if (aotState.selectedTargetPackage == game.packageName) {
-                                        Color(0xFF151D2E)
+                                        Color(0xFF181D26)
                                     } else {
-                                        Color(0xFF10131D)
+                                        Color(0xFF0F1318)
                                     },
                                     border = BorderStroke(
                                         1.dp,
                                         if (aotState.selectedTargetPackage == game.packageName) {
                                             KyroCyan.copy(alpha = 0.45f)
                                         } else {
-                                            Color(0xFF1E2436)
+                                            Color(0xFF20262F)
                                         }
                                     ),
                                     modifier = Modifier.fillMaxWidth()
@@ -534,7 +534,7 @@ fun AotCompilerScreen(
                                             Text(
                                                 text = if (isBeingCompiled) "Compiling..." else gameStatus.shortBadge,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                fontFamily = FontFamily.Monospace,
+                                                fontFamily = NoxDisplayFamily,
                                                 fontWeight = FontWeight.Bold,
                                                 color = statusColor,
                                                 fontSize = 9.5.sp,
@@ -554,7 +554,7 @@ fun AotCompilerScreen(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -579,8 +579,7 @@ fun AotCompilerScreen(
                         Text(
                             text = "2. SELECT AOT COMPILATION MODE",
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 0.6.sp
+                            fontWeight = FontWeight.Bold,
                         )
                     }
 
@@ -595,10 +594,10 @@ fun AotCompilerScreen(
                         Surface(
                             onClick = { repository.selectAotCompileMode(mode) },
                             shape = RoundedCornerShape(14.dp),
-                            color = if (isSelected) Color(0xFF151D2E) else Color(0xFF121520),
+                            color = if (isSelected) Color(0xFF181D26) else Color(0xFF181D26),
                             border = BorderStroke(
                                 width = if (isSelected) 1.5.dp else 1.dp,
-                                color = if (isSelected) modeAccent else Color(0xFF23293E)
+                                color = if (isSelected) modeAccent else Color(0xFF20262F)
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -621,12 +620,12 @@ fun AotCompilerScreen(
                                         text = mode.title,
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isSelected) Color.White else Color(0xFFC5CEE0)
+                                        color = if (isSelected) Color.White else Color(0xFFDCE1E8)
                                     )
                                     Text(
                                         text = mode.description,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color(0xFF8B96B0),
+                                        color = Color(0xFF98A2AF),
                                         fontSize = 11.sp,
                                         lineHeight = 15.sp
                                     )
@@ -664,7 +663,7 @@ fun AotCompilerScreen(
                                 Text(
                                     text = "${(aotState.progress * 100).toInt()}%",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxDisplayFamily,
                                     fontWeight = FontWeight.Bold,
                                     color = KyroGreen
                                 )
@@ -676,7 +675,7 @@ fun AotCompilerScreen(
                                     .height(6.dp)
                                     .clip(RoundedCornerShape(3.dp)),
                                 color = KyroGreen,
-                                trackColor = Color(0xFF1B2234)
+                                trackColor = Color(0xFF20262F)
                             )
                         }
                     }
@@ -708,7 +707,7 @@ fun AotCompilerScreen(
                         Text(
                             text = btnText,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Black,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -728,7 +727,7 @@ fun AotCompilerScreen(
         AlertDialog(
             onDismissRequest = { showTargetPickerDialog = false },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(22.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -863,7 +862,7 @@ fun AotCompilerScreen(
                             GameAotStatus.FULL_SPEED -> KyroCyan
                             GameAotStatus.FAILED -> KyroAccent
                             GameAotStatus.RESET_DEFAULT -> KyroOrange
-                            GameAotStatus.NOT_COMPILED -> Color(0xFF94A0B8)
+                            GameAotStatus.NOT_COMPILED -> Color(0xFF98A2AF)
                         }
 
                         Surface(
@@ -918,7 +917,7 @@ fun AotCompilerScreen(
                                             Text(
                                                 text = gameAotStatus.shortBadge,
                                                 style = MaterialTheme.typography.labelSmall,
-                                                fontFamily = FontFamily.Monospace,
+                                                fontFamily = NoxDisplayFamily,
                                                 fontWeight = FontWeight.Bold,
                                                 color = badgeColor,
                                                 fontSize = 8.5.sp,

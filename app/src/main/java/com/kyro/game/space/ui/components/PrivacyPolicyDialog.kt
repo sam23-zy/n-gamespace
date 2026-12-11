@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.components
 
+import com.kyro.game.space.ui.theme.NoxSansFamily
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -103,8 +105,8 @@ fun PrivacyPolicyDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF0D101A),
-        shape = RoundedCornerShape(24.dp),
+        containerColor = Color(0xFF0F1318),
+        shape = MaterialTheme.shapes.extraLarge,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -129,14 +131,13 @@ fun PrivacyPolicyDialog(
                     Text(
                         text = "PRIVACY POLICY",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.1.sp,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                     Text(
                         text = "NOX - Game Space",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF8E99B3),
+                        color = Color(0xFF98A2AF),
                         fontSize = 11.sp
                     )
                 }
@@ -149,8 +150,8 @@ fun PrivacyPolicyDialog(
                 // Top Quick Summary Badge
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF14192A),
-                    border = BorderStroke(1.dp, Color(0xFF242C44)),
+                    color = Color(0xFF181D26),
+                    border = BorderStroke(1.dp, Color(0xFF20262F)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -179,8 +180,8 @@ fun PrivacyPolicyDialog(
                 // Scrollable & Selectable Policy Text Area
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF080A12),
-                    border = BorderStroke(1.dp, Color(0xFF1D2336)),
+                    color = Color(0xFF0F1318),
+                    border = BorderStroke(1.dp, Color(0xFF20262F)),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 330.dp)
@@ -195,11 +196,11 @@ fun PrivacyPolicyDialog(
                             Text(
                                 text = NOX_PRIVACY_POLICY_TEXT,
                                 style = MaterialTheme.typography.bodySmall.copy(
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxSansFamily,
                                     fontSize = 11.sp,
                                     lineHeight = 16.5.sp
                                 ),
-                                color = Color(0xFFD3DAE8)
+                                color = Color(0xFFDCE1E8)
                             )
                         }
                     }
@@ -219,7 +220,7 @@ fun PrivacyPolicyDialog(
                         }
                     },
                     shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFF14192A),
+                    color = Color(0xFF181D26),
                     border = BorderStroke(1.dp, KyroCyan.copy(alpha = 0.35f)),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -236,7 +237,7 @@ fun PrivacyPolicyDialog(
                             Text(
                                 text = "PRIVACY CONTACT",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF8E99B3),
+                                color = Color(0xFF98A2AF),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 9.5.sp
                             )
@@ -244,7 +245,7 @@ fun PrivacyPolicyDialog(
                                 Text(
                                     text = "kyrostudios23@gmail.com",
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxSansFamily,
                                     fontWeight = FontWeight.Bold,
                                     color = KyroCyan
                                 )
@@ -312,7 +313,7 @@ fun PrivacyPolicyDialog(
                 ) {
                     Text(
                         "Close",
-                        color = Color(0xFF8E99B3),
+                        color = Color(0xFF98A2AF),
                         fontWeight = FontWeight.SemiBold
                     )
                 }

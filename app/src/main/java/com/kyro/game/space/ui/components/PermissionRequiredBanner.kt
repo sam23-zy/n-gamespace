@@ -58,7 +58,7 @@ fun PermissionRequiredBanner(
         modifier = modifier
             .fillMaxWidth()
             .testTag("permission_required_banner"),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = Color(0xFF1E140C)
         ),
@@ -99,8 +99,7 @@ fun PermissionRequiredBanner(
                         Text(
                             text = strings.bannerFeaturesLocked,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 0.8.sp,
+                            fontWeight = FontWeight.Bold,
                             color = KyroOrange
                         )
                         Surface(
@@ -139,7 +138,7 @@ fun PermissionRequiredBanner(
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = KyroCyan,
-                        contentColor = Color(0xFF061424)
+                        contentColor = Color(0xFF0F1D2A)
                     ),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier.height(34.dp)

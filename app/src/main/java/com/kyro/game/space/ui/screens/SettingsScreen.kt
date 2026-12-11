@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -135,7 +137,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("execution_method_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -159,7 +161,6 @@ fun SettingsScreen(
                             text = strings.settingsExecEngineTitle,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
@@ -330,7 +331,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("floating_hud_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -419,7 +420,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("general_settings_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -438,7 +439,6 @@ fun SettingsScreen(
                         text = strings.settingsGeneralTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
@@ -479,7 +479,7 @@ fun SettingsScreen(
                             border = BorderStroke(1.dp, KyroCyan.copy(alpha = 0.4f))
                         ) {
                             Text(
-                                text = currentLanguage.label.uppercase(),
+                                text = currentLanguage.label,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = KyroCyan,
                                 fontWeight = FontWeight.Bold,
@@ -514,7 +514,7 @@ fun SettingsScreen(
                                             ).show()
                                         },
                                         shape = RoundedCornerShape(12.dp),
-                                        color = if (isSelected) KyroCyan.copy(alpha = 0.16f) else Color(0xFF1E1E26),
+                                        color = if (isSelected) KyroCyan.copy(alpha = 0.16f) else Color(0xFF1C222B),
                                         border = BorderStroke(
                                             1.dp,
                                             if (isSelected) KyroCyan else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
@@ -719,7 +719,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("google_play_update_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -766,7 +766,6 @@ fun SettingsScreen(
                                     text = strings.settingsUpdateTitle,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.5.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -985,7 +984,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("google_play_rating_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -1015,14 +1014,14 @@ fun SettingsScreen(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = Color(0xFFFFB300).copy(alpha = 0.18f),
+                                color = Color(0xFFF2A93B).copy(alpha = 0.18f),
                                 modifier = Modifier.size(40.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Default.Star,
                                         contentDescription = "Rating",
-                                        tint = Color(0xFFFFB300),
+                                        tint = Color(0xFFF2A93B),
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
@@ -1032,7 +1031,6 @@ fun SettingsScreen(
                                     text = strings.settingsRatingTitle,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = 0.5.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -1048,14 +1046,14 @@ fun SettingsScreen(
 
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFFFFB300).copy(alpha = 0.16f),
-                            border = BorderStroke(1.dp, Color(0xFFFFB300).copy(alpha = 0.45f))
+                            color = Color(0xFFF2A93B).copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, Color(0xFFF2A93B).copy(alpha = 0.45f))
                         ) {
                             Text(
                                 text = "5.0 ★ PLAY STORE",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFFFB300),
+                                color = Color(0xFFF2A93B),
                                 fontSize = 10.sp,
                                 maxLines = 1,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1068,8 +1066,8 @@ fun SettingsScreen(
                     // Rating Stars visual showcase
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF141724),
-                        border = BorderStroke(1.dp, Color(0xFF262C40)),
+                        color = Color(0xFF181D26),
+                        border = BorderStroke(1.dp, Color(0xFF20262F)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -1085,7 +1083,7 @@ fun SettingsScreen(
                                     Icon(
                                         imageVector = Icons.Default.Star,
                                         contentDescription = "Star",
-                                        tint = Color(0xFFFFB300),
+                                        tint = Color(0xFFF2A93B),
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
@@ -1100,7 +1098,7 @@ fun SettingsScreen(
                             Text(
                                 text = strings.settingsRatingBody,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFA6B0C3),
+                                color = Color(0xFF98A2AF),
                                 textAlign = TextAlign.Center,
                                 lineHeight = 16.sp
                             )
@@ -1126,7 +1124,7 @@ fun SettingsScreen(
                                 .testTag("rate_app_inapp_btn"),
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFB300))
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF2A93B))
                         ) {
                             Icon(imageVector = Icons.Default.Star, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -1169,7 +1167,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("about_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -1215,7 +1213,7 @@ fun SettingsScreen(
                                 Text(
                                     text = "NOX - Game Space",
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
@@ -1253,7 +1251,7 @@ fun SettingsScreen(
                     Surface(
                         onClick = { showPrivacyDialog = true },
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF161A28),
+                        color = Color(0xFF181D26),
                         border = BorderStroke(1.dp, KyroCyan.copy(alpha = 0.35f)),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1295,7 +1293,7 @@ fun SettingsScreen(
                                     Text(
                                         text = strings.aboutPrivacySubtitle,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF8E99B3),
+                                        color = Color(0xFF98A2AF),
                                         fontSize = 11.sp
                                     )
                                 }
@@ -1398,7 +1396,7 @@ private fun AppInfoDetailRow(
             text = value,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = NoxDisplayFamily,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(0.58f)
         )
@@ -1413,7 +1411,7 @@ private fun ExecutionOptionRow(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val containerBg = if (selected) Color(0xFF2A1517) else Color(0xFF1E1E26)
+    val containerBg = if (selected) Color(0xFF2A1517) else Color(0xFF1C222B)
     val borderColor = if (selected) {
         MaterialTheme.colorScheme.primary
     } else {

@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.components
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.app.Activity
 import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -87,7 +89,7 @@ fun NoxEnergyBadge(
     val isTampered by NoxEnergyManager.isTampered
 
     val badgeColor = when {
-        isTampered || energy < 0 -> Color(0xFFFF3366)
+        isTampered || energy < 0 -> Color(0xFFF0656A)
         energy < 20 -> KyroOrange
         energy < 60 -> KyroCyan
         else -> KyroGreen
@@ -95,15 +97,15 @@ fun NoxEnergyBadge(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        color = badgeColor.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.5f)),
+        shape = androidx.compose.foundation.shape.CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier.testTag("nox_energy_badge")
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(start = 9.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Icon(
                 imageVector = if (isTampered || energy < 0) Icons.Default.Warning else Icons.Default.Bolt,
@@ -113,11 +115,9 @@ fun NoxEnergyBadge(
             )
             Text(
                 text = if (isTampered || energy < 0) "PENALTY: $energy" else "$energy/${NoxEnergyManager.MAX_ENERGY}",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
-                color = badgeColor,
-                fontSize = 11.sp,
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = NoxDisplayFamily,
+                color = if (isTampered || energy < 0) badgeColor else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1
             )
         }
@@ -182,8 +182,8 @@ fun NoxEnergyTopUpDialog(
         modifier = Modifier
             .fillMaxWidth(0.94f)
             .widthIn(max = responsive.dialogMaxWidth),
-        containerColor = Color(0xFF0C0E17),
-        shape = RoundedCornerShape(26.dp),
+        containerColor = Color(0xFF0F1318),
+        shape = MaterialTheme.shapes.extraLarge,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -191,10 +191,10 @@ fun NoxEnergyTopUpDialog(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = (if (isTampered || energy < 0) Color(0xFFFF3366) else KyroCyan).copy(alpha = 0.18f),
+                    color = (if (isTampered || energy < 0) Color(0xFFF0656A) else KyroCyan).copy(alpha = 0.18f),
                     border = BorderStroke(
                         1.5.dp,
-                        (if (isTampered || energy < 0) Color(0xFFFF3366) else KyroCyan).copy(alpha = 0.6f)
+                        (if (isTampered || energy < 0) Color(0xFFF0656A) else KyroCyan).copy(alpha = 0.6f)
                     ),
                     modifier = Modifier
                         .size(44.dp)
@@ -204,7 +204,7 @@ fun NoxEnergyTopUpDialog(
                         Icon(
                             imageVector = if (isTampered || energy < 0) Icons.Default.Warning else Icons.Default.Bolt,
                             contentDescription = null,
-                            tint = if (isTampered || energy < 0) Color(0xFFFF3366) else KyroCyan,
+                            tint = if (isTampered || energy < 0) Color(0xFFF0656A) else KyroCyan,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -214,14 +214,13 @@ fun NoxEnergyTopUpDialog(
                     Text(
                         text = if (isTampered || energy < 0) strings.energyTamperTitle else strings.energyVaultTitle,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.2.sp,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                     Text(
                         text = if (isTampered || energy < 0) strings.energyTamperAlertTitle else strings.energyVaultSubtitle,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF8E99B3),
+                        color = Color(0xFF98A2AF),
                         fontSize = 11.sp
                     )
                 }
@@ -238,8 +237,8 @@ fun NoxEnergyTopUpDialog(
                 if (isTampered || energy < 0) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0x2BFF3366),
-                        border = BorderStroke(1.dp, Color(0xFFFF3366))
+                        color = Color(0x2BF0656A),
+                        border = BorderStroke(1.dp, Color(0xFFF0656A))
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
@@ -252,20 +251,20 @@ fun NoxEnergyTopUpDialog(
                                 Icon(
                                     imageVector = Icons.Default.Security,
                                     contentDescription = null,
-                                    tint = Color(0xFFFF3366),
+                                    tint = Color(0xFFF0656A),
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
                                     text = strings.energyTamperAlertTitle,
                                     style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color(0xFFFF3366)
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFF0656A)
                                 )
                             }
                             Text(
                                 text = strings.energyTamperDesc,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFFE2E8F0),
+                                color = Color(0xFFDCE1E8),
                                 lineHeight = 16.sp
                             )
                         }
@@ -274,7 +273,7 @@ fun NoxEnergyTopUpDialog(
                     // Futuristic Energy Gauge Card
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFF131726),
+                        color = Color(0xFF181D26),
                         border = BorderStroke(1.dp, KyroCyan.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -296,23 +295,22 @@ fun NoxEnergyTopUpDialog(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF8E99B3),
-                                        letterSpacing = 0.8.sp
+                                        color = Color(0xFF98A2AF),
                                     )
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = "$energy",
                                             style = MaterialTheme.typography.headlineMedium,
-                                            fontWeight = FontWeight.Black,
-                                            fontFamily = FontFamily.Monospace,
+                                            fontWeight = FontWeight.Bold,
+                                            fontFamily = NoxDisplayFamily,
                                             color = KyroCyan
                                         )
                                         Text(
                                             text = " / ${NoxEnergyManager.MAX_ENERGY} ⚡",
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
-                                            fontFamily = FontFamily.Monospace,
-                                            color = Color(0xFF7683A3)
+                                            fontFamily = NoxDisplayFamily,
+                                            color = Color(0xFF6B7584)
                                         )
                                     }
                                 }
@@ -339,7 +337,7 @@ fun NoxEnergyTopUpDialog(
                                     .fillMaxWidth()
                                     .height(12.dp)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(Color(0xFF1E2438))
+                                    .background(Color(0xFF20262F))
                             ) {
                                 Box(
                                     modifier = Modifier
@@ -348,7 +346,7 @@ fun NoxEnergyTopUpDialog(
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(
                                             Brush.horizontalGradient(
-                                                colors = listOf(KyroCyan, Color(0xFF00E676))
+                                                colors = listOf(KyroCyan, Color(0xFF3CCB8E))
                                             )
                                         )
                                 )
@@ -362,13 +360,13 @@ fun NoxEnergyTopUpDialog(
                                     text = strings.energyEmptyLabel,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontSize = 9.sp,
-                                    color = Color(0xFF6B7280)
+                                    color = Color(0xFF6B7584)
                                 )
                                 Text(
                                     text = "${strings.energyInitialLabel}: ${NoxEnergyManager.INITIAL_ENERGY}⚡",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontSize = 9.sp,
-                                    color = Color(0xFF8E99B3)
+                                    color = Color(0xFF98A2AF)
                                 )
                                 Text(
                                     text = "${strings.energyMaxLabel}: ${NoxEnergyManager.MAX_ENERGY}⚡",
@@ -383,8 +381,8 @@ fun NoxEnergyTopUpDialog(
                     // Cyber Cost Breakdown Card
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFF131726),
-                        border = BorderStroke(1.dp, Color(0xFF232840)),
+                        color = Color(0xFF181D26),
+                        border = BorderStroke(1.dp, Color(0xFF20262F)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -398,8 +396,7 @@ fun NoxEnergyTopUpDialog(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 9.5.sp,
-                                color = Color(0xFF8E99B3),
-                                letterSpacing = 0.6.sp
+                                color = Color(0xFF98A2AF),
                             )
 
                             // 1. Lightweight Texture Tuner
@@ -418,7 +415,7 @@ fun NoxEnergyTopUpDialog(
                                     Icon(
                                         imageVector = Icons.Default.AutoAwesomeMosaic,
                                         contentDescription = null,
-                                        tint = Color(0xFF56B4E9),
+                                        tint = Color(0xFF6BB8E8),
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Column {
@@ -431,28 +428,28 @@ fun NoxEnergyTopUpDialog(
                                         Text(
                                             text = strings.energyCostTextureSub,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF8E99B3),
+                                            color = Color(0xFF98A2AF),
                                             fontSize = 9.5.sp
                                         )
                                     }
                                 }
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = Color(0xFF56B4E9).copy(alpha = 0.16f)
+                                    color = Color(0xFF6BB8E8).copy(alpha = 0.16f)
                                 ) {
                                     Text(
                                         text = "20 / 40⚡",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = Color(0xFF56B4E9),
+                                        fontFamily = NoxDisplayFamily,
+                                        color = Color(0xFF6BB8E8),
                                         fontSize = 11.sp,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
                             }
 
-                            HorizontalDivider(color = Color(0xFF1E2438))
+                            HorizontalDivider(color = Color(0xFF20262F))
 
                             // 2. Resolution Changer
                             Row(
@@ -483,7 +480,7 @@ fun NoxEnergyTopUpDialog(
                                         Text(
                                             text = strings.energyCostResolutionSub,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF8E99B3),
+                                            color = Color(0xFF98A2AF),
                                             fontSize = 9.5.sp
                                         )
                                     }
@@ -496,7 +493,7 @@ fun NoxEnergyTopUpDialog(
                                         text = "15⚡",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = NoxDisplayFamily,
                                         color = KyroCyan,
                                         fontSize = 11.sp,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -504,7 +501,7 @@ fun NoxEnergyTopUpDialog(
                                 }
                             }
 
-                            HorizontalDivider(color = Color(0xFF1E2438))
+                            HorizontalDivider(color = Color(0xFF20262F))
 
                             // 3. Game Tune
                             Row(
@@ -535,7 +532,7 @@ fun NoxEnergyTopUpDialog(
                                         Text(
                                             text = strings.energyCostGameTuneSub,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF8E99B3),
+                                            color = Color(0xFF98A2AF),
                                             fontSize = 9.5.sp
                                         )
                                     }
@@ -548,7 +545,7 @@ fun NoxEnergyTopUpDialog(
                                         text = "10⚡",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = NoxDisplayFamily,
                                         color = KyroOrange,
                                         fontSize = 11.sp,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -556,7 +553,7 @@ fun NoxEnergyTopUpDialog(
                                 }
                             }
 
-                            HorizontalDivider(color = Color(0xFF1E2438))
+                            HorizontalDivider(color = Color(0xFF20262F))
 
                             // 4. AOT Game DEX Compiler
                             Row(
@@ -587,7 +584,7 @@ fun NoxEnergyTopUpDialog(
                                         Text(
                                             text = strings.energyCostAotSub,
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF8E99B3),
+                                            color = Color(0xFF98A2AF),
                                             fontSize = 9.5.sp
                                         )
                                     }
@@ -600,7 +597,7 @@ fun NoxEnergyTopUpDialog(
                                         text = "15⚡",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = NoxDisplayFamily,
                                         color = KyroGreen,
                                         fontSize = 11.sp,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -634,7 +631,7 @@ fun NoxEnergyTopUpDialog(
                                         .height(6.dp)
                                         .clip(RoundedCornerShape(3.dp)),
                                     color = KyroOrange,
-                                    trackColor = Color(0xFF1E2438)
+                                    trackColor = Color(0xFF20262F)
                                 )
                             }
                         }
@@ -667,7 +664,7 @@ fun NoxEnergyTopUpDialog(
                     enabled = !isWaitingFallback,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = KyroCyan,
-                        contentColor = Color(0xFF07121D),
+                        contentColor = Color(0xFF0F1D2A),
                         disabledContainerColor = KyroOrange.copy(alpha = 0.25f),
                         disabledContentColor = KyroOrange
                     ),
@@ -684,7 +681,7 @@ fun NoxEnergyTopUpDialog(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (isWaitingFallback) strings.formatWaitButtonLabel(fallbackSecondsLeft) else strings.energyWatchAdBtn,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
                 }
@@ -699,7 +696,7 @@ fun NoxEnergyTopUpDialog(
             ) {
                 Text(
                     text = strings.btnClose,
-                    color = Color(0xFFA0A7BD),
+                    color = Color(0xFF98A2AF),
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -755,8 +752,8 @@ fun NoxInsufficientEnergyDialog(
         modifier = Modifier
             .fillMaxWidth(0.94f)
             .widthIn(max = responsive.dialogMaxWidth),
-        containerColor = Color(0xFF0C0E17),
-        shape = RoundedCornerShape(26.dp),
+        containerColor = Color(0xFF0F1318),
+        shape = MaterialTheme.shapes.extraLarge,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -781,8 +778,7 @@ fun NoxInsufficientEnergyDialog(
                     Text(
                         text = strings.energyInsufficientTitle,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.1.sp,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
                     Text(
@@ -805,13 +801,13 @@ fun NoxInsufficientEnergyDialog(
                 if (isTampered || energy < 0) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0x2BFF3366),
-                        border = BorderStroke(1.dp, Color(0xFFFF3366))
+                        color = Color(0x2BF0656A),
+                        border = BorderStroke(1.dp, Color(0xFFF0656A))
                     ) {
                         Text(
                             text = "⚠️ ${strings.energyTamperShortAlert}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFE2E8F0),
+                            color = Color(0xFFDCE1E8),
                             modifier = Modifier.padding(12.dp)
                         )
                     }
@@ -819,7 +815,7 @@ fun NoxInsufficientEnergyDialog(
                     // Deficit breakdown card
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color(0xFF131726),
+                        color = Color(0xFF181D26),
                         border = BorderStroke(1.dp, KyroOrange.copy(alpha = 0.35f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -842,13 +838,13 @@ fun NoxInsufficientEnergyDialog(
                                 Text(
                                     text = strings.energyRequiredLabel,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF8E99B3)
+                                    color = Color(0xFF98A2AF)
                                 )
                                 Text(
                                     text = "$requiredCost⚡",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxDisplayFamily,
                                     color = Color.White
                                 )
                             }
@@ -861,18 +857,18 @@ fun NoxInsufficientEnergyDialog(
                                 Text(
                                     text = "${strings.energyCurrentLabel.lowercase().replaceFirstChar { it.uppercase() }}:",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF8E99B3)
+                                    color = Color(0xFF98A2AF)
                                 )
                                 Text(
                                     text = "$energy⚡",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxDisplayFamily,
                                     color = KyroOrange
                                 )
                             }
 
-                            HorizontalDivider(color = Color(0xFF1E2438))
+                            HorizontalDivider(color = Color(0xFF20262F))
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -883,14 +879,14 @@ fun NoxInsufficientEnergyDialog(
                                     text = strings.energyShortfallLabel,
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF8E99B3)
+                                    color = Color(0xFF98A2AF)
                                 )
                                 Text(
                                     text = "-$deficit⚡",
                                     style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Black,
-                                    fontFamily = FontFamily.Monospace,
-                                    color = Color(0xFFFF4D4D)
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = NoxDisplayFamily,
+                                    color = Color(0xFFFF6B6B)
                                 )
                             }
                         }
@@ -924,7 +920,7 @@ fun NoxInsufficientEnergyDialog(
                                         .height(6.dp)
                                         .clip(RoundedCornerShape(3.dp)),
                                     color = KyroOrange,
-                                    trackColor = Color(0xFF1E2438)
+                                    trackColor = Color(0xFF20262F)
                                 )
                             }
                         } else {
@@ -942,7 +938,7 @@ fun NoxInsufficientEnergyDialog(
                                 Text(
                                     text = strings.energyPromoDesc,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFDEE8F5),
+                                    color = Color(0xFFDCE1E8),
                                     lineHeight = 16.sp
                                 )
                             }
@@ -979,7 +975,7 @@ fun NoxInsufficientEnergyDialog(
                     enabled = !isWaitingFallback,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = KyroCyan,
-                        contentColor = Color(0xFF07121D),
+                        contentColor = Color(0xFF0F1D2A),
                         disabledContainerColor = KyroOrange.copy(alpha = 0.25f),
                         disabledContentColor = KyroOrange
                     ),
@@ -990,7 +986,7 @@ fun NoxInsufficientEnergyDialog(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (isWaitingFallback) strings.formatWaitButtonLabel(fallbackSecondsLeft) else strings.energyWatchAdBtn,
-                        fontWeight = FontWeight.Black,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
                 }
@@ -1005,7 +1001,7 @@ fun NoxInsufficientEnergyDialog(
             ) {
                 Text(
                     text = strings.btnCancel,
-                    color = Color(0xFFA0A7BD),
+                    color = Color(0xFF98A2AF),
                     fontWeight = FontWeight.SemiBold
                 )
             }

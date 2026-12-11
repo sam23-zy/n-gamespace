@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -68,24 +70,10 @@ fun SplashScreen(
     var statusText by remember { mutableStateOf("Initializing NOX Core Engine...") }
     var progressStep by remember { mutableStateOf(0.15f) }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "splash_glow")
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse_scale"
-    )
-    val glowAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 0.85f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glow_alpha"
+    val animatedProgress by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = progressStep,
+        animationSpec = tween(520, easing = FastOutSlowInEasing),
+        label = "splash_progress"
     )
 
     LaunchedEffect(Unit) {
@@ -112,36 +100,10 @@ fun SplashScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF090A10),
-                        Color(0xFF0E101A),
-                        Color(0xFF07080D)
-                    )
-                )
-            )
+            .background(MaterialTheme.colorScheme.background)
             .testTag("splash_screen"),
         contentAlignment = Alignment.Center
     ) {
-        // Decorative background glow
-        Box(
-            modifier = Modifier
-                .size(280.dp)
-                .scale(pulseScale)
-                .alpha(glowAlpha * 0.25f)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            KyroCyan,
-                            KyroPrimary,
-                            Color.Transparent
-                        )
-                    ),
-                    shape = CircleShape
-                )
-        )
-
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -150,28 +112,15 @@ fun SplashScreen(
             // Emblem
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(110.dp)
-                    .scale(pulseScale)
+                modifier = Modifier.size(104.dp)
             ) {
                 // Outer ring
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .background(Color(0xFF131724))
-                        .border(
-                            2.dp,
-                            Brush.sweepGradient(
-                                listOf(
-                                    KyroCyan,
-                                    KyroPrimary,
-                                    KyroAccent,
-                                    KyroCyan
-                                )
-                            ),
-                            CircleShape
-                        )
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 )
 
                 // NOX Official Emblem Logo
@@ -188,47 +137,34 @@ fun SplashScreen(
 
             // App Title
             Text(
-                text = "NOX - GAME SPACE",
+                text = "NOX Game Space",
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 2.sp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "TACTICAL PERFORMANCE & GAME BOOSTER",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.2.sp,
-                color = KyroCyan,
-                fontSize = 11.sp
+                text = "Tactical performance & game booster",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(36.dp))
 
             // Progress bar
             Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = Color(0xFF141724),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF262C40)),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier
-                    .fillMaxWidth(0.75f)
-                    .height(6.dp)
+                    .fillMaxWidth(0.62f)
+                    .height(4.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(progressStep)
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(
-                                    KyroCyan,
-                                    KyroPrimary,
-                                    KyroGreen
-                                )
-                            )
-                        )
+                        .fillMaxWidth(animatedProgress)
+                        .clip(CircleShape)
+                        .background(KyroPrimary)
                 )
             }
 
@@ -241,15 +177,13 @@ fun SplashScreen(
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(12.dp),
-                    strokeWidth = 2.dp,
-                    color = KyroCyan
+                    strokeWidth = 1.5.dp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = statusText,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontFamily = FontFamily.Monospace,
-                    color = Color(0xFFA5B2D0),
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
             }
@@ -275,27 +209,25 @@ private fun SplashFeaturePill(
     icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = Color(0xFF141724),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF23283B))
+        shape = CircleShape,
+        color = Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = KyroCyan,
-                modifier = Modifier.size(11.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(12.dp)
             )
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF8E9CB8),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.SemiBold
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

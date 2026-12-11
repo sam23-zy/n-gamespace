@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -116,15 +118,13 @@ fun ToolsScreen(
                 Icon(
                     imageVector = Icons.Default.Build,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = strings.toolsHeaderTitle,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.8.sp,
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
             }
         }
@@ -158,7 +158,7 @@ fun ToolsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("tools_aot_compiler_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -199,7 +199,6 @@ fun ToolsScreen(
                                 Text(
                                     text = strings.toolAotTitle,
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
@@ -231,7 +230,7 @@ fun ToolsScreen(
                                 Text(
                                     text = "15⚡",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontFamily = FontFamily.Monospace,
+                                    fontFamily = NoxDisplayFamily,
                                     fontWeight = FontWeight.Bold,
                                     color = KyroOrange,
                                     fontSize = 11.sp
@@ -318,7 +317,7 @@ fun ToolsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("tools_resolution_changer_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -359,7 +358,6 @@ fun ToolsScreen(
                                 Text(
                                     text = strings.toolResolutionTitle,
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
@@ -387,7 +385,7 @@ fun ToolsScreen(
                             Text(
                                 text = "${resState.currentWidth}×${resState.currentHeight}",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = NoxDisplayFamily,
                                 fontWeight = FontWeight.Bold,
                                 color = if (resState.isCustomModified) KyroOrange else KyroGreen,
                                 fontSize = 11.sp,
@@ -465,13 +463,13 @@ fun ToolsScreen(
 
         // 3. Lightweight Texture (GPU Texture & Mipmap LOD Tuner) Card
         item {
-            val texSkyBlue = Color(0xFF56B4E9)
+            val texSkyBlue = Color(0xFF6BB8E8)
             Card(
                 onClick = onOpenTextureTuner,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("tools_texture_tuner_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -512,7 +510,6 @@ fun ToolsScreen(
                                 Text(
                                     text = strings.toolTextureTitle,
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
@@ -533,7 +530,7 @@ fun ToolsScreen(
                             Text(
                                 text = texState.currentConfig.detailLevel.label,
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = NoxDisplayFamily,
                                 fontWeight = FontWeight.Bold,
                                 color = texSkyBlue,
                                 fontSize = 11.sp,
@@ -616,7 +613,7 @@ fun ToolsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("tools_network_optimizer_card"),
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
@@ -657,7 +654,6 @@ fun ToolsScreen(
                                 Text(
                                     text = strings.toolNetworkTitle,
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
@@ -678,7 +674,7 @@ fun ToolsScreen(
                             Text(
                                 text = stats.pingMs?.let { "${it}ms" } ?: "Online",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = NoxDisplayFamily,
                                 fontWeight = FontWeight.Bold,
                                 color = pingColor,
                                 fontSize = 11.sp,

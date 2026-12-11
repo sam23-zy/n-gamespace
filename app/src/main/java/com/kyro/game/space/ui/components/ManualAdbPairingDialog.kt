@@ -1,5 +1,7 @@
 package com.kyro.game.space.ui.components
 
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
@@ -350,8 +352,8 @@ fun ManualAdbPairingDialog(
                             Text(
                                 text = "NOX",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Monospace,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = NoxDisplayFamily,
                                 color = KyroCyan,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
