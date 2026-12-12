@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.kyro.game.space.data.db.GameSpaceDatabase
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -16,6 +17,15 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class ExampleRobolectricTest {
+
+  @Before
+  fun disableSystemAnimations() {
+    // Same as turning off "Animator duration scale" on a device: the app's ambient,
+    // endlessly repeating animations stay off, so Robolectric's looper can go idle.
+    android.animation.ValueAnimator::class.java
+      .getMethod("setDurationScale", Float::class.javaPrimitiveType)
+      .invoke(null, 0f)
+  }
 
   @After
   fun tearDown() {

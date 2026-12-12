@@ -26,7 +26,7 @@ jobs:
   build:
     name: Build & Test NOX - Game Space
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
 
     steps:
       - name: Checkout Code
@@ -67,6 +67,7 @@ jobs:
           chmod +x gradlew
 
       - name: Run Unit Tests
+        timeout-minutes: 10
         run: ./gradlew testDebugUnitTest --no-configuration-cache --no-parallel -Dkotlin.compiler.execution.strategy=daemon -Pkotlin.compiler.execution.strategy=daemon
 
       - name: Build Debug APK
@@ -107,13 +108,3 @@ jobs:
           retention-days: 1
           compression-level: 9
           if-no-files-found: error
-
-      - name: Upload Test Reports
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: unit-test-results
-          path: app/build/reports/tests/testDebugUnitTest/
-          retention-days: 1
-          compression-level: 9
-          if-no-files-found: ignore
