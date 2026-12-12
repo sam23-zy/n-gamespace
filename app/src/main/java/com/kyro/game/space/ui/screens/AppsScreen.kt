@@ -25,6 +25,15 @@ import androidx.compose.material.icons.filled.VideogameAsset
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.Brush
+import com.kyro.game.space.ui.components.HudBadge
+import com.kyro.game.space.ui.theme.KyroCyan
+import com.kyro.game.space.ui.theme.KyroGlass
+import com.kyro.game.space.ui.theme.KyroGlassRim
+import com.kyro.game.space.ui.theme.KyroViolet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -139,7 +148,15 @@ fun AppsScreen(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = KyroViolet,
+                    unfocusedBorderColor = KyroGlassRim,
+                    focusedContainerColor = KyroGlass,
+                    unfocusedContainerColor = KyroGlass,
+                    focusedLeadingIconColor = KyroViolet,
+                    focusedLabelColor = KyroViolet
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("app_search_field")
@@ -171,8 +188,28 @@ fun AppsScreen(
                                 AppFilter.APPS -> strings.filterApps
                                 AppFilter.ADDED -> strings.filterAdded
                             }
-                            Text("$filterLabel ($count)")
+                            Text(
+                                text = "${filterLabel.uppercase()}  $count",
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp,
+                                fontSize = 12.sp
+                            )
                         },
+                        shape = CircleShape,
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = KyroGlass,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            selectedContainerColor = KyroPrimary.copy(alpha = 0.22f),
+                            selectedLabelColor = Color.White
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = selectedFilter == filter,
+                            borderColor = KyroGlassRim,
+                            selectedBorderColor = KyroAccent,
+                            borderWidth = 1.dp,
+                            selectedBorderWidth = 1.dp
+                        ),
                         modifier = Modifier.testTag("filter_chip_${filter.name}")
                     )
                 }
@@ -186,7 +223,7 @@ fun AppsScreen(
                 start = responsive.screenHorizontalPadding,
                 end = responsive.screenHorizontalPadding,
                 top = 4.dp,
-                bottom = 96.dp
+                bottom = 28.dp
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -321,7 +358,11 @@ private fun AppListItem(
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            if (app.isAddedToHome) {
+                Brush.linearGradient(listOf(KyroAccent.copy(alpha = 0.8f), KyroGlassRim.copy(alpha = 0.4f), KyroViolet.copy(alpha = 0.35f)))
+            } else {
+                Brush.linearGradient(listOf(KyroGlassRim, KyroGlassRim.copy(alpha = 0.3f)))
+            }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -336,7 +377,7 @@ private fun AppListItem(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp)),
-                color = Color.DarkGray
+                color = Color.White.copy(alpha = 0.08f)
             ) {
                 if (appIconBitmap != null) {
                     Image(
@@ -368,19 +409,10 @@ private fun AppListItem(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     // Game / App Badge
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (app.isGame) KyroAccent.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        Text(
-                            text = if (app.isGame) strings.badgeGame else strings.badgeApp,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (app.isGame) KyroAccent else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
+                    HudBadge(
+                        text = if (app.isGame) strings.badgeGame else strings.badgeApp,
+                        color = if (app.isGame) KyroAccent else KyroCyan
+                    )
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(

@@ -1,5 +1,8 @@
 package com.kyro.game.space.ui.components
 
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import com.kyro.game.space.ui.theme.NoxDisplayFamily
 
 import android.app.Activity
@@ -87,38 +90,72 @@ fun NoxEnergyBadge(
 ) {
     val energy by NoxEnergyManager.energyState
     val isTampered by NoxEnergyManager.isTampered
+    val penalty = isTampered || energy < 0
 
     val badgeColor = when {
-        isTampered || energy < 0 -> Color(0xFFF0656A)
-        energy < 20 -> KyroOrange
-        energy < 60 -> KyroCyan
-        else -> KyroGreen
+        penalty -> Color(0xFFF0656A)
+        energy < 20 -> Color(0xFFFF6B6B)
+        else -> KyroOrange
     }
+    val shape = androidx.compose.foundation.shape.CircleShape
 
-    Surface(
-        onClick = onClick,
-        shape = androidx.compose.foundation.shape.CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = modifier.testTag("nox_energy_badge")
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .background(badgeColor.copy(alpha = 0.10f))
+            .border(1.dp, badgeColor.copy(alpha = 0.5f), shape)
+            .clickable(onClick = onClick)
+            .padding(start = 10.dp, end = 5.dp, top = 5.dp, bottom = 5.dp)
+            .testTag("nox_energy_badge"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(start = 9.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                imageVector = if (isTampered || energy < 0) Icons.Default.Warning else Icons.Default.Bolt,
-                contentDescription = "Energy",
-                tint = badgeColor,
-                modifier = Modifier.size(16.dp)
+        Icon(
+            imageVector = if (penalty) Icons.Default.Warning else Icons.Default.Bolt,
+            contentDescription = "Energy",
+            tint = badgeColor,
+            modifier = Modifier.size(16.dp)
+        )
+        if (penalty) {
+            Text(
+                text = "PENALTY $energy",
+                fontFamily = NoxDisplayFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 14.sp,
+                color = badgeColor,
+                maxLines = 1
+            )
+        } else {
+            Text(
+                text = "$energy",
+                fontFamily = NoxDisplayFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp,
+                color = Color.White,
+                maxLines = 1
             )
             Text(
-                text = if (isTampered || energy < 0) "PENALTY: $energy" else "$energy/${NoxEnergyManager.MAX_ENERGY}",
-                style = MaterialTheme.typography.labelLarge,
+                text = "/ ${NoxEnergyManager.MAX_ENERGY}",
                 fontFamily = NoxDisplayFamily,
-                color = if (isTampered || energy < 0) badgeColor else MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
+            )
+        }
+        Box(
+            modifier = Modifier
+                .padding(start = 2.dp)
+                .size(22.dp)
+                .clip(shape)
+                .background(badgeColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                tint = Color(0xFF1A1208),
+                modifier = Modifier.size(15.dp)
             )
         }
     }

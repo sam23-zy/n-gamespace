@@ -1,5 +1,11 @@
 package com.kyro.game.space.ui.components
 
+import com.kyro.game.space.ui.theme.KyroViolet
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,154 +60,107 @@ fun PermissionRequiredBanner(
     if (overview.isAnyPermissionActive) return
     val strings = appStrings()
 
-    Card(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .testTag("permission_required_banner"),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFF1E140C)
-        ),
-        border = BorderStroke(1.5.dp, KyroOrange.copy(alpha = 0.65f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = KyroOrange.copy(alpha = 0.22f),
-                    modifier = Modifier.size(44.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Default.Lock,
-                            contentDescription = null,
-                            tint = KyroOrange,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
+        HudSectionTitle(text = strings.bannerFeaturesLocked, accent = KyroOrange) {
+            HudBadge(text = strings.bannerOnePermRequired, color = KyroOrange)
+        }
+        Text(
+            text = strings.bannerUnlockDesc,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 13.dp, bottom = 2.dp)
+        )
+        CorePermissionRow(
+            title = strings.engineShizukuBadge,
+            subtitle = strings.engineShizukuName,
+            icon = Icons.Default.Bolt,
+            tint = KyroCyan,
+            action = strings.bannerOpenShizuku,
+            onClick = onConnectShizuku
+        )
+        CorePermissionRow(
+            title = strings.engineAdbBadge,
+            subtitle = strings.engineAdbName,
+            icon = Icons.Default.Memory,
+            tint = KyroViolet,
+            action = strings.bannerWirelessAdb,
+            onClick = onPairAdb
+        )
+        CorePermissionRow(
+            title = strings.engineRootBadge,
+            subtitle = strings.engineRootName,
+            icon = Icons.Default.Security,
+            tint = KyroOrange,
+            action = strings.bannerGrantRoot,
+            onClick = onRequestRoot
+        )
+    }
+}
 
-                Column(modifier = Modifier.weight(1f)) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = strings.bannerFeaturesLocked,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = KyroOrange
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = KyroOrange.copy(alpha = 0.25f)
-                        ) {
-                            Text(
-                                text = strings.bannerOnePermRequired,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = KyroOrange,
-                                fontSize = 9.sp,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(3.dp))
+@Composable
+private fun CorePermissionRow(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    action: String,
+    onClick: () -> Unit
+) {
+    GlassPanel(
+        corner = 20.dp,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(tint.copy(alpha = 0.14f))
+                    .border(1.dp, tint.copy(alpha = 0.35f), RoundedCornerShape(13.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title.uppercase(),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    letterSpacing = 1.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.error)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = strings.bannerUnlockDesc,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFE2C9B0),
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
-
-            // Quick Connect Action Buttons
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = onConnectShizuku,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = KyroCyan,
-                        contentColor = Color(0xFF0F1D2A)
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.height(34.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Bolt,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = strings.bannerOpenShizuku,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = onPairAdb,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, KyroOrange.copy(alpha = 0.6f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = KyroOrange
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.height(34.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Memory,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = strings.bannerWirelessAdb,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                OutlinedButton(
-                    onClick = onRequestRoot,
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, Color(0xFF553D2A)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color(0xFFE0B088)
-                    ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.height(34.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = strings.bannerGrantRoot,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.width(8.dp))
+            GlowButton(
+                text = action,
+                onClick = onClick,
+                height = 38.dp,
+                fontSize = 11.sp
+            )
         }
     }
 }

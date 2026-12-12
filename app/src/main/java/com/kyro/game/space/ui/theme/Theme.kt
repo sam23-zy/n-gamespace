@@ -29,7 +29,7 @@ private val DarkColorScheme = darkColorScheme(
     onBackground = KyroOnBackground,
     surface = KyroSurface,
     onSurface = KyroOnSurface,
-    surfaceVariant = KyroSurfaceVariant,
+    surfaceVariant = KyroGlass,
     onSurfaceVariant = KyroOnSurfaceVariant,
     surfaceTint = Color.Transparent,
     surfaceDim = KyroBackground,
@@ -41,7 +41,7 @@ private val DarkColorScheme = darkColorScheme(
     surfaceContainerHighest = KyroSurfaceElevated,
     inverseSurface = KyroOnSurface,
     inverseOnSurface = KyroSurface,
-    outline = KyroOutline,
+    outline = KyroGlassRim,
     outlineVariant = KyroOutlineVariant,
     error = KyroError,
     onError = Color(0xFF2B0507),
@@ -56,10 +56,10 @@ private val DarkColorScheme = darkColorScheme(
  */
 val NoxShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(24.dp)
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(26.dp)
 )
 
 @Composable

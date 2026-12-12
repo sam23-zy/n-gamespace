@@ -67,6 +67,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyro.game.space.ads.AdMobManager
 import com.kyro.game.space.data.repository.GameSpaceRepository
+import com.kyro.game.space.ui.components.HudNavBar
+import com.kyro.game.space.ui.components.HudTopBar
+import com.kyro.game.space.ui.components.NoxSpaceBackground
 import com.kyro.game.space.ui.screens.AotCompilerScreen
 import com.kyro.game.space.ui.screens.AppsScreen
 import com.kyro.game.space.ui.screens.HomeScreen
@@ -153,114 +156,52 @@ fun GameSpaceApp(
     CompositionLocalProvider(LocalAppStrings provides currentStrings) {
         val strings = appStrings()
 
+        Box(modifier = Modifier.fillMaxSize()) {
+        NoxSpaceBackground()
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
             topBar = {
-                TopAppBar(
-                    navigationIcon = {
-                        if (activeSubScreen != ToolSubScreen.NONE) {
-                            IconButton(
-                                onClick = { activeSubScreen = ToolSubScreen.NONE },
-                                modifier = Modifier.testTag("network_optimizer_back_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back",
-                                    tint = MaterialTheme.colorScheme.onBackground
-                                )
-                            }
-                        }
-                    },
-                    title = {
-                        Text(
-                            text = when (activeSubScreen) {
-                                ToolSubScreen.RESOLUTION_CHANGER -> strings.topTitleResolution
-                                ToolSubScreen.TEXTURE_TUNER -> strings.topTitleTexture
-                                ToolSubScreen.NETWORK_OPTIMIZER -> strings.topTitleNetwork
-                                ToolSubScreen.AOT_COMPILER -> strings.topTitleAot
-                                ToolSubScreen.NONE -> when (currentTab) {
-                                    GameSpaceTab.HOME -> strings.topTitleHome
-                                    GameSpaceTab.TOOLS -> strings.topTitleTools
-                                    GameSpaceTab.APPS -> strings.topTitleApps
-                                    GameSpaceTab.SETTINGS -> strings.topTitleSettings
-                                }
-                            },
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = responsive.topBarTitleSize
-                            ),
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    },
+                val title = when (activeSubScreen) {
+                    ToolSubScreen.RESOLUTION_CHANGER -> strings.topTitleResolution
+                    ToolSubScreen.TEXTURE_TUNER -> strings.topTitleTexture
+                    ToolSubScreen.NETWORK_OPTIMIZER -> strings.topTitleNetwork
+                    ToolSubScreen.AOT_COMPILER -> strings.topTitleAot
+                    ToolSubScreen.NONE -> when (currentTab) {
+                        GameSpaceTab.HOME -> strings.topTitleHome
+                        GameSpaceTab.TOOLS -> strings.topTitleTools
+                        GameSpaceTab.APPS -> strings.topTitleApps
+                        GameSpaceTab.SETTINGS -> strings.topTitleSettings
+                    }
+                }
+                HudTopBar(
+                    title = title,
+                    showBack = activeSubScreen != ToolSubScreen.NONE,
+                    onBack = { activeSubScreen = ToolSubScreen.NONE },
+                    titleSize = responsive.topBarTitleSize,
                     actions = {
                         com.kyro.game.space.ui.components.NoxEnergyBadge(
-                            onClick = { showEnergyDialog = true },
-                            modifier = Modifier.padding(end = if (responsive.isCompactWidth) 8.dp else 12.dp)
+                            onClick = { showEnergyDialog = true }
                         )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background
-                    )
+                    }
                 )
             },
             bottomBar = {
-                val navDividerColor = MaterialTheme.colorScheme.outlineVariant
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp,
-                    modifier = Modifier
-                        .testTag("bottom_nav_bar")
-                        .drawBehind {
-                            drawLine(
-                                color = navDividerColor,
-                                start = Offset(0f, 0f),
-                                end = Offset(size.width, 0f),
-                                strokeWidth = 1.dp.toPx()
-                            )
-                        }
-                ) {
-                    GameSpaceTab.entries.forEach { tab ->
-                        val isSelected = currentTab == tab && activeSubScreen == ToolSubScreen.NONE
-                        val tabLabel = when (tab) {
+                HudNavBar(
+                    selectedTab = if (activeSubScreen == ToolSubScreen.NONE) currentTab else null,
+                    labelFor = { tab ->
+                        when (tab) {
                             GameSpaceTab.HOME -> strings.tabHome
                             GameSpaceTab.TOOLS -> strings.tabTools
                             GameSpaceTab.APPS -> strings.tabApps
                             GameSpaceTab.SETTINGS -> strings.tabSettings
                         }
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = {
-                                activeSubScreen = ToolSubScreen.NONE
-                                currentTab = tab
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = if (isSelected) tab.selectedIcon else tab.unselectedIcon,
-                                    contentDescription = tabLabel
-                                )
-                            },
-                            label = {
-                                Text(
-                                    text = tabLabel,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = KyroAccent,
-                                selectedTextColor = MaterialTheme.colorScheme.onBackground,
-                                indicatorColor = KyroPrimary.copy(alpha = 0.16f),
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
-                            modifier = Modifier.testTag("tab_${tab.name.lowercase()}")
-                        )
+                    },
+                    onSelect = { tab ->
+                        activeSubScreen = ToolSubScreen.NONE
+                        currentTab = tab
                     }
-                }
+                )
             }
         ) { innerPadding ->
             Box(
@@ -421,10 +362,12 @@ fun GameSpaceApp(
             }
         }
 
+        }
+
         if (showExitDialog) {
             AlertDialog(
                 onDismissRequest = { showExitDialog = false },
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shape = MaterialTheme.shapes.extraLarge,
                 title = {
                     Row(

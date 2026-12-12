@@ -18,6 +18,7 @@ val KyroPrimary = Color(0xFFD93C44)        // filled primary buttons, selected n
 val KyroPrimaryLight = Color(0xFFEF5B61)   // pressed / hover tone
 val KyroAccent = Color(0xFFF0656A)         // brand color used on dark surfaces (text, icons)
 val KyroAccentDim = Color(0xFF3A171B)      // brand container
+val KyroRedDeep = Color(0xFF8E1420)        // dark end of the red call-to-action gradient
 
 // Background & surfaces (low → high elevation)
 val KyroBackground = Color(0xFF0B0E13)
@@ -40,3 +41,8 @@ val KyroOrange = Color(0xFFF2A93B)  // caution, warm temperature, pending
 val KyroBlue = Color(0xFF5B9DF5)    // links, secondary information
 val KyroCyan = Color(0xFF6BB8E8)    // data readouts and telemetry
 val KyroError = Color(0xFFFF6B6B)   // errors, overheating
+val KyroViolet = Color(0xFF8F7CF7)  // gaming accent: hero rims, selected navigation, glow
+
+// Glass surfaces drawn over the animated space background
+val KyroGlass = Color(0xA6151A22)       // translucent card fill
+val KyroGlassRim = Color(0xFF3A4352)    // card hairline (used with alpha)

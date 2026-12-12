@@ -81,7 +81,12 @@ import com.kyro.game.space.ui.components.AdbCommandDialog
 import com.kyro.game.space.ui.components.ManualAdbPairingDialog
 import com.kyro.game.space.ui.components.PrivacyPolicyDialog
 import com.kyro.game.space.ui.theme.AppLanguage
+import com.kyro.game.space.ui.components.GlowButton
 import com.kyro.game.space.ui.theme.KyroAccent
+import androidx.compose.ui.graphics.Brush
+import com.kyro.game.space.ui.theme.KyroGlassRim
+import com.kyro.game.space.ui.theme.KyroOrange
+import com.kyro.game.space.ui.theme.KyroViolet
 import com.kyro.game.space.ui.theme.KyroCyan
 import com.kyro.game.space.ui.theme.KyroGreen
 import com.kyro.game.space.ui.theme.KyroPrimary
@@ -127,7 +132,7 @@ fun SettingsScreen(
             start = responsive.screenHorizontalPadding,
             end = responsive.screenHorizontalPadding,
             top = 8.dp,
-            bottom = 96.dp
+            bottom = 28.dp
         ),
         verticalArrangement = Arrangement.spacedBy(responsive.sectionSpacing)
     ) {
@@ -143,7 +148,7 @@ fun SettingsScreen(
                 ),
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                    settingsRim(KyroPrimary)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -158,8 +163,8 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = strings.settingsExecEngineTitle,
-                            style = MaterialTheme.typography.titleMedium,
+                            text = strings.settingsExecEngineTitle.uppercase(),
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.ExtraBold),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -241,7 +246,8 @@ fun SettingsScreen(
                     ) {
                         when (overview.method) {
                             ExecutionMethod.SHIZUKU -> {
-                                Button(
+                                GlowButton(
+                                    text = if (overview.shizuku.isPermissionGranted) strings.btnShizukuActive else strings.btnCheckGrantShizuku,
                                     onClick = {
                                         val status = repository.requestShizukuPermission()
                                         when (status) {
@@ -252,38 +258,27 @@ fun SettingsScreen(
                                             else -> Toast.makeText(context, status, Toast.LENGTH_SHORT).show()
                                         }
                                     },
+                                    height = 46.dp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .testTag("request_shizuku_perm_btn"),
-                                    shape = RoundedCornerShape(12.dp),
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
-                                ) {
-                                    Text(
-                                        text = if (overview.shizuku.isPermissionGranted) strings.btnShizukuActive else strings.btnCheckGrantShizuku,
-                                        maxLines = 1
-                                    )
-                                }
+                                        .testTag("request_shizuku_perm_btn")
+                                )
                             }
                             ExecutionMethod.MANUAL_ADB -> {
-                                Button(
+                                GlowButton(
+                                    text = if (overview.manualAdb.isDaemonInjected) strings.btnDaemonActiveConfig else strings.btnPairConnectAdb,
                                     onClick = { showPairingDialog = true },
+                                    height = 46.dp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .testTag("open_pairing_dialog_btn"),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary
-                                    )
-                                ) {
-                                    Text(
-                                        text = if (overview.manualAdb.isDaemonInjected) strings.btnDaemonActiveConfig else strings.btnPairConnectAdb,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                                        .testTag("open_pairing_dialog_btn")
+                                )
                             }
                             ExecutionMethod.ROOT -> {
-                                Button(
+                                GlowButton(
+                                    text = if (overview.root.isRootGranted) strings.btnRootActiveVerify else strings.btnCheckGrantRoot,
                                     onClick = {
                                         scope.launch {
                                             val rootInfo = repository.requestRootPermission()
@@ -294,20 +289,12 @@ fun SettingsScreen(
                                             ).show()
                                         }
                                     },
+                                    height = 46.dp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .testTag("request_root_perm_btn"),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary
-                                    )
-                                ) {
-                                    Text(
-                                        text = if (overview.root.isRootGranted) strings.btnRootActiveVerify else strings.btnCheckGrantRoot,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
+                                        .testTag("request_root_perm_btn")
+                                )
                             }
                         }
 
@@ -337,7 +324,7 @@ fun SettingsScreen(
                 ),
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                    settingsRim(KyroViolet)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -370,8 +357,8 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Text(
-                                text = strings.settingsFloatingHudTitle,
-                                style = MaterialTheme.typography.titleMedium,
+                                text = strings.settingsFloatingHudTitle.uppercase(),
+                                style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.ExtraBold),
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
@@ -426,7 +413,7 @@ fun SettingsScreen(
                 ),
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                    settingsRim(KyroCyan)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -436,8 +423,8 @@ fun SettingsScreen(
                         .padding(18.dp)
                 ) {
                     Text(
-                        text = strings.settingsGeneralTitle,
-                        style = MaterialTheme.typography.titleMedium,
+                        text = strings.settingsGeneralTitle.uppercase(),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.ExtraBold),
                         fontWeight = FontWeight.Bold,
                     )
 
@@ -725,7 +712,7 @@ fun SettingsScreen(
                 ),
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                    settingsRim(KyroGreen)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -763,8 +750,8 @@ fun SettingsScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = strings.settingsUpdateTitle,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    text = strings.settingsUpdateTitle.uppercase(),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.ExtraBold),
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -930,7 +917,8 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Button(
+                        GlowButton(
+                            text = strings.btnCheckForUpdate,
                             onClick = {
                                 GooglePlayManager.checkForUpdate(context) { result ->
                                     if (result is AppUpdateState.UpToDate) {
@@ -938,22 +926,13 @@ fun SettingsScreen(
                                     }
                                 }
                             },
+                            icon = Icons.Default.Refresh,
+                            height = 46.dp,
+                            fontSize = 12.sp,
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("check_update_btn"),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = KyroPrimary)
-                        ) {
-                            Icon(imageVector = Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = strings.btnCheckForUpdate,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                                .testTag("check_update_btn")
+                        )
 
                         OutlinedButton(
                             onClick = {
@@ -990,7 +969,7 @@ fun SettingsScreen(
                 ),
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                    settingsRim(KyroOrange)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -1028,8 +1007,8 @@ fun SettingsScreen(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = strings.settingsRatingTitle,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    text = strings.settingsRatingTitle.uppercase(),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.ExtraBold),
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -1110,7 +1089,8 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Button(
+                        GlowButton(
+                            text = strings.btnRateInApp,
                             onClick = {
                                 val act = context as? Activity
                                 if (act != null) {
@@ -1119,24 +1099,14 @@ fun SettingsScreen(
                                     GooglePlayManager.openPlayStore(context)
                                 }
                             },
+                            icon = Icons.Default.Star,
+                            height = 46.dp,
+                            fontSize = 12.sp,
+                            colors = listOf(Color(0xFFB86A12), KyroOrange, Color(0xFFFFC870)),
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("rate_app_inapp_btn"),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF2A93B))
-                        ) {
-                            Icon(imageVector = Icons.Default.Star, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = strings.btnRateInApp,
-                                color = Color.Black,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                                .testTag("rate_app_inapp_btn")
+                        )
 
                         OutlinedButton(
                             onClick = {
@@ -1173,7 +1143,7 @@ fun SettingsScreen(
                 ),
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                    settingsRim(KyroViolet)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -1459,3 +1429,8 @@ private fun ExecutionOptionRow(
         }
     }
 }
+
+/** Gradient rim for settings panels: lit in the section's accent, fading into the glass edge. */
+private fun settingsRim(accent: Color): Brush = Brush.linearGradient(
+    listOf(accent.copy(alpha = 0.7f), KyroGlassRim.copy(alpha = 0.4f), accent.copy(alpha = 0.18f))
+)

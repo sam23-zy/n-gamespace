@@ -55,7 +55,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyro.game.space.data.model.ConnectionOverview
+import com.kyro.game.space.ui.components.HudBadge
+import com.kyro.game.space.ui.components.HudProgressBar
+import com.kyro.game.space.ui.components.NoxSpaceBackground
+import com.kyro.game.space.ui.components.noxGlow
+import com.kyro.game.space.ui.components.rememberMotionEnabled
 import com.kyro.game.space.ui.theme.KyroAccent
+import com.kyro.game.space.ui.theme.KyroGlass
+import com.kyro.game.space.ui.theme.KyroOrange
+import com.kyro.game.space.ui.theme.KyroViolet
 import com.kyro.game.space.ui.theme.KyroCyan
 import com.kyro.game.space.ui.theme.KyroGreen
 import com.kyro.game.space.ui.theme.KyroPrimary
@@ -104,23 +112,34 @@ fun SplashScreen(
             .testTag("splash_screen"),
         contentAlignment = Alignment.Center
     ) {
+        NoxSpaceBackground()
+
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.padding(32.dp)
         ) {
-            // Emblem
+            // Emblem: glowing logo tile inside a gradient ring
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(104.dp)
+                modifier = Modifier
+                    .size(124.dp)
+                    .noxGlow(KyroPrimary, 62.dp, 0.55f)
             ) {
-                // Outer ring
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        .background(
+                            Brush.radialGradient(
+                                listOf(KyroPrimary.copy(alpha = 0.28f), KyroGlass)
+                            )
+                        )
+                        .border(
+                            2.dp,
+                            Brush.sweepGradient(listOf(KyroViolet, KyroPrimary, KyroOrange, KyroViolet)),
+                            CircleShape
+                        )
                 )
 
                 // NOX Official Emblem Logo
@@ -128,21 +147,30 @@ fun SplashScreen(
                     painter = painterResource(id = R.drawable.ic_nox_logo),
                     contentDescription = "NOX - Game Space",
                     modifier = Modifier
-                        .size(76.dp)
+                        .size(84.dp)
                         .clip(CircleShape)
                 )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(30.dp))
 
-            // App Title
             Text(
-                text = "NOX Game Space",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground
+                text = "NOX",
+                fontFamily = NoxDisplayFamily,
+                fontWeight = FontWeight.Black,
+                fontSize = 44.sp,
+                letterSpacing = 10.sp,
+                color = Color.White
+            )
+            Text(
+                text = "GAME SPACE",
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                letterSpacing = 6.sp,
+                color = KyroAccent
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = "Tactical performance & game booster",
@@ -150,36 +178,46 @@ fun SplashScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(modifier = Modifier.height(36.dp))
+            Spacer(modifier = Modifier.height(40.dp))
 
             // Progress bar
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth(0.62f)
-                    .height(4.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(animatedProgress)
-                        .clip(CircleShape)
-                        .background(KyroPrimary)
-                )
-            }
+            HudProgressBar(
+                progress = animatedProgress,
+                height = 6.dp,
+                modifier = Modifier.fillMaxWidth(0.7f)
+            )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = "LOADING  ${(animatedProgress * 100).toInt()}%",
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                letterSpacing = 2.sp,
+                color = KyroOrange
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Status Ticker
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(12.dp),
-                    strokeWidth = 1.5.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (rememberMotionEnabled()) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(12.dp),
+                        strokeWidth = 1.5.dp,
+                        color = KyroAccent
+                    )
+                } else {
+                    Box(
+                        Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(KyroAccent)
+                    )
+                }
                 Text(
                     text = statusText,
                     style = MaterialTheme.typography.labelMedium,
@@ -195,40 +233,10 @@ fun SplashScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SplashFeaturePill(text = "Shizuku", icon = Icons.Default.Bolt)
-                SplashFeaturePill(text = "Wireless ADB", icon = Icons.Default.Memory)
-                SplashFeaturePill(text = "Root (su)", icon = Icons.Default.Security)
+                HudBadge(text = "Shizuku", color = KyroCyan, icon = Icons.Default.Bolt)
+                HudBadge(text = "Wireless ADB", color = KyroViolet, icon = Icons.Default.Memory)
+                HudBadge(text = "Root (su)", color = KyroOrange, icon = Icons.Default.Security)
             }
-        }
-    }
-}
-
-@Composable
-private fun SplashFeaturePill(
-    text: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector
-) {
-    Surface(
-        shape = CircleShape,
-        color = Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(12.dp)
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

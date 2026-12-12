@@ -58,7 +58,14 @@ import androidx.compose.ui.unit.sp
 import com.kyro.game.space.data.repository.GameSpaceRepository
 import com.kyro.game.space.ui.components.ManualAdbPairingDialog
 import com.kyro.game.space.ui.components.PermissionRequiredBanner
+import com.kyro.game.space.ui.components.GlowButton
+import com.kyro.game.space.ui.components.HudBadge
+import com.kyro.game.space.ui.components.HudSectionTitle
 import com.kyro.game.space.ui.theme.KyroCyan
+import com.kyro.game.space.ui.theme.KyroGlassRim
+import com.kyro.game.space.ui.theme.KyroPrimary
+import com.kyro.game.space.ui.theme.KyroViolet
+import androidx.compose.ui.graphics.Brush
 import com.kyro.game.space.ui.theme.KyroGreen
 import com.kyro.game.space.ui.theme.KyroOrange
 import com.kyro.game.space.ui.theme.appStrings
@@ -102,31 +109,19 @@ fun ToolsScreen(
             start = responsive.screenHorizontalPadding,
             end = responsive.screenHorizontalPadding,
             top = 8.dp,
-            bottom = 96.dp
+            bottom = 28.dp
         ),
         verticalArrangement = Arrangement.spacedBy(responsive.sectionSpacing)
     ) {
         // Section Header
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Build,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = strings.toolsHeaderTitle,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+            HudSectionTitle(
+                text = strings.toolsHeaderTitle,
+                accent = KyroViolet,
+                trailing = {
+                    HudBadge(text = "4", color = KyroViolet, icon = Icons.Default.Build)
+                }
+            )
         }
 
         // Permission Required Banner at the top when no execution permission is active
@@ -162,7 +157,7 @@ fun ToolsScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+                border = toolRim(KyroOrange),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
@@ -281,30 +276,14 @@ fun ToolsScreen(
 
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        Button(
+                        GlowButton(
+                            text = strings.btnOpen,
                             onClick = onOpenAotCompiler,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = Color.White
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            modifier = Modifier
-                                .height(34.dp)
-                                .testTag("open_aot_compiler_btn")
-                        ) {
-                            Text(
-                                text = strings.btnOpen,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
+                            icon = Icons.AutoMirrored.Filled.ArrowForward,
+                            height = 38.dp,
+                            fontSize = 12.sp,
+                            modifier = Modifier.testTag("open_aot_compiler_btn")
+                        )
                     }
                 }
             }
@@ -321,7 +300,7 @@ fun ToolsScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+                border = toolRim(KyroPrimary),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
@@ -432,30 +411,14 @@ fun ToolsScreen(
                             )
                         }
 
-                        Button(
+                        GlowButton(
+                            text = strings.btnOpen,
                             onClick = onOpenResolutionChanger,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = Color.White
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            modifier = Modifier
-                                .height(34.dp)
-                                .testTag("open_resolution_changer_btn")
-                        ) {
-                            Text(
-                                text = strings.btnOpen,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
+                            icon = Icons.AutoMirrored.Filled.ArrowForward,
+                            height = 38.dp,
+                            fontSize = 12.sp,
+                            modifier = Modifier.testTag("open_resolution_changer_btn")
+                        )
                     }
                 }
             }
@@ -473,7 +436,7 @@ fun ToolsScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+                border = toolRim(KyroCyan),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
@@ -577,30 +540,14 @@ fun ToolsScreen(
 
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        Button(
+                        GlowButton(
+                            text = strings.btnOpen,
                             onClick = onOpenTextureTuner,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = Color.White
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            modifier = Modifier
-                                .height(34.dp)
-                                .testTag("open_texture_tuner_btn")
-                        ) {
-                            Text(
-                                text = strings.btnOpen,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
+                            icon = Icons.AutoMirrored.Filled.ArrowForward,
+                            height = 38.dp,
+                            fontSize = 12.sp,
+                            modifier = Modifier.testTag("open_texture_tuner_btn")
+                        )
                     }
                 }
             }
@@ -617,7 +564,7 @@ fun ToolsScreen(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+                border = toolRim(KyroGreen),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Column(
@@ -721,30 +668,14 @@ fun ToolsScreen(
                             )
                         }
 
-                        Button(
+                        GlowButton(
+                            text = strings.btnOpen,
                             onClick = onOpenNetworkOptimizer,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = Color.White
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-                            modifier = Modifier
-                                .height(34.dp)
-                                .testTag("open_network_optimizer_btn")
-                        ) {
-                            Text(
-                                text = strings.btnOpen,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
+                            icon = Icons.AutoMirrored.Filled.ArrowForward,
+                            height = 38.dp,
+                            fontSize = 12.sp,
+                            modifier = Modifier.testTag("open_network_optimizer_btn")
+                        )
                     }
                 }
             }
@@ -763,3 +694,11 @@ fun ToolsScreen(
         )
     }
 }
+
+/** Gradient rim used on tool cards: lit in the tool's accent, fading into the glass edge. */
+private fun toolRim(accent: Color): BorderStroke = BorderStroke(
+    1.dp,
+    Brush.linearGradient(
+        listOf(accent.copy(alpha = 0.75f), KyroGlassRim.copy(alpha = 0.45f), accent.copy(alpha = 0.2f))
+    )
+)

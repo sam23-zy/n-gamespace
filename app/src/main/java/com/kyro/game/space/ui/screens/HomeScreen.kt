@@ -1,5 +1,15 @@
 package com.kyro.game.space.ui.screens
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import com.kyro.game.space.ui.theme.NoxDisplayFamily
+import com.kyro.game.space.ui.components.noxGlow
+import com.kyro.game.space.ui.components.GlowButton
+import com.kyro.game.space.ui.components.GlassPanel
+import com.kyro.game.space.ui.components.HudSectionTitle
+import androidx.compose.foundation.lazy.itemsIndexed
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -126,7 +136,7 @@ fun HomeScreen(
             start = responsive.screenHorizontalPadding,
             end = responsive.screenHorizontalPadding,
             top = 8.dp,
-            bottom = 96.dp
+            bottom = 28.dp
         ),
         verticalArrangement = Arrangement.spacedBy(responsive.sectionSpacing)
     ) {
@@ -231,171 +241,136 @@ fun HomeScreen(
                 PlayBoostTier.CUSTOM -> KyroOrange
             }
 
-            Row(
+            HudSectionTitle(
+                text = strings.myGamesTitle,
+                accent = KyroCyan,
+                modifier = Modifier.padding(top = 8.dp)
+            ) {
+                Text(
+                    text = "${homeGames.size} ${strings.titlesSuffix}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            // Play Auto-Boost Settings Button
+            GlassPanel(
+                corner = 18.dp,
+                accent = tierBadgeColor,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                onClick = { showPlayBoostSettingsDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .testTag("open_play_boost_settings_btn")
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.SportsEsports,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(if (responsive.isCompactWidth) 18.dp else 20.dp)
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = strings.myGamesTitle,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1
-                    )
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    // Play Auto-Boost Settings Button
-                    Surface(
-                        onClick = { showPlayBoostSettingsDialog = true },
-                        shape = CircleShape,
-                        color = tierBadgeColor.copy(alpha = 0.12f),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            tierBadgeColor.copy(alpha = 0.30f)
-                        ),
-                        modifier = Modifier.testTag("open_play_boost_settings_btn")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(tierBadgeColor.copy(alpha = 0.16f)),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            modifier = Modifier.padding(
-                                horizontal = if (responsive.isCompactWidth) 9.dp else 10.dp,
-                                vertical = 5.dp
-                            ),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Bolt,
-                                contentDescription = "Boost Settings",
-                                tint = tierBadgeColor,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = playBoostConfig.tier.title,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
-                            )
-                            Icon(
-                                imageVector = Icons.Default.Tune,
-                                contentDescription = null,
-                                tint = tierBadgeColor,
-                                modifier = Modifier.size(13.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Bolt,
+                            contentDescription = "Boost Settings",
+                            tint = tierBadgeColor,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
-
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${homeGames.size} ${strings.titlesSuffix}",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = strings.playBoostTitle.uppercase(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(
-                                horizontal = if (responsive.isCompactWidth) 8.dp else 10.dp,
-                                vertical = 5.dp
-                            ),
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.5.sp,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = playBoostConfig.tier.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = tierBadgeColor,
                             maxLines = 1
                         )
                     }
+                    Icon(
+                        imageVector = Icons.Default.Tune,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
 
         if (homeGames.isEmpty()) {
             item {
-                Card(
+                GlassPanel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("empty_games_card"),
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    ),
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    contentPadding = PaddingValues(28.dp)
                 ) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(28.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                            modifier = Modifier.size(56.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .noxGlow(KyroCyan, 20.dp, 0.6f)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(KyroCyan.copy(alpha = 0.12f))
+                                .border(1.dp, KyroCyan.copy(alpha = 0.4f), RoundedCornerShape(20.dp)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Gamepad,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.Gamepad,
+                                contentDescription = null,
+                                tint = KyroCyan,
+                                modifier = Modifier.size(30.dp)
+                            )
                         }
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = strings.emptyGamesTitle,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontFamily = NoxDisplayFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 20.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = strings.emptyGamesSubtitle,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
+                        Spacer(modifier = Modifier.height(18.dp))
+                        GlowButton(
+                            text = strings.btnBrowseInstalledApps,
                             onClick = onNavigateToApps,
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary
-                            )
-                        ) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.size(6.dp))
-                            Text(strings.btnBrowseInstalledApps)
-                        }
+                            icon = Icons.Default.Add,
+                            height = 46.dp,
+                            fontSize = 13.sp
+                        )
                     }
                 }
             }
         } else {
-            items(
+            itemsIndexed(
                 items = homeGames,
-                key = { it.packageName },
-                contentType = { "home_game_card" }
-            ) { game ->
+                key = { _, game -> game.packageName },
+                contentType = { index, _ -> if (index == 0) "home_game_featured" else "home_game_card" }
+            ) { index, game ->
                 GameCard(
                     game = game,
+                    featured = index == 0,
                     onPlayClick = {
                         if (!overview.isAnyPermissionActive) {
                             showPermissionBlockedDialog = strings.permBlockedPlayMsg

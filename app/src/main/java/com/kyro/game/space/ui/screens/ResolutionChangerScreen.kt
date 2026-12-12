@@ -129,7 +129,7 @@ fun ResolutionChangerScreen(
             start = responsive.screenHorizontalPadding,
             end = responsive.screenHorizontalPadding,
             top = 8.dp,
-            bottom = 96.dp
+            bottom = 28.dp
         ),
         verticalArrangement = Arrangement.spacedBy(responsive.sectionSpacing)
     ) {
