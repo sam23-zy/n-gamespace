@@ -1,0 +1,597 @@
+package com.kyro.game.space.gs.i18n
+
+/**
+ * Game Space translations. One row per line: English || Bahasa Indonesia || Bahasa Melayu || Filipino.
+ * {0}, {1}… are values filled in at runtime and may appear in any order in a translation.
+ */
+internal object GsStrings {
+    fun rows(): List<Array<String>> = listOf(HOME, SETTINGS, SPACE, PAGES, TUNE, FEATURES, TOOLS, SERVICES)
+        .flatMap { block ->
+            block.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.mapNotNull { line ->
+                val p = line.split(" || ")
+                if (p.size == 4) p.toTypedArray() else null
+            }.toList()
+        }
+
+    private const val HOME = """
+List Apps || Daftar Aplikasi || Senarai Aplikasi || Listahan ng Apps
+Home || Beranda || Utama || Home
+Settings || Pengaturan || Tetapan || Settings
+Grant a core permission first (Shizuku, Root or LibADB) || Berikan izin core dulu (Shizuku, Root atau LibADB) || Berikan kebenaran core dahulu (Shizuku, Root atau LibADB) || Magbigay muna ng core permission (Shizuku, Root o LibADB)
+booster || booster || penggalak || booster
+Grant a core to start || Berikan izin core untuk mulai || Berikan kebenaran core untuk mula || Magbigay ng core para makapagsimula
+Ready to play || Siap bermain || Sedia untuk bermain || Handa nang maglaro
+Enter Game Space || Masuk Game Space || Masuk Game Space || Pumasok sa Game Space
+Checking core… || Memeriksa core… || Menyemak core… || Sinusuri ang core…
+No core permission || Belum ada izin core || Tiada kebenaran core || Walang core permission
+Core: {0} || Core: {0} || Core: {0} || Core: {0}
+ready || siap || sedia || handa
+Session || Sesi || Sesi || Session
++1 in {0} || +1 dalam {0} || +1 dalam {0} || +1 sa loob ng {0}
+or watch an ad for +{0} || atau tonton iklan untuk +{0} || atau tonton iklan untuk +{0} || o manood ng ad para sa +{0}
+Core permission || Izin core || Kebenaran core || Core permission
+ready ✔ || siap ✔ || sedia ✔ || handa ✔
+grant one || berikan salah satu || berikan satu || magbigay ng isa
+Game library || Pustaka game || Pustaka permainan || Game library
++ ADD || + TAMBAH || + TAMBAH || + IDAGDAG
+No games yet || Belum ada game || Belum ada permainan || Wala pang laro
+Add your games from List Apps. || Tambahkan game dari Daftar Aplikasi. || Tambah permainan anda dari Senarai Aplikasi. || Idagdag ang mga laro mo mula sa Listahan ng Apps.
+LAST PLAYED || TERAKHIR DIMAINKAN || TERAKHIR DIMAINKAN || HULING NILARO
+Tap to add games to Game Space || Ketuk untuk menambah game ke Game Space || Ketik untuk menambah permainan ke Game Space || I-tap para idagdag ang laro sa Game Space
+{0}/{1} added || {0}/{1} ditambahkan || {0}/{1} ditambah || {0}/{1} naidagdag
+Search apps… || Cari aplikasi… || Cari aplikasi… || Maghanap ng apps…
+All || Semua || Semua || Lahat
+Games || Game || Permainan || Mga Laro
+GAME || GAME || PERMAINAN || LARO
+Game Library is full ({0}) || Pustaka game penuh ({0}) || Pustaka permainan penuh ({0}) || Puno na ang Game Library ({0})
+Player {0} || Pemain {0} || Pemain {0} || Player {0}
+"""
+
+    private const val SETTINGS = """
+App permissions || Izin aplikasi || Kebenaran aplikasi || Mga permission ng app
+Requested through Android's own dialogs and settings pages. || Diminta lewat dialog dan halaman pengaturan Android sendiri. || Diminta melalui dialog dan halaman tetapan Android sendiri. || Hinihingi sa pamamagitan ng sariling dialog at settings ng Android.
+Notifications || Notifikasi || Pemberitahuan || Mga notification
+Shows active features and the DISABLE ALL button || Menampilkan fitur aktif dan tombol MATIKAN SEMUA || Menunjukkan ciri aktif dan butang MATIKAN SEMUA || Ipinapakita ang aktibong features at ang button na I-OFF LAHAT
+Display over other apps || Tampil di atas aplikasi lain || Papar di atas aplikasi lain || Ipakita sa ibabaw ng ibang apps
+Needed only for the in-game Floating monitor (HUD) || Hanya untuk monitor mengambang dalam game (HUD) || Hanya untuk monitor terapung dalam permainan (HUD) || Kailangan lang para sa in-game Floating monitor (HUD)
+Unrestricted battery || Baterai tanpa batasan || Bateri tanpa had || Walang limitasyon sa baterya
+Keeps the session alive while you play (optional) || Menjaga sesi tetap aktif saat bermain (opsional) || Mengekalkan sesi semasa bermain (pilihan) || Pinapanatiling buhay ang session habang naglalaro (opsyonal)
+Preferred core || Core pilihan || Core pilihan || Gustong core
+active: {0} || aktif: {0} || aktif: {0} || aktibo: {0}
+none || tidak ada || tiada || wala
+Auto || Auto || Auto || Auto
+Auto uses Root › Shizuku › LibADB, whichever is granted. || Auto memakai Root › Shizuku › LibADB, mana yang diizinkan. || Auto menggunakan Root › Shizuku › LibADB, mana-mana yang dibenarkan. || Gagamitin ng Auto ang Root › Shizuku › LibADB, alinman ang may permission.
+Auto-off when game is in background || Mati otomatis saat game di latar belakang || Mati automatik apabila permainan di latar belakang || Auto-off kapag nasa background ang laro
+Turns features off after 30s outside the game (default: only when the game is closed). || Mematikan fitur setelah 30 detik di luar game (default: hanya saat game ditutup). || Mematikan ciri selepas 30s di luar permainan (lalai: hanya apabila permainan ditutup). || Ino-off ang features pagkalipas ng 30s sa labas ng laro (default: kapag isinara lang ang laro).
+Visual effects || Efek visual || Kesan visual || Visual effects
+Animated background, glow and sparks. Turn off on low-end devices. || Latar animasi, cahaya dan percikan. Matikan di HP spesifikasi rendah. || Latar animasi, cahaya dan percikan. Matikan pada peranti rendah. || Animated na background, glow at sparks. I-off sa mga low-end na device.
+Language || Bahasa || Bahasa || Wika
+Game Space and NOX tools || Game Space dan alat NOX || Game Space dan alatan NOX || Game Space at mga tool ng NOX
+Tools || Alat || Alatan || Mga Tool
+Shell console || Konsol shell || Konsol shell || Shell console
+Run any command through the active core || Jalankan perintah apa pun lewat core aktif || Jalankan sebarang arahan melalui core aktif || Magpatakbo ng anumang command gamit ang aktibong core
+LibADB / Wireless debugging || LibADB / Debugging nirkabel || LibADB / Penyahpepijatan wayarles || LibADB / Wireless debugging
+Pair, connect or disconnect || Pasangkan, hubungkan atau putuskan || Gandingkan, sambung atau putuskan || I-pair, ikonekta o idiskonekta
+Ad privacy options || Opsi privasi iklan || Pilihan privasi iklan || Mga opsyon sa privacy ng ad
+Review or change your ad consent || Tinjau atau ubah persetujuan iklan || Semak atau ubah persetujuan iklan || Suriin o baguhin ang ad consent mo
+Emergency restore || Pemulihan darurat || Pemulihan kecemasan || Emergency restore
+Undo any leftover tweaks + reset resolution/density || Batalkan sisa tweak + reset resolusi/density || Batalkan tweak yang tinggal + tetap semula resolusi/ketumpatan || I-undo ang natirang tweaks + i-reset ang resolution/density
+Restored || Dipulihkan || Dipulihkan || Naibalik
+About || Tentang || Perihal || Tungkol
+Tweaks are applied only while your game runs and restored automatically when it closes. Results depend on your device and Android version. || Tweak hanya diterapkan saat game berjalan dan dipulihkan otomatis saat ditutup. Hasil tergantung perangkat dan versi Android. || Tweak hanya digunakan semasa permainan berjalan dan dipulihkan secara automatik apabila ditutup. Hasil bergantung pada peranti dan versi Android. || Ina-apply lang ang tweaks habang tumatakbo ang laro at awtomatikong ibinabalik pag isinara. Depende ang resulta sa device at bersyon ng Android.
+Allowed || Diizinkan || Dibenarkan || Pinayagan
+ALLOW || IZINKAN || BENARKAN || PAYAGAN
+NOX tools || Alat NOX || Alatan NOX || Mga tool ng NOX
+Network Optimizer || Pengoptimal Jaringan || Pengoptimum Rangkaian || Network Optimizer
+DNS presets, ping test, Wi-Fi low latency, mobile data boost || Preset DNS, tes ping, Wi-Fi latensi rendah, boost data seluler || Pratetap DNS, ujian ping, Wi-Fi kependaman rendah, rangsangan data mudah alih || DNS presets, ping test, Wi-Fi low latency, mobile data boost
+Resolution Changer || Pengubah Resolusi || Penukar Resolusi || Resolution Changer
+Screen resolution with a 10s safety rollback || Resolusi layar dengan pemulihan aman 10 detik || Resolusi skrin dengan pemulihan selamat 10s || Screen resolution na may 10s safety rollback
+Lightweight Texture Tuner || Penyetel Tekstur Ringan || Penala Tekstur Ringan || Lightweight Texture Tuner
+ANGLE texture presets and GPU compatibility probe || Preset tekstur ANGLE dan cek kompatibilitas GPU || Pratetap tekstur ANGLE dan semakan keserasian GPU || ANGLE texture presets at GPU compatibility check
+AOT Game DEX Compiler || Kompiler DEX Game AOT || Pengkompil DEX Permainan AOT || AOT Game DEX Compiler
+Compile games ahead of time for smoother starts || Kompilasi game lebih awal agar mulai lebih mulus || Kompil permainan lebih awal supaya mula lebih lancar || I-compile nang maaga ang laro para mas smooth ang simula
+NOX settings || Pengaturan NOX || Tetapan NOX || Settings ng NOX
+Language, floating HUD, terminal, ADB pairing, privacy policy || Bahasa, HUD mengambang, terminal, pairing ADB, kebijakan privasi || Bahasa, HUD terapung, terminal, gandingan ADB, dasar privasi || Wika, floating HUD, terminal, ADB pairing, privacy policy
+Granted || Diizinkan || Dibenarkan || Pinayagan
+root mode || mode root || mod root || root mode
+adb/shell mode || mode adb/shell || mod adb/shell || adb/shell mode
+Shizuku too old, please update || Shizuku terlalu lama, perbarui dulu || Shizuku terlalu lama, sila kemas kini || Luma na ang Shizuku, paki-update
+Running || Berjalan || Berjalan || Tumatakbo
+permission needed || izin diperlukan || kebenaran diperlukan || kailangan ng permission
+Installed || Terpasang || Dipasang || Naka-install
+not running || tidak berjalan || tidak berjalan || hindi tumatakbo
+Not installed || Belum terpasang || Belum dipasang || Hindi naka-install
+full power || kekuatan penuh || kuasa penuh || full power
+Denied or not rooted || Ditolak atau belum root || Ditolak atau tiada root || Tinanggihan o hindi rooted
+Connected || Terhubung || Disambung || Nakakonekta
+Connected {0} || Terhubung {0} || Disambung {0} || Nakakonekta {0}
+Working… || Memproses… || Sedang diproses… || Pinoproseso…
+Wireless debugging (no PC needed) || Debugging nirkabel (tanpa PC) || Penyahpepijatan wayarles (tanpa PC) || Wireless debugging (hindi kailangan ng PC)
+Wireless debugging || Debugging nirkabel || Penyahpepijatan wayarles || Wireless debugging
+1. Developer options › turn on Wireless debugging (Wi-Fi required). || 1. Opsi pengembang › aktifkan Debugging nirkabel (perlu Wi-Fi). || 1. Pilihan pembangun › hidupkan Penyahpepijatan wayarles (perlu Wi-Fi). || 1. Developer options › i-on ang Wireless debugging (kailangan ng Wi-Fi).
+2. Tap PAIR VIA NOTIFICATION, then in Settings choose "Pair device with pairing code" and type the code in the notification. || 2. Ketuk PASANGKAN LEWAT NOTIFIKASI, lalu di Pengaturan pilih "Sambungkan perangkat dengan kode penyambungan" dan ketik kodenya di notifikasi. || 2. Ketik GANDING MELALUI PEMBERITAHUAN, kemudian dalam Tetapan pilih "Gandingkan peranti dengan kod gandingan" dan taip kod dalam pemberitahuan. || 2. I-tap ang I-PAIR GAMIT ANG NOTIFICATION, tapos sa Settings piliin ang "Pair device with pairing code" at i-type ang code sa notification.
+3. Game Space connects automatically. Repeat pairing only after reinstalling. || 3. Game Space terhubung otomatis. Ulangi pairing hanya setelah instal ulang. || 3. Game Space bersambung secara automatik. Ulang gandingan hanya selepas pasang semula. || 3. Awtomatikong kokonekta ang Game Space. Ulitin lang ang pairing pagkatapos mag-reinstall.
+Not connected || Tidak terhubung || Tidak disambung || Hindi nakakonekta
+PAIR VIA NOTIFICATION || PASANGKAN LEWAT NOTIFIKASI || GANDING MELALUI PEMBERITAHUAN || I-PAIR GAMIT ANG NOTIFICATION
+DEVELOPER OPTIONS || OPSI PENGEMBANG || PILIHAN PEMBANGUN || DEVELOPER OPTIONS
+Manual pairing || Pairing manual || Gandingan manual || Manual na pairing
+Pair port || Port pairing || Port gandingan || Pair port
+6-digit code || Kode 6 digit || Kod 6 digit || 6-digit na code
+Paired || Berhasil dipasangkan || Berjaya digandingkan || Na-pair na
+Pairing failed || Pairing gagal || Gandingan gagal || Nabigo ang pairing
+Connect || Hubungkan || Sambung || Ikonekta
+Port (auto) || Port (otomatis) || Port (auto) || Port (auto)
+Shell Console || Konsol Shell || Konsol Shell || Shell Console
+command… || perintah… || arahan… || command…
+Output appears here || Hasil muncul di sini || Output dipaparkan di sini || Dito lalabas ang output
+Tap "Build number" 7 times to enable Developer options || Ketuk "Nomor bentukan" 7 kali untuk mengaktifkan Opsi pengembang || Ketik "Nombor binaan" 7 kali untuk mendayakan Pilihan pembangun || I-tap ang "Build number" nang 7 beses para ma-enable ang Developer options
+"""
+
+    private const val SPACE = """
+Performance || Performa || Prestasi || Performance
+Battery || Baterai || Bateri || Baterya
+Tuning || Penyetelan || Penalaan || Tuning
+{0} features active || {0} fitur aktif || {0} ciri aktif || {0} feature ang aktibo
+launching {0} || membuka {0} || melancarkan {0} || binubuksan ang {0}
+Cannot launch this app || Tidak bisa membuka aplikasi ini || Tidak dapat membuka aplikasi ini || Hindi mabuksan ang app na ito
+Add a game first || Tambahkan game dulu || Tambah permainan dahulu || Magdagdag muna ng laro
+{0} features || {0} fitur || {0} ciri || {0} features
+Exit Game Space? || Keluar dari Game Space? || Keluar dari Game Space? || Lumabas sa Game Space?
+You can come back any time from Home. || Kamu bisa kembali kapan saja dari Beranda. || Anda boleh kembali bila-bila masa dari Utama. || Pwede kang bumalik anumang oras mula sa Home.
+{0} is still boosted: its features stay on until the game is closed or you press DISABLE ALL in the notification. || {0} masih di-boost: fiturnya tetap aktif sampai game ditutup atau kamu menekan MATIKAN SEMUA di notifikasi. || {0} masih dirangsang: cirinya kekal aktif sehingga permainan ditutup atau anda menekan MATIKAN SEMUA dalam pemberitahuan. || Naka-boost pa ang {0}: naka-on ang features nito hanggang isara ang laro o pindutin mo ang I-OFF LAHAT sa notification.
+Core permission needed || Izin core diperlukan || Kebenaran core diperlukan || Kailangan ng core permission
+Game Space could not reach Shizuku, Root or LibADB. Grant one again to use the features. || Game Space tidak bisa menjangkau Shizuku, Root atau LibADB. Berikan salah satu lagi untuk memakai fitur. || Game Space tidak dapat mencapai Shizuku, Root atau LibADB. Berikan salah satu semula untuk menggunakan ciri. || Hindi maabot ng Game Space ang Shizuku, Root o LibADB. Magbigay ulit ng isa para magamit ang features.
+CHECK AGAIN || CEK LAGI || SEMAK SEMULA || SURIIN ULIT
+Exit || Keluar || Keluar || Lumabas
+CANCEL || BATAL || BATAL || KANSELAHIN
+LATER || NANTI || NANTI || MAMAYA
+CLOSE || TUTUP || TUTUP || ISARA
+CONNECT || HUBUNGKAN || SAMBUNG || IKONEKTA
+DISCONNECT || PUTUSKAN || PUTUSKAN || IDISKONEKTA
+DONE || SELESAI || SELESAI || TAPOS
+FAILED || GAGAL || GAGAL || NABIGO
+GRANT || IZINKAN || BENARKAN || IBIGAY
+HIDE || SEMBUNYIKAN || SEMBUNYI || ITAGO
+INSTALL || PASANG || PASANG || I-INSTALL
+MANAGE || KELOLA || URUS || PAMAHALAAN
+NOW || SEKARANG || SEKARANG || NGAYON
+PAIR || PASANGKAN || GANDING || I-PAIR
+REQUEST || MINTA || MINTA || MAG-REQUEST
+RESETTING || MERESET || MENETAPKAN SEMULA || NIRE-RESET
+RETRY || COBA LAGI || CUBA LAGI || SUBUKAN ULIT
+RUN || JALANKAN || JALANKAN || PATAKBUHIN
+SAVE || SIMPAN || SIMPAN || I-SAVE
+SETUP || ATUR || TETAPKAN || I-SETUP
+STEPS || LANGKAH || LANGKAH || MGA HAKBANG
+WATCH || TONTON || TONTON || MANOOD
+Select Game || Pilih Game || Pilih Permainan || Pumili ng Laro
+Not played yet || Belum dimainkan || Belum dimainkan || Hindi pa nalalaro
+ACTIVE || AKTIF || AKTIF || AKTIBO
+Add your games || Tambahkan game kamu || Tambah permainan anda || Idagdag ang mga laro mo
+Add || Tambah || Tambah || Idagdag
+ACTIVE on {0} || AKTIF di {0} || AKTIF pada {0} || AKTIBO sa {0}
+auto-off when the game closes || mati otomatis saat game ditutup || mati automatik apabila permainan ditutup || auto-off kapag isinara ang laro
+DISABLE ALL || MATIKAN SEMUA || MATIKAN SEMUA || I-OFF LAHAT
+Temp || Suhu || Suhu || Temp
+Score || Skor || Skor || Score
+Light Texture || Tekstur Ringan || Tekstur Ringan || Light Texture
+Off || Mati || Mati || Off
+On || Aktif || Hidup || On
+tap to set || ketuk untuk atur || ketik untuk tetapkan || i-tap para i-set
+NEW || BARU || BARU || BAGO
+No game || Tidak ada game || Tiada permainan || Walang laro
+SETUP CORE || ATUR CORE || TETAPKAN CORE || I-SETUP ANG CORE
+OPEN || BUKA || BUKA || BUKSAN
+PLAY || MAIN || MAIN || LARO
+Low stamina || Stamina rendah || Stamina rendah || Mababa ang stamina
+get more || tambah lagi || dapatkan lagi || kumuha pa
+ACTIVATING || MENGAKTIFKAN || MENGAKTIFKAN || INA-ACTIVATE
+Restore & exit game? || Pulihkan & keluar dari game? || Pulihkan & keluar permainan? || I-restore at lumabas sa laro?
+All {0} active features will be reset to their original values and {1} will be closed. || Semua {0} fitur aktif akan dikembalikan ke nilai asli dan {1} akan ditutup. || Semua {0} ciri aktif akan ditetapkan semula ke nilai asal dan {1} akan ditutup. || Ire-reset ang lahat ng {0} aktibong features sa orihinal na value at isasara ang {1}.
+No game session is active right now. || Tidak ada sesi game yang aktif saat ini. || Tiada sesi permainan aktif sekarang. || Walang aktibong game session ngayon.
+RESTORE || PULIHKAN || PULIHKAN || I-RESTORE
+Full || Penuh || Penuh || Puno
+full in {0} || penuh dalam {0} || penuh dalam {0} || puno sa loob ng {0}
+Each PLAY uses {0}. Stamina refills by itself (+1 every {1} min), or watch a short ad to get +{2} now. || Setiap MAIN memakai {0}. Stamina terisi sendiri (+1 tiap {1} menit), atau tonton iklan singkat untuk dapat +{2} sekarang. || Setiap MAIN menggunakan {0}. Stamina diisi sendiri (+1 setiap {1} minit), atau tonton iklan pendek untuk dapat +{2} sekarang. || Bawat LARO ay gumagamit ng {0}. Kusang napupuno ang stamina (+1 kada {1} min), o manood ng maikling ad para sa +{2} ngayon.
+Watch ad || Tonton iklan || Tonton iklan || Manood ng ad
+Stamina is already full || Stamina sudah penuh || Stamina sudah penuh || Puno na ang stamina
+Ready || Siap || Sedia || Handa
+you can skip, no reward then || boleh dilewati, tapi tanpa hadiah || boleh langkau, tetapi tiada ganjaran || pwedeng i-skip, pero walang reward
+Loading ad… || Memuat iklan… || Memuatkan iklan… || Naglo-load ng ad…
+No ad available right now, try later || Belum ada iklan, coba lagi nanti || Tiada iklan buat masa ini, cuba lagi nanti || Walang ad ngayon, subukan mamaya
+Preparing… || Menyiapkan… || Menyediakan… || Inihahanda…
+"""
+
+    private const val PAGES = """
+Hidden || Tersembunyi || Tersembunyi || Nakatago
+This phone does not let apps read GPU load || HP ini tidak mengizinkan aplikasi membaca beban GPU || Telefon ini tidak membenarkan aplikasi membaca beban GPU || Hindi pinapayagan ng phone na ito na mabasa ng apps ang GPU load
+GPU clock {0} MHz || Clock GPU {0} MHz || Jam GPU {0} MHz || GPU clock {0} MHz
+With Root it can usually be read. || Dengan Root biasanya bisa dibaca. || Dengan Root biasanya boleh dibaca. || Karaniwang nababasa ito gamit ang Root.
+Collecting… || Mengumpulkan… || Mengumpul… || Kinokolekta…
+Grant a core permission to read {0} || Berikan izin core untuk membaca {0} || Berikan kebenaran core untuk membaca {0} || Magbigay ng core permission para mabasa ang {0}
+60 SEC || 60 DTK || 60 SAAT || 60 SEG
+Clear RAM || Bersihkan RAM || Kosongkan RAM || Linisin ang RAM
+RAM cleared || RAM dibersihkan || RAM dikosongkan || Nalinis ang RAM
+HEAVY BACKGROUND APPS || APLIKASI LATAR YANG BERAT || APLIKASI LATAR BELAKANG BERAT || MABIBIGAT NA BACKGROUND APPS
+Needs Shizuku, Root or LibADB. || Perlu Shizuku, Root atau LibADB. || Perlu Shizuku, Root atau LibADB. || Kailangan ng Shizuku, Root o LibADB.
+Needs Shizuku, Root or LibADB || Perlu Shizuku, Root atau LibADB || Perlu Shizuku, Root atau LibADB || Kailangan ng Shizuku, Root o LibADB
+Nothing heavy running in the background. || Tidak ada aplikasi berat di latar belakang. || Tiada aplikasi berat di latar belakang. || Walang mabigat na tumatakbo sa background.
+Stop || Hentikan || Hentikan || Itigil
+ⓘ Games & system apps not shown || ⓘ Game & aplikasi sistem tidak ditampilkan || ⓘ Permainan & aplikasi sistem tidak ditunjukkan || ⓘ Hindi ipinapakita ang games at system apps
+Hot || Panas || Panas || Mainit
+Warm || Hangat || Hangat || Maligamgam
+Charging || Mengisi daya || Mengecas || Nagcha-charge
+On battery || Pakai baterai || Guna bateri || Naka-baterya
+UNTIL FULL || SAMPAI PENUH || SEHINGGA PENUH || HANGGANG MAPUNO
+TIME REMAINING || SISA WAKTU || BAKI MASA || NATITIRANG ORAS
+Voltage || Tegangan || Voltan || Boltahe
+Current in || Arus masuk || Arus masuk || Kuryenteng pumapasok
+Current out || Arus keluar || Arus keluar || Kuryenteng lumalabas
+Health || Kesehatan || Kesihatan || Kalusugan
+Good || Baik || Baik || Maayos
+Overheat || Terlalu panas || Terlampau panas || Sobrang init
+Dead || Rusak || Rosak || Sira
+Over voltage || Tegangan berlebih || Voltan berlebihan || Sobrang boltahe
+Cold || Dingin || Sejuk || Malamig
+Unknown || Tidak diketahui || Tidak diketahui || Hindi alam
+AC adapter || Adaptor AC || Penyesuai AC || AC adapter
+Wireless || Nirkabel || Wayarles || Wireless
+BATTERY TEMP · {0} MIN SESSION || SUHU BATERAI · SESI {0} MNT || SUHU BATERI · SESI {0} MIN || TEMP NG BATERYA · {0} MIN NA SESSION
+Start || Awal || Mula || Simula
+Avg || Rata-rata || Purata || Avg
+Max || Maks || Maks || Max
+Battery Saver || Penghemat Baterai || Penjimat Bateri || Battery Saver
+On while playing || Aktif saat bermain || Hidup semasa bermain || Naka-on habang naglalaro
+Lower brightness, limit refresh rate, pause background sync while playing. || Turunkan kecerahan, batasi refresh rate, jeda sinkronisasi latar saat bermain. || Kurangkan kecerahan, hadkan kadar segar semula, jeda penyegerakan latar semasa bermain. || Babaan ang brightness, limitahan ang refresh rate, i-pause ang background sync habang naglalaro.
+Lower brightness, limit refresh rate, pause background sync while playing (add a game first). || Turunkan kecerahan, batasi refresh rate, jeda sinkronisasi latar saat bermain (tambahkan game dulu). || Kurangkan kecerahan, hadkan kadar segar semula, jeda penyegerakan latar semasa bermain (tambah permainan dahulu). || Babaan ang brightness, limitahan ang refresh rate, i-pause ang background sync habang naglalaro (magdagdag muna ng laro).
+Not charging || Tidak mengisi daya || Tidak mengecas || Hindi nagcha-charge
+Charger || Pengisi daya || Pengecas || Charger
+Speed || Kecepatan || Kelajuan || Bilis
+Fast || Cepat || Pantas || Mabilis
+Power = current × voltage, measured live. || Daya = arus × tegangan, diukur langsung. || Kuasa = arus × voltan, diukur secara langsung. || Power = kuryente × boltahe, sinusukat nang live.
+Plug in a charger to see charging speed. || Colokkan charger untuk melihat kecepatan pengisian. || Pasang pengecas untuk melihat kelajuan mengecas. || Magsaksak ng charger para makita ang bilis ng pag-charge.
+Saved for {0} || Disimpan untuk {0} || Disimpan untuk {0} || Na-save para sa {0}
+applies on next RUN || berlaku saat MAIN berikutnya || berkuat kuasa pada MAIN seterusnya || ia-apply sa susunod na RUN
+Texture || Tekstur || Tekstur || Texture
+Lite Mode || Mode Ringan || Mod Ringan || Lite Mode
+Enable Light Texture || Aktifkan Tekstur Ringan || Dayakan Tekstur Ringan || I-enable ang Light Texture
+Enable Lite Mode || Aktifkan Mode Ringan || Dayakan Mod Ringan || I-enable ang Lite Mode
+↺ Reset to original || ↺ Kembalikan ke asli || ↺ Tetapkan semula ke asal || ↺ Ibalik sa orihinal
+QUICK PRESET || PRESET CEPAT || PRATETAP PANTAS || QUICK PRESET
+Smooth || Halus || Licin || Smooth
+Full Blocky || Kotak Penuh || Bersegi Penuh || Full Blocky
+Custom || Kustom || Tersuai || Custom
+Texture detail || Detail tekstur || Perincian tekstur || Detalye ng texture
+Original || Asli || Asal || Orihinal
+Sharp pixels || Piksel tajam || Piksel tajam || Matalas na pixels
+Blocky texture edges. Off = soft blur. || Tepi tekstur kotak-kotak. Mati = blur halus. || Tepi tekstur bersegi. Mati = kabur lembut. || Blocky na gilid ng texture. Off = malambot na blur.
+Hard distance steps || Tahapan jarak tegas || Langkah jarak keras || Hard distance steps
+Near-to-far detail changes become stepped. || Perubahan detail dekat-ke-jauh jadi bertahap. || Perubahan perincian dekat-ke-jauh menjadi berperingkat. || Nagiging stepped ang pagbabago ng detalye mula malapit hanggang malayo.
+Changed it while playing? Close the game and open it again. || Mengubah saat bermain? Tutup game lalu buka lagi. || Ubah semasa bermain? Tutup permainan dan buka semula. || Binago habang naglalaro? Isara ang laro at buksan ulit.
+Looks best with the game's own graphics on the lowest setting. || Paling bagus jika grafis game diatur ke paling rendah. || Paling cantik dengan grafik permainan pada tetapan paling rendah. || Pinakamaganda kapag nasa pinakamababang setting ang graphics ng laro.
+Needs Android 10 or newer. || Perlu Android 10 atau lebih baru. || Perlu Android 10 atau lebih baharu. || Kailangan ng Android 10 o mas bago.
+ANGLE found on this phone. Works with OpenGL ES games (not Vulkan). || ANGLE ditemukan di HP ini. Bekerja untuk game OpenGL ES (bukan Vulkan). || ANGLE dijumpai pada telefon ini. Berfungsi dengan permainan OpenGL ES (bukan Vulkan). || May ANGLE sa phone na ito. Gumagana sa OpenGL ES na laro (hindi Vulkan).
+Lower render resolution and a steady FPS cap: less heat, longer battery, smoother on low-end phones. || Resolusi render lebih rendah dan batas FPS stabil: lebih dingin, baterai lebih awet, lebih mulus di HP spesifikasi rendah. || Resolusi render lebih rendah dan had FPS stabil: kurang panas, bateri lebih tahan, lebih lancar pada telefon rendah. || Mas mababang render resolution at steady na FPS cap: mas kaunting init, mas matagal ang baterya, mas smooth sa low-end na phone.
+Render scale || Skala render || Skala render || Render scale
+FPS cap || Batas FPS || Had FPS || FPS cap
+FPS cap (Android 13+) || Batas FPS (Android 13+) || Had FPS (Android 13+) || FPS cap (Android 13+)
+Turn off animations || Matikan animasi || Matikan animasi || I-off ang animations
+System animations off while playing. || Animasi sistem mati saat bermain. || Animasi sistem dimatikan semasa bermain. || Naka-off ang system animations habang naglalaro.
+Uses Android game downscaling: only the game renders at lower resolution. || Memakai downscaling game Android: hanya game yang dirender di resolusi lebih rendah. || Menggunakan penskalaan bawah permainan Android: hanya permainan dirender pada resolusi lebih rendah. || Gumagamit ng Android game downscaling: ang laro lang ang naka-render sa mas mababang resolution.
+Android < 13: the whole screen resolution is lowered during the session and restored after. || Android < 13: resolusi seluruh layar diturunkan selama sesi lalu dipulihkan setelahnya. || Android < 13: resolusi seluruh skrin direndahkan semasa sesi dan dipulihkan selepas itu. || Android < 13: ibinababa ang resolution ng buong screen habang session at ibinabalik pagkatapos.
+"""
+
+    private const val TUNE = """
+Compile || Kompilasi || Kompil || Compile
+Clean || Bersihkan || Bersihkan || Linisin
+Storage || Penyimpanan || Storan || Storage
+Grant Shizuku, Root or LibADB first || Berikan izin Shizuku, Root atau LibADB dulu || Berikan Shizuku, Root atau LibADB dahulu || Magbigay muna ng Shizuku, Root o LibADB
+Another tool is running || Alat lain sedang berjalan || Alat lain sedang berjalan || May ibang tool na tumatakbo
+Another tool is running: {0} || Alat lain sedang berjalan: {0} || Alat lain sedang berjalan: {0} || May ibang tool na tumatakbo: {0}
+{0} TOOLS IN ONE || {0} ALAT DALAM SATU || {0} ALAT DALAM SATU || {0} TOOLS SA ISA
+CURRENT STATUS || STATUS SAAT INI || STATUS SEMASA || KASALUKUYANG STATUS
+Reading… || Membaca… || Membaca… || Binabasa…
+Core off || Core mati || Core mati || Naka-off ang core
+live data unavailable || data langsung tidak tersedia || data langsung tidak tersedia || walang live data
+Updated {0} || Diperbarui {0} || Dikemas kini {0} || Na-update {0}
+LAST RESULT || HASIL TERAKHIR || KEPUTUSAN TERAKHIR || HULING RESULTA
+PER GAME || PER GAME || IKUT PERMAINAN || BAWAT LARO
+You can close this page, it keeps running || Halaman ini boleh ditutup, proses tetap berjalan || Anda boleh tutup halaman ini, ia terus berjalan || Pwede mong isara ang page na ito, tuloy pa rin ito
+RUN AGAIN || JALANKAN LAGI || JALANKAN SEMULA || PATAKBUHIN ULIT
+START {0} || MULAI {0} || MULA {0} || SIMULAN ANG {0}
+Per-game settings || Pengaturan per game || Tetapan ikut permainan || Settings bawat laro
+↺ Reset to default || ↺ Reset ke default || ↺ Tetapkan semula ke lalai || ↺ I-reset sa default
+Reset to default || Reset ke default || Tetapkan semula ke lalai || I-reset sa default
+All features || Semua fitur || Semua ciri || Lahat ng features
+Graphics || Grafis || Grafik || Graphics
+Refresh rate || Refresh rate || Kadar segar semula || Refresh rate
+{0} Hz max on this phone || Maks {0} Hz di HP ini || Maks {0} Hz pada telefon ini || {0} Hz max sa phone na ito
+Color saturation || Saturasi warna || Ketepuan warna || Color saturation
+Color mode || Mode warna || Mod warna || Color mode
+Depends on your screen || Tergantung layarmu || Bergantung pada skrin anda || Depende sa screen mo
+Natural || Natural || Semula jadi || Natural
+Vivid || Cerah || Terang || Vivid
+Contrast || Kontras || Kontras || Contrast
+High contrast || Kontras tinggi || Kontras tinggi || High contrast
+Game resolution || Resolusi game || Resolusi permainan || Game resolution
+Native || Asli || Asli || Native
+FPS limit || Batas FPS || Had FPS || FPS limit
+Android 13+ only || Hanya Android 13+ || Android 13+ sahaja || Android 13+ lang
+Applies after the game restarts || Berlaku setelah game dimulai ulang || Berkuat kuasa selepas permainan dimulakan semula || Mag-a-apply pagkatapos i-restart ang laro
+Graphics driver || Driver grafis || Pemacu grafik || Graphics driver
+Android 10+ only || Hanya Android 10+ || Android 10+ sahaja || Android 10+ lang
+Default || Default || Lalai || Default
+System || Sistem || Sistem || System
+Brightness lock || Kunci kecerahan || Kunci kecerahan || Brightness lock
+Game Mode || Mode Game || Mod Permainan || Game Mode
+Android 12+ only || Hanya Android 12+ || Android 12+ sahaja || Android 12+ lang
+Standard || Standar || Standard || Standard
+Saver || Hemat || Jimat || Saver
+System animation || Animasi sistem || Animasi sistem || System animation
+Normal || Normal || Normal || Normal
+All settings are restored when you exit the game. || Semua pengaturan dipulihkan saat kamu keluar dari game. || Semua tetapan dipulihkan apabila anda keluar dari permainan. || Ibinabalik ang lahat ng settings paglabas mo sa laro.
+Similar tools share one page with live status, steps and the result. || Alat serupa digabung dalam satu halaman dengan status langsung, langkah dan hasil. || Alat serupa berkongsi satu halaman dengan status langsung, langkah dan keputusan. || Iisang page para sa magkakatulad na tools, may live status, mga hakbang at resulta.
+Reading status… || Membaca status… || Membaca status… || Binabasa ang status…
+Running {0}… || Menjalankan {0}… || Menjalankan {0}… || Pinapatakbo ang {0}…
+Last: {0} || Terakhir: {0} || Terakhir: {0} || Huli: {0}
+"""
+
+    private const val FEATURES = """
+Network || Jaringan || Rangkaian || Network
+Focus || Fokus || Fokus || Focus
+Light || Ringan || Ringan || Light
+Blocky || Kotak || Bersegi || Blocky
+Extreme || Ekstrem || Ekstrem || Extreme
+Compact || Ringkas || Padat || Compact
+Locks the display refresh rate while you play. || Mengunci refresh rate layar saat bermain. || Mengunci kadar segar semula paparan semasa bermain. || Ini-lock ang refresh rate ng display habang naglalaro.
+SurfaceFlinger color saturation boost (1.0 = normal). || Peningkatan saturasi warna SurfaceFlinger (1.0 = normal). || Peningkatan ketepuan warna SurfaceFlinger (1.0 = normal). || SurfaceFlinger color saturation boost (1.0 = normal).
+Display color profile, if your screen supports it. || Profil warna layar, jika layarmu mendukung. || Profil warna paparan, jika skrin anda menyokong. || Color profile ng display, kung suportado ng screen mo.
+Game intervention FPS cap (Android 13+). || Batas FPS lewat game intervention (Android 13+). || Had FPS melalui game intervention (Android 13+). || FPS cap gamit ang game intervention (Android 13+).
+Sharper edges in OpenGL ES games. Applies after the game restarts. || Tepi lebih tajam di game OpenGL ES. Berlaku setelah game dimulai ulang. || Tepi lebih tajam dalam permainan OpenGL ES. Berkuat kuasa selepas permainan dimulakan semula. || Mas matalas na gilid sa OpenGL ES na laro. Mag-a-apply pagkatapos i-restart ang laro.
+Updatable game driver, or ANGLE (OpenGL on Vulkan). || Driver game yang bisa diperbarui, atau ANGLE (OpenGL di atas Vulkan). || Pemacu permainan boleh dikemas kini, atau ANGLE (OpenGL atas Vulkan). || Updatable na game driver, o ANGLE (OpenGL sa Vulkan).
+Vulkan pipeline for app UI rendering. || Pipeline Vulkan untuk render UI aplikasi. || Saluran Vulkan untuk pemaparan UI aplikasi. || Vulkan pipeline para sa pag-render ng app UI.
+Lock landscape || Kunci landscape || Kunci landskap || I-lock sa landscape
+Disables auto-rotate and locks the screen to landscape. || Mematikan rotasi otomatis dan mengunci layar ke landscape. || Mematikan autoputar dan mengunci skrin ke landskap. || Dini-disable ang auto-rotate at ini-lock ang screen sa landscape.
+Disables adaptive brightness and locks the level. || Mematikan kecerahan adaptif dan mengunci levelnya. || Mematikan kecerahan mudah suai dan mengunci tahapnya. || Dini-disable ang adaptive brightness at ini-lock ang level.
+Fixed performance mode || Mode performa tetap || Mod prestasi tetap || Fixed performance mode
+Locks CPU/GPU clocks for stability. || Mengunci clock CPU/GPU agar stabil. || Mengunci jam CPU/GPU untuk kestabilan. || Ini-lock ang CPU/GPU clocks para sa stability.
+Window, transition and animator speed. || Kecepatan jendela, transisi dan animator. || Kelajuan tetingkap, peralihan dan animator. || Bilis ng window, transition at animator.
+Thermal limit unlock || Buka batas termal || Buka had terma || Thermal limit unlock
+Overrides thermal status so throttling starts later. || Mengganti status termal agar throttling mulai lebih lambat. || Mengatasi status terma supaya pendikitan bermula lebih lewat. || Ino-override ang thermal status para mas huli magsimula ang throttling.
+Clear RAM on launch || Bersihkan RAM saat mulai || Kosongkan RAM semasa mula || Linisin ang RAM sa pag-launch
+Kills cached background processes before the game starts. || Menghentikan proses latar yang di-cache sebelum game dimulai. || Menamatkan proses latar belakang yang dicache sebelum permainan bermula. || Pinapatay ang cached na background processes bago magsimula ang laro.
+Protect game process || Lindungi proses game || Lindungi proses permainan || Protektahan ang game process
+Keeps the game out of Doze, standby buckets and app-idle. || Menjauhkan game dari Doze, standby bucket dan app-idle. || Mengecualikan permainan daripada Doze, standby bucket dan app-idle. || Inilalayo ang laro sa Doze, standby buckets at app-idle.
+Disable Doze || Matikan Doze || Matikan Doze || I-disable ang Doze
+Turns device idle (Doze) off while playing. || Mematikan mode idle perangkat (Doze) saat bermain. || Mematikan mod melahu peranti (Doze) semasa bermain. || Ino-off ang device idle (Doze) habang naglalaro.
+Force battery saver off || Paksa matikan penghemat baterai || Paksa matikan penjimat bateri || Pilitin i-off ang battery saver
+Full clocks even if battery saver was on. || Clock penuh walau penghemat baterai aktif. || Jam penuh walaupun penjimat bateri dihidupkan. || Full clocks kahit naka-on ang battery saver.
+Battery saver while playing || Penghemat baterai saat bermain || Penjimat bateri semasa bermain || Battery saver habang naglalaro
+Lower brightness, limit refresh rate, pause background sync. || Turunkan kecerahan, batasi refresh rate, jeda sinkronisasi latar. || Kurangkan kecerahan, hadkan kadar segar semula, jeda penyegerakan latar. || Babaan ang brightness, limitahan ang refresh rate, i-pause ang background sync.
+Wi-Fi low latency || Wi-Fi latensi rendah || Wi-Fi kependaman rendah || Wi-Fi low latency
+Forces Wi-Fi low-latency + high-performance mode. || Memaksa mode Wi-Fi latensi rendah + performa tinggi. || Memaksa mod Wi-Fi kependaman rendah + prestasi tinggi. || Pinipilit ang Wi-Fi low-latency + high-performance mode.
+Stop background scans || Hentikan pemindaian latar || Hentikan imbasan latar || Itigil ang background scans
+Stops always-on Wi-Fi/Bluetooth scanning that causes ping spikes. || Menghentikan pemindaian Wi-Fi/Bluetooth yang selalu aktif penyebab lonjakan ping. || Menghentikan imbasan Wi-Fi/Bluetooth sentiasa aktif yang menyebabkan lonjakan ping. || Itinitigil ang laging-on na Wi-Fi/Bluetooth scanning na nagdudulot ng ping spikes.
+Fast Private DNS || DNS Pribadi cepat || DNS Peribadi pantas || Mabilis na Private DNS
+Switches Private DNS to a fast resolver. || Mengganti DNS Pribadi ke resolver yang cepat. || Menukar DNS Peribadi kepada penyelesai pantas. || Inililipat ang Private DNS sa mabilis na resolver.
+Disable data saver || Matikan penghemat data || Matikan penjimat data || I-disable ang data saver
+Lifts background data restriction during the session. || Mencabut pembatasan data latar selama sesi. || Menarik balik sekatan data latar semasa sesi. || Inaalis ang background data restriction habang session.
+Do Not Disturb || Jangan Ganggu || Jangan Ganggu || Do Not Disturb
+Priority-only DND while you play. || Jangan Ganggu khusus prioritas saat bermain. || Jangan Ganggu keutamaan sahaja semasa bermain. || Priority-only DND habang naglalaro.
+Block heads-up || Blokir notifikasi pop-up || Sekat pemberitahuan timbul || I-block ang heads-up
+No floating notification pop-ups over the game. || Tanpa notifikasi melayang di atas game. || Tiada pemberitahuan timbul di atas permainan. || Walang floating notification pop-up sa ibabaw ng laro.
+Screen always on || Layar selalu menyala || Skrin sentiasa hidup || Laging naka-on ang screen
+Screen timeout set to 30 minutes. || Batas waktu layar diatur ke 30 menit. || Tamat masa skrin ditetapkan kepada 30 minit. || Naka-set sa 30 minuto ang screen timeout.
+Touch boost || Boost sentuhan || Rangsangan sentuhan || Touch boost
+Shorter long-press / multi-press timeouts (+ vendor touch game mode with root). || Waktu tekan-lama / multi-tekan lebih singkat (+ mode game sentuh vendor dengan root). || Tamat masa tekan lama / tekan berbilang lebih pendek (+ mod permainan sentuh vendor dengan root). || Mas maikling long-press / multi-press timeouts (+ vendor touch game mode gamit ang root).
+Disable haptics || Matikan getaran haptik || Matikan haptik || I-disable ang haptics
+Turns off system haptic feedback. || Mematikan umpan balik haptik sistem. || Mematikan maklum balas haptik sistem. || Ino-off ang system haptic feedback.
+CPU performance governor || Governor CPU performa || Governor CPU prestasi || CPU performance governor
+All CPU clusters on the 'performance' governor. || Semua cluster CPU memakai governor 'performance'. || Semua kluster CPU pada governor 'performance'. || Lahat ng CPU clusters sa 'performance' governor.
+GPU max clock || Clock GPU maksimum || Jam GPU maksimum || GPU max clock
+GPU devfreq governor to performance, Adreno clocks/bus forced on. || Governor devfreq GPU ke performance, clock/bus Adreno dipaksa aktif. || Governor devfreq GPU ke performance, jam/bas Adreno dipaksa hidup. || GPU devfreq governor sa performance, pilit na naka-on ang Adreno clocks/bus.
+Top-app boost || Boost aplikasi teratas || Rangsangan aplikasi teratas || Top-app boost
+Raises schedtune/uclamp boost for the foreground app. || Menaikkan boost schedtune/uclamp untuk aplikasi di depan. || Menaikkan rangsangan schedtune/uclamp untuk aplikasi latar depan. || Itinataas ang schedtune/uclamp boost para sa foreground app.
+Big-core affinity || Afinitas core besar || Afiniti teras besar || Big-core affinity
+Big-Core Affinity || Afinitas Core Besar || Afiniti Teras Besar || Big-Core Affinity
+Pins the game's threads to the big/prime CPU cores. || Menempatkan thread game di core CPU besar/prime. || Menyematkan thread permainan pada teras CPU besar/prime. || Ini-pin ang threads ng laro sa big/prime CPU cores.
+High process priority || Prioritas proses tinggi || Keutamaan proses tinggi || Mataas na process priority
+High Priority || Prioritas Tinggi || Keutamaan Tinggi || Mataas na Priority
+renice -10 and real-time I/O class for the game. || renice -10 dan kelas I/O real-time untuk game. || renice -10 dan kelas I/O masa nyata untuk permainan. || renice -10 at real-time I/O class para sa laro.
+Deep RAM clean || Pembersihan RAM mendalam || Pembersihan RAM mendalam || Malalim na paglinis ng RAM
+sync + drop page caches + compact memory before launch. || sync + buang page cache + padatkan memori sebelum mulai. || sync + buang cache halaman + padatkan memori sebelum mula. || sync + i-drop ang page caches + i-compact ang memory bago mag-launch.
+I/O boost || Boost I/O || Rangsangan I/O || I/O boost
+Larger read-ahead and no I/O stats on storage queues. || Read-ahead lebih besar dan tanpa statistik I/O di antrean penyimpanan. || Baca-awal lebih besar dan tiada statistik I/O pada baris gilir storan. || Mas malaking read-ahead at walang I/O stats sa storage queues.
+Floating monitor || Monitor mengambang || Monitor terapung || Floating monitor
+In-game overlay with FPS, CPU, GPU, temperature, battery and ping. || Overlay dalam game dengan FPS, CPU, GPU, suhu, baterai dan ping. || Tindanan dalam permainan dengan FPS, CPU, GPU, suhu, bateri dan ping. || In-game overlay na may FPS, CPU, GPU, temperatura, baterya at ping.
+Lower texture detail through ANGLE (texture LOD offset). OpenGL ES games only. || Turunkan detail tekstur lewat ANGLE (texture LOD offset). Hanya game OpenGL ES. || Kurangkan perincian tekstur melalui ANGLE (texture LOD offset). Permainan OpenGL ES sahaja. || Babaan ang texture detail gamit ang ANGLE (texture LOD offset). OpenGL ES na laro lang.
+Blocky texture edges (nearest filtering). || Tepi tekstur kotak (nearest filtering). || Tepi tekstur bersegi (nearest filtering). || Blocky na gilid ng texture (nearest filtering).
+Near-to-far detail changes become stepped (nearest mip). || Perubahan detail dekat-ke-jauh jadi bertahap (nearest mip). || Perubahan perincian dekat-ke-jauh menjadi berperingkat (nearest mip). || Nagiging stepped ang detalye mula malapit hanggang malayo (nearest mip).
+not found || tidak ditemukan || tidak dijumpai || hindi nakita
+needs root || perlu root || perlu root || kailangan ng root
+Android too old || Android terlalu lama || Android terlalu lama || Masyadong luma ang Android
+{0} via ANGLE || {0} lewat ANGLE || {0} melalui ANGLE || {0} gamit ang ANGLE
+{0} clusters || {0} cluster || {0} kluster || {0} clusters
+no GPU nodes found || node GPU tidak ditemukan || nod GPU tidak dijumpai || walang nakitang GPU nodes
+{0} nodes || {0} node || {0} nod || {0} nodes
+kernel has no stune/uclamp || kernel tidak punya stune/uclamp || kernel tiada stune/uclamp || walang stune/uclamp ang kernel
+applied when the game starts || diterapkan saat game dimulai || digunakan apabila permainan bermula || ina-apply pagsimula ng laro
+global {0}% resolution || resolusi global {0}% || resolusi global {0}% || global {0}% resolution
+"""
+
+    private const val TOOLS = """
+Select a game first || Pilih game dulu || Pilih permainan dahulu || Pumili muna ng laro
+a few seconds || beberapa detik || beberapa saat || ilang segundo
+Free: {0} || Kosong: {0} || Kosong: {0} || Libre: {0}
+Measure again || Ukur lagi || Ukur semula || Sukatin ulit
+Free storage || Penyimpanan kosong || Storan kosong || Libreng storage
+Read compile state || Baca status kompilasi || Baca status kompil || Basahin ang compile state
+Close the game || Tutup game || Tutup permainan || Isara ang laro
+Closed || Ditutup || Ditutup || Nakasara
+Compile with dex2oat ({0}) || Kompilasi dengan dex2oat ({0}) || Kompil dengan dex2oat ({0}) || I-compile gamit ang dex2oat ({0})
+Failure || Gagal || Gagal || Nabigo
+Error || Galat || Ralat || Error
+Success || Berhasil || Berjaya || Tagumpay
+Verify result || Verifikasi hasil || Sahkan keputusan || I-verify ang resulta
+Compiler filter || Filter kompiler || Penapis pengkompil || Compiler filter
+Compiled in {0} || Dikompilasi dalam {0} || Dikompil dalam {0} || Na-compile sa loob ng {0}
+now {0} || sekarang {0} || kini {0} || ngayon {0}
+Optimize game (AOT) || Optimalkan game (AOT) || Optimumkan permainan (AOT) || I-optimize ang laro (AOT)
+Full ahead-of-time compile (dex2oat speed): faster loading and fewer stutters. Uses more storage. || Kompilasi penuh lebih awal (dex2oat speed): loading lebih cepat dan lebih jarang patah-patah. Memakai lebih banyak penyimpanan. || Kompil penuh lebih awal (dex2oat speed): muatan lebih pantas dan kurang tersekat. Menggunakan lebih banyak storan. || Full ahead-of-time compile (dex2oat speed): mas mabilis mag-load at mas kaunting stutter. Mas maraming storage ang gamit.
+Full (speed) || Penuh (speed) || Penuh (speed) || Full (speed)
+Balanced compile || Kompilasi seimbang || Kompil seimbang || Balanced compile
+Compile only the code the game really uses (speed-profile). Good balance of speed and size. || Kompilasi hanya kode yang benar-benar dipakai game (speed-profile). Seimbang antara kecepatan dan ukuran. || Kompil hanya kod yang benar-benar digunakan permainan (speed-profile). Seimbang antara kelajuan dan saiz. || I-compile lang ang code na talagang ginagamit ng laro (speed-profile). Balanse ng bilis at laki.
+Balanced || Seimbang || Seimbang || Balanced
+Clear game cache || Hapus cache game || Kosongkan cache permainan || I-clear ang game cache
+Deletes only the game's cache files. Your progress, login and data stay. || Hanya menghapus file cache game. Progres, login dan data tetap aman. || Memadam fail cache permainan sahaja. Kemajuan, log masuk dan data kekal. || Cache files lang ng laro ang binubura. Hindi nagagalaw ang progress, login at data mo.
+Measure storage || Ukur penyimpanan || Ukur storan || Sukatin ang storage
+Delete cache || Hapus cache || Padam cache || Burahin ang cache
+Done || Selesai || Selesai || Tapos
+Freed {0} in {1} || Membebaskan {0} dalam {1} || Membebaskan {0} dalam {1} || Nag-free ng {0} sa loob ng {1}
+Game cache || Cache game || Cache permainan || Game cache
+Trim all caches || Pangkas semua cache || Pangkas semua cache || I-trim ang lahat ng cache
+Asks Android to free the cache of every app. || Meminta Android mengosongkan cache semua aplikasi. || Meminta Android mengosongkan cache setiap aplikasi. || Hinihiling sa Android na i-free ang cache ng bawat app.
+Trim caches of all apps || Pangkas cache semua aplikasi || Pangkas cache semua aplikasi || I-trim ang cache ng lahat ng apps
+All caches || Semua cache || Semua cache || Lahat ng cache
+Clean RAM || Bersihkan RAM || Bersihkan RAM || Linisin ang RAM
+Stops background apps (and drops kernel caches with root) to give the game more memory. || Menghentikan aplikasi latar (dan membuang cache kernel dengan root) agar game dapat memori lebih. || Menghentikan aplikasi latar belakang (dan membuang cache kernel dengan root) untuk memberi lebih memori kepada permainan. || Itinitigil ang background apps (at dina-drop ang kernel caches gamit ang root) para mas maraming memory ang laro.
+Measure memory || Ukur memori || Ukur memori || Sukatin ang memory
+Available: {0} || Tersedia: {0} || Tersedia: {0} || Available: {0}
+Stop background apps || Hentikan aplikasi latar || Hentikan aplikasi latar belakang || Itigil ang background apps
+Drop kernel caches || Buang cache kernel || Buang cache kernel || I-drop ang kernel caches
+Skipped (needs root) || Dilewati (perlu root) || Dilangkau (perlu root) || Nilaktawan (kailangan ng root)
+Available RAM || RAM tersedia || RAM tersedia || Available na RAM
++{0} RAM in {1} || +{0} RAM dalam {1} || +{0} RAM dalam {1} || +{0} RAM sa loob ng {1}
+Storage TRIM || TRIM Penyimpanan || TRIM Storan || Storage TRIM
+Request TRIM || Minta TRIM || Minta TRIM || Mag-request ng TRIM
+Requested || Diminta || Diminta || Na-request
+Run idle maintenance || Jalankan perawatan idle || Jalankan penyelenggaraan melahu || Patakbuhin ang idle maintenance
+Started || Dimulai || Dimulakan || Nagsimula
+Not available || Tidak tersedia || Tidak tersedia || Hindi available
+TRIM requested in {0} || TRIM diminta dalam {0} || TRIM diminta dalam {0} || Na-request ang TRIM sa loob ng {0}
+finishing in background || selesai di latar belakang || selesai di latar belakang || tinatapos sa background
+Force stop game || Paksa berhenti game || Paksa henti permainan || Force stop ang laro
+Kills the selected game completely. || Menghentikan game yang dipilih sepenuhnya. || Menamatkan permainan yang dipilih sepenuhnya. || Tuluyang pinapatay ang napiling laro.
+Game || Game || Permainan || Laro
+Check process || Cek proses || Semak proses || Suriin ang process
+Running (pid {0}) || Berjalan (pid {0}) || Berjalan (pid {0}) || Tumatakbo (pid {0})
+Not running || Tidak berjalan || Tidak berjalan || Hindi tumatakbo
+Force stop || Paksa berhenti || Paksa henti || Force stop
+Verify || Verifikasi || Sahkan || I-verify
+Still running || Masih berjalan || Masih berjalan || Tumatakbo pa
+Process || Proses || Proses || Process
+Stopped || Dihentikan || Dihentikan || Nahinto
+Game stopped in {0} || Game dihentikan dalam {0} || Permainan dihentikan dalam {0} || Nahinto ang laro sa loob ng {0}
+Stop game || Hentikan game || Hentikan permainan || Itigil ang laro
+Reset battery stats || Reset statistik baterai || Tetap semula statistik bateri || I-reset ang battery stats
+Clears Android's battery usage history so you can measure a game's drain from zero. It does not make the battery healthier or faster. || Menghapus riwayat pemakaian baterai Android agar kamu bisa mengukur konsumsi game dari nol. Ini tidak membuat baterai lebih sehat atau cepat. || Mengosongkan sejarah penggunaan bateri Android supaya anda boleh mengukur penggunaan permainan dari kosong. Ia tidak menjadikan bateri lebih sihat atau pantas. || Binubura ang battery usage history ng Android para masukat mo ang konsumo ng laro mula sa zero. Hindi nito pinapalusog o pinapabilis ang baterya.
+Reset battery history || Reset riwayat baterai || Tetap semula sejarah bateri || I-reset ang battery history
+Battery stats reset in {0} || Statistik baterai direset dalam {0} || Statistik bateri ditetapkan semula dalam {0} || Na-reset ang battery stats sa loob ng {0}
+Battery stats || Statistik baterai || Statistik bateri || Battery stats
+Failed: {0} || Gagal: {0} || Gagal: {0} || Nabigo: {0}
+Not run || Belum dijalankan || Belum dijalankan || Hindi pa napapatakbo
+Fully compiled (fastest) || Terkompilasi penuh (tercepat) || Dikompil penuh (terpantas) || Fully compiled (pinakamabilis)
+Balanced — hot code compiled || Seimbang — kode utama terkompilasi || Seimbang — kod utama dikompil || Balanced — naka-compile ang hot code
+Android default (not compiled) || Default Android (tidak dikompilasi) || Lalai Android (tidak dikompil) || Android default (hindi naka-compile)
+Compile error || Galat kompilasi || Ralat kompil || Compile error
+None selected || Belum dipilih || Tiada dipilih || Walang napili
+Last compile reason || Alasan kompilasi terakhir || Sebab kompil terakhir || Huling dahilan ng compile
+Android did not answer || Android tidak menjawab || Android tidak menjawab || Hindi sumagot ang Android
+No dexopt info found || Info dexopt tidak ditemukan || Maklumat dexopt tidak dijumpai || Walang nakitang dexopt info
+Compiled manually (by a tool) || Dikompilasi manual (oleh alat) || Dikompil secara manual (oleh alat) || Manual na na-compile (gamit ang tool)
+Compiled when installed || Dikompilasi saat dipasang || Dikompil semasa dipasang || Na-compile nang i-install
+Android background optimisation || Optimasi latar Android || Pengoptimuman latar Android || Background optimization ng Android
+System update / first boot || Pembaruan sistem / boot pertama || Kemas kini sistem / but pertama || System update / unang boot
+Preinstalled app || Aplikasi bawaan || Aplikasi prapasang || Preinstalled na app
+Internal storage || Penyimpanan internal || Storan dalaman || Internal storage
+Game process || Proses game || Proses permainan || Game process
+Could not read || Tidak bisa dibaca || Tidak dapat dibaca || Hindi mabasa
+Internal + external cache || Cache internal + eksternal || Cache dalaman + luaran || Internal + external cache
+Estimate (Android disk stats) || Perkiraan (statistik disk Android) || Anggaran (statistik cakera Android) || Tantya (Android disk stats)
+Not in memory || Tidak di memori || Tiada dalam memori || Wala sa memory
+Resolution || Resolusi || Resolusi || Resolution
+Density || Kerapatan || Ketumpatan || Density
+Last maintenance || Perawatan terakhir || Penyelenggaraan terakhir || Huling maintenance
+Battery history || Riwayat baterai || Sejarah bateri || Battery history
+Changed || Diubah || Diubah || Binago
+Reset to default restores {0} || Reset ke default memulihkan {0} || Tetapkan semula ke lalai memulihkan {0} || Ibabalik ng Reset to default ang {0}
+Idle maintenance / TRIM || Perawatan idle / TRIM || Penyelenggaraan melahu / TRIM || Idle maintenance / TRIM
+{0}% used || {0}% terpakai || {0}% digunakan || {0}% nagamit
+Usage history buffer || Buffer riwayat pemakaian || Penimbal sejarah penggunaan || Usage history buffer
+Game compile || Kompilasi game || Kompil permainan || Game compile
+Compile the game ahead of time with dex2oat. Full = fastest, Balanced = only the code the game uses. Tuning › Reset to default returns it to Android's default. || Kompilasi game lebih awal dengan dex2oat. Penuh = tercepat, Seimbang = hanya kode yang dipakai game. Penyetelan › Reset ke default mengembalikannya ke default Android. || Kompil permainan lebih awal dengan dex2oat. Penuh = terpantas, Seimbang = hanya kod yang digunakan permainan. Penalaan › Tetapkan semula ke lalai mengembalikannya ke lalai Android. || I-compile nang maaga ang laro gamit ang dex2oat. Full = pinakamabilis, Balanced = code lang na ginagamit ng laro. Ibinabalik ito ng Tuning › Reset to default sa default ng Android.
+Cleaner || Pembersih || Pembersih || Cleaner
+Free storage and memory before you play: the game's cache, every app's cache, background apps, or stop the game completely. || Kosongkan penyimpanan dan memori sebelum bermain: cache game, cache semua aplikasi, aplikasi latar, atau hentikan game sepenuhnya. || Kosongkan storan dan memori sebelum bermain: cache permainan, cache setiap aplikasi, aplikasi latar belakang, atau hentikan permainan sepenuhnya. || Mag-free ng storage at memory bago maglaro: cache ng laro, cache ng bawat app, background apps, o tuluyang itigil ang laro.
+System maintenance || Perawatan sistem || Penyelenggaraan sistem || System maintenance
+Maintenance, not a boost: keep storage fast (TRIM) or restart battery usage measurement. A changed resolution/density is restored by Tuning › Reset to default. || Perawatan, bukan boost: menjaga penyimpanan tetap cepat (TRIM) atau memulai ulang pengukuran pemakaian baterai. Resolusi/density yang diubah dipulihkan lewat Penyetelan › Reset ke default. || Penyelenggaraan, bukan rangsangan: kekalkan storan pantas (TRIM) atau mulakan semula pengukuran penggunaan bateri. Resolusi/ketumpatan yang diubah dipulihkan melalui Penalaan › Tetapkan semula ke lalai. || Maintenance, hindi boost: panatilihing mabilis ang storage (TRIM) o i-restart ang pagsukat ng battery usage. Ibinabalik ng Tuning › Reset to default ang binagong resolution/density.
+Settings reset || Pengaturan direset || Tetapan ditetapkan semula || Na-reset ang settings
+system restore failed: {0} || pemulihan sistem gagal: {0} || pemulihan sistem gagal: {0} || nabigo ang system restore: {0}
+no core, system not touched || tanpa core, sistem tidak diubah || tiada core, sistem tidak disentuh || walang core, hindi ginalaw ang system
+All features reset to default || Semua fitur direset ke default || Semua ciri ditetapkan semula ke lalai || Na-reset sa default ang lahat ng features
+Light Texture reset to original || Tekstur Ringan dikembalikan ke asli || Tekstur Ringan dikembalikan ke asal || Ibinalik sa orihinal ang Light Texture
+Lite Mode reset to original || Mode Ringan dikembalikan ke asli || Mod Ringan dikembalikan ke asal || Ibinalik sa orihinal ang Lite Mode
+"""
+
+    private const val SERVICES = """
+Connecting… || Menghubungkan… || Menyambung… || Kumokonekta…
+Not connected. Enable Wireless debugging and pair first. || Tidak terhubung. Aktifkan Debugging nirkabel dan pairing dulu. || Tidak disambung. Hidupkan Penyahpepijatan wayarles dan gandingkan dahulu. || Hindi nakakonekta. I-on ang Wireless debugging at mag-pair muna.
+Disconnected || Terputus || Terputus || Nadiskonekta
+No core permission available (Shizuku, Root or LibADB) || Tidak ada izin core (Shizuku, Root atau LibADB) || Tiada kebenaran core (Shizuku, Root atau LibADB) || Walang available na core permission (Shizuku, Root o LibADB)
+Open Developer options › Wireless debugging › Pair device with pairing code || Buka Opsi pengembang › Debugging nirkabel › Sambungkan perangkat dengan kode penyambungan || Buka Pilihan pembangun › Penyahpepijatan wayarles › Gandingkan peranti dengan kod gandingan || Buksan ang Developer options › Wireless debugging › Pair device with pairing code
+Pairing service found on port {0} — enter the code in the notification || Layanan pairing ditemukan di port {0} — masukkan kode di notifikasi || Perkhidmatan gandingan dijumpai pada port {0} — masukkan kod dalam pemberitahuan || Nakita ang pairing service sa port {0} — ilagay ang code sa notification
+Pairing service found (port {0}) || Layanan pairing ditemukan (port {0}) || Perkhidmatan gandingan dijumpai (port {0}) || Nakita ang pairing service (port {0})
+Tap ENTER CODE and type the 6-digit pairing code || Ketuk MASUKKAN KODE dan ketik kode pairing 6 digit || Ketik MASUKKAN KOD dan taip kod gandingan 6 digit || I-tap ang ILAGAY ANG CODE at i-type ang 6-digit na pairing code
+Pairing service not found || Layanan pairing tidak ditemukan || Perkhidmatan gandingan tidak dijumpai || Hindi nakita ang pairing service
+Wireless debugging must be on and the pairing dialog open. || Debugging nirkabel harus aktif dan dialog pairing terbuka. || Penyahpepijatan wayarles mesti hidup dan dialog gandingan dibuka. || Dapat naka-on ang Wireless debugging at bukas ang pairing dialog.
+Pairing… || Memasangkan… || Menggandingkan… || Nagpa-pair…
+Wrong code? || Kode salah? || Kod salah? || Maling code?
+Paired ✔ Connecting… || Berhasil pairing ✔ Menghubungkan… || Berjaya digandingkan ✔ Menyambung… || Na-pair ✔ Kumokonekta…
+LibADB connected ✔ || LibADB terhubung ✔ || LibADB disambung ✔ || Nakakonekta ang LibADB ✔
+Paired, but not connected || Sudah pairing, tapi belum terhubung || Sudah digandingkan, tetapi tidak disambung || Na-pair, pero hindi nakakonekta
+Return to Game Space and tap Connect. || Kembali ke Game Space dan ketuk Hubungkan. || Kembali ke Game Space dan ketik Sambung. || Bumalik sa Game Space at i-tap ang Ikonekta.
+Paired. Tap Connect. || Sudah pairing. Ketuk Hubungkan. || Sudah digandingkan. Ketik Sambung. || Na-pair. I-tap ang Ikonekta.
+Pairing code || Kode pairing || Kod gandingan || Pairing code
+ENTER CODE || MASUKKAN KODE || MASUKKAN KOD || ILAGAY ANG CODE
+Restoring || Memulihkan || Memulihkan || Ibinabalik
+Disabled || Dimatikan || Dimatikan || Naka-disable
+All features turned off and settings restored. || Semua fitur dimatikan dan pengaturan dipulihkan. || Semua ciri dimatikan dan tetapan dipulihkan. || Na-off ang lahat ng features at naibalik ang settings.
+All features reset and the game was closed. || Semua fitur direset dan game ditutup. || Semua ciri ditetapkan semula dan permainan ditutup. || Na-reset ang lahat ng features at naisara ang laro.
+No core permission (Shizuku / Root / LibADB) is available. || Tidak ada izin core (Shizuku / Root / LibADB). || Tiada kebenaran core (Shizuku / Root / LibADB). || Walang available na core permission (Shizuku / Root / LibADB).
+Game Space turned every feature off and restored your settings. || Game Space mematikan semua fitur dan memulihkan pengaturanmu. || Game Space mematikan setiap ciri dan memulihkan tetapan anda. || In-off ng Game Space ang bawat feature at ibinalik ang settings mo.
+Game in background || Game di latar belakang || Permainan di latar belakang || Nasa background ang laro
+Features disabled after 30s in the background. || Fitur dimatikan setelah 30 detik di latar belakang. || Ciri dimatikan selepas 30s di latar belakang. || Na-disable ang features pagkalipas ng 30s sa background.
+Active game session || Sesi game aktif || Sesi permainan aktif || Aktibong game session
+Shows which Game Space features are active || Menampilkan fitur Game Space yang aktif || Menunjukkan ciri Game Space yang aktif || Ipinapakita kung aling Game Space features ang aktibo
+Session alerts || Peringatan sesi || Amaran sesi || Mga alerto ng session
+Wireless debugging pairing || Pairing debugging nirkabel || Gandingan penyahpepijatan wayarles || Wireless debugging pairing
+Activating selected features… || Mengaktifkan fitur terpilih… || Mengaktifkan ciri yang dipilih… || Ina-activate ang mga napiling features…
+Game Space active || Game Space aktif || Game Space aktif || Aktibo ang Game Space
+RESTORE resets all and closes the game || PULIHKAN mereset semua dan menutup game || PULIHKAN menetapkan semula semua dan menutup permainan || Nire-reset ng I-RESTORE ang lahat at isinasara ang laro
+No features selected || Belum ada fitur dipilih || Tiada ciri dipilih || Walang napiling features
+Waiting for your root manager… || Menunggu root manager kamu… || Menunggu pengurus root anda… || Hinihintay ang root manager mo…
+libadb.so not bundled in this build || libadb.so tidak disertakan di build ini || libadb.so tidak disertakan dalam binaan ini || Walang libadb.so sa build na ito
+ANGLE not found in /system. It may still work if your ROM ships ANGLE as an app; OpenGL ES games only. || ANGLE tidak ditemukan di /system. Mungkin tetap berfungsi jika ROM kamu menyertakan ANGLE sebagai aplikasi; hanya game OpenGL ES. || ANGLE tidak dijumpai dalam /system. Ia mungkin masih berfungsi jika ROM anda menyertakan ANGLE sebagai aplikasi; permainan OpenGL ES sahaja. || Walang ANGLE sa /system. Baka gumana pa rin kung may ANGLE app ang ROM mo; OpenGL ES na laro lang.
+{0} stamina || {0} stamina || {0} stamina || {0} stamina
++{0} stamina || +{0} stamina || +{0} stamina || +{0} stamina
+Ad closed early, no reward || Iklan ditutup terlalu cepat, tanpa hadiah || Iklan ditutup terlalu awal, tiada ganjaran || Maagang isinara ang ad, walang reward
+Needs Root (su) or Shizuku in root mode. || Perlu Root (su) atau Shizuku dalam mode root. || Perlu Root (su) atau Shizuku dalam mod root. || Kailangan ng Root (su) o Shizuku sa root mode.
+Global || Global || Global || Global
+Updatable || Bisa diperbarui || Boleh dikemas kini || Updatable
+Renders the game below native resolution for higher FPS and less heat (Android 13+ downscale, global resolution on older Android). || Merender game di bawah resolusi asli untuk FPS lebih tinggi dan lebih dingin (downscale Android 13+, resolusi global di Android lama). || Merender permainan di bawah resolusi asli untuk FPS lebih tinggi dan kurang panas (penskalaan Android 13+, resolusi global pada Android lama). || Nire-render ang laro sa ilalim ng native resolution para sa mas mataas na FPS at mas kaunting init (Android 13+ downscale, global resolution sa lumang Android).
+The game is closed while it compiles. || Game ditutup selama proses kompilasi. || Permainan ditutup semasa dikompil. || Isinasara ang laro habang nagko-compile.
+Filter: {0} || Filter: {0} || Penapis: {0} || Filter: {0}
+Tells the storage chip which blocks are free so loading and saving stay fast. Android does it by itself about once a day while charging; run it after deleting or updating big games. || Memberi tahu chip penyimpanan blok mana yang kosong agar loading dan penyimpanan tetap cepat. Android melakukannya sendiri sekitar sekali sehari saat mengisi daya; jalankan setelah menghapus atau memperbarui game besar. || Memberitahu cip storan blok mana yang kosong supaya muatan dan simpanan kekal pantas. Android melakukannya sendiri lebih kurang sekali sehari semasa mengecas; jalankan selepas memadam atau mengemas kini permainan besar. || Sinasabi sa storage chip kung aling blocks ang libre para manatiling mabilis ang pag-load at pag-save. Kusa itong ginagawa ng Android mga isang beses kada araw habang nagcha-charge; patakbuhin ito pagkatapos magbura o mag-update ng malalaking laro.
+Unrecognised state || Status tidak dikenali || Status tidak dikenali || Hindi kilalang state
+Memory free for apps || Memori kosong untuk aplikasi || Memori kosong untuk aplikasi || Libreng memory para sa apps
+Package Names || Nama Paket || Nama Pakej || Mga Package Name
+Cache Sizes || Ukuran Cache || Saiz Cache || Laki ng Cache
+Status || Status || Status || Status
+Searching for pairing service… || Mencari layanan pairing… || Mencari perkhidmatan gandingan… || Hinahanap ang pairing service…
+Looking for the Wireless debugging port || Mencari port Debugging nirkabel || Mencari port Penyahpepijatan wayarles || Hinahanap ang Wireless debugging port
+Port {0} || Port {0} || Port {0} || Port {0}
+Game closed || Game ditutup || Permainan ditutup || Isinara ang laro
+Monitor || Monitor || Monitor || Monitor
+10 s – 3 min || 10 dtk – 3 mnt || 10 saat – 3 min || 10 seg – 3 min
+5 s – 1 min || 5 dtk – 1 mnt || 5 saat – 1 min || 5 seg – 1 min
+"""
+}

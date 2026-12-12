@@ -1,6 +1,7 @@
 package com.kyro.game.space.gs.service
 
 import android.app.NotificationManager
+import com.kyro.game.space.gs.i18n.tr
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -106,25 +107,25 @@ class AdbPairService : Service() {
         val b = NotificationCompat.Builder(this, Notifs.CH_PAIR)
             .setSmallIcon(R.drawable.gs_ic_notif)
             .setColor(Notifs.RED)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentTitle(tr(title))
+            .setContentText(tr(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(tr(text)))
             .setOnlyAlertOnce(!input)
             .setOngoing(!done)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
         if (searching) b.setProgress(0, 0, true)
         if (input) {
-            val ri = RemoteInput.Builder(KEY_CODE).setLabel("Pairing code").build()
+            val ri = RemoteInput.Builder(KEY_CODE).setLabel(tr("Pairing code")).build()
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
             val pi = PendingIntent.getService(this, 2, Intent(this, AdbPairService::class.java).setAction(ACTION_CODE), flags)
-            b.addAction(NotificationCompat.Action.Builder(0, "ENTER CODE", pi).addRemoteInput(ri).build())
+            b.addAction(NotificationCompat.Action.Builder(0, tr("ENTER CODE"), pi).addRemoteInput(ri).build())
         }
         if (!done) {
             val stopPi = PendingIntent.getService(
                 this, 3, Intent(this, AdbPairService::class.java).setAction(ACTION_STOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            b.addAction(0, "CANCEL", stopPi)
+            b.addAction(0, tr("CANCEL"), stopPi)
         }
         return b.build()
     }

@@ -1,6 +1,7 @@
 package com.kyro.game.space.gs.service
 
 import android.app.NotificationChannel
+import com.kyro.game.space.gs.i18n.tr
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -23,12 +24,12 @@ object Notifs {
     fun createChannels(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_BOOST, "Active game session", NotificationManager.IMPORTANCE_LOW).apply {
+        nm.createNotificationChannel(NotificationChannel(CH_BOOST, tr("Active game session"), NotificationManager.IMPORTANCE_LOW).apply {
             description = "Shows which Game Space features are active"
             setShowBadge(false)
         })
-        nm.createNotificationChannel(NotificationChannel(CH_ALERT, "Session alerts", NotificationManager.IMPORTANCE_DEFAULT))
-        nm.createNotificationChannel(NotificationChannel(CH_PAIR, "Wireless debugging pairing", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CH_ALERT, tr("Session alerts"), NotificationManager.IMPORTANCE_DEFAULT))
+        nm.createNotificationChannel(NotificationChannel(CH_PAIR, tr("Wireless debugging pairing"), NotificationManager.IMPORTANCE_HIGH))
     }
 
     private fun openSpace(ctx: Context): PendingIntent = PendingIntent.getActivity(
@@ -52,8 +53,8 @@ object Notifs {
     fun preparing(ctx: Context, label: String) = NotificationCompat.Builder(ctx, CH_BOOST)
         .setSmallIcon(R.drawable.gs_ic_notif)
         .setColor(RED)
-        .setContentTitle("Game Space • $label")
-        .setContentText("Activating selected features…")
+        .setContentTitle(tr("Game Space • $label"))
+        .setContentText(tr("Activating selected features…"))
         .setProgress(0, 0, true)
         .setOngoing(true)
         .setContentIntent(openSpace(ctx))
@@ -69,14 +70,14 @@ object Notifs {
             .setSmallIcon(R.drawable.gs_ic_notif)
             .setColor(RED)
             .setColorized(true)
-            .setContentTitle("Game Space active • $label")
-            .setContentText("${ok.size + extra.size} features active • RESTORE resets all and closes the game")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n").ifEmpty { "No features selected" }))
+            .setContentTitle(tr("Game Space active • $label"))
+            .setContentText(tr("${ok.size + extra.size} features active • RESTORE resets all and closes the game"))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n") { tr(it) }.ifEmpty { tr("No features selected") }))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openSpace(ctx))
-            .addAction(0, "RESTORE", restoreAction(ctx))
-            .addAction(0, "DISABLE ALL", stopAction(ctx))
+            .addAction(0, tr("RESTORE"), restoreAction(ctx))
+            .addAction(0, tr("DISABLE ALL"), stopAction(ctx))
             .addAction(0, "GAME SPACE", openSpace(ctx))
             .build()
     }
@@ -85,8 +86,8 @@ object Notifs {
         val n = NotificationCompat.Builder(ctx, CH_ALERT)
             .setSmallIcon(R.drawable.gs_ic_notif)
             .setColor(RED)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(tr(title))
+            .setContentText(tr(text))
             .setAutoCancel(true)
             .setTimeoutAfter(8000)
             .setContentIntent(openSpace(ctx))

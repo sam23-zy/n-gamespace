@@ -31,9 +31,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -97,7 +97,11 @@ fun GameSpaceTheme(content: @Composable () -> Unit) {
         sw >= 360 -> 0.86f
         else -> 0.8f
     }
-    CompositionLocalProvider(LocalDensity provides Density(base.density * k, base.fontScale.coerceAtMost(1.15f))) {
+    val lang by com.kyro.game.space.gs.i18n.GsI18n.lang.collectAsState()
+    CompositionLocalProvider(
+        LocalDensity provides Density(base.density * k, base.fontScale.coerceAtMost(1.15f)),
+        LocalGsLang provides lang,
+    ) {
         ThemeInner(content)
     }
 }

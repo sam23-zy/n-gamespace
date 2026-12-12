@@ -26,7 +26,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,7 +60,7 @@ import com.kyro.game.space.gs.shell.CoreStatus
 import com.kyro.game.space.gs.shell.ShellManager
 import kotlinx.coroutines.launch
 
-fun Context.toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+fun Context.toast(msg: String) = Toast.makeText(this, com.kyro.game.space.gs.i18n.tr(msg), Toast.LENGTH_SHORT).show()
 
 @Composable
 fun AppIcon(pkg: String, size: Dp, modifier: Modifier = Modifier) {

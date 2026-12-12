@@ -56,7 +56,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -483,6 +482,7 @@ private fun SettingsScreen() {
                     }
                     ToggleRow("Visual effects", "Animated background, glow and sparks. Turn off on low-end devices.", fx) { Prefs.setEffects(it) }
                 }
+                LanguageCard(Modifier.fillMaxWidth().appear(3))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 GlassCard(Modifier.fillMaxWidth().appear(4), corner = 20.dp) {
@@ -539,6 +539,7 @@ private fun SettingsScreen() {
                     }
                     ToggleRow("Visual effects", "Animated background, glow and sparks. Turn off on low-end devices.", fx) { Prefs.setEffects(it) }
                 }
+                LanguageCard(Modifier.fillMaxWidth().appear(3))
                 GlassCard(Modifier.fillMaxWidth().appear(4), corner = 20.dp) {
                     SectionTitle("Tools", accent = GS.Blue)
                     SettingAction("Shell console", "Run any command through the active core") { console = true }
@@ -619,5 +620,20 @@ private fun NoxToolsCard(modifier: Modifier) {
         SettingAction("Lightweight Texture Tuner", "ANGLE texture presets and GPU compatibility probe") { open(com.kyro.game.space.NoxToolsActivity.Tool.TEXTURE) }
         SettingAction("AOT Game DEX Compiler", "Compile games ahead of time for smoother starts") { open(com.kyro.game.space.NoxToolsActivity.Tool.AOT) }
         SettingAction("NOX settings", "Language, floating HUD, terminal, ADB pairing, privacy policy") { open(com.kyro.game.space.NoxToolsActivity.Tool.SETTINGS) }
+    }
+}
+
+/** Game Space language: the same setting as NOX's language, so both stay in sync. */
+@Composable
+private fun LanguageCard(modifier: Modifier) {
+    val lang by com.kyro.game.space.gs.i18n.GsI18n.lang.collectAsState()
+    GlassCard(modifier, corner = 20.dp) {
+        SectionTitle("Language", accent = GS.Cyan)
+        Segmented(
+            listOf("en" to "English", "id" to "Indonesia", "ms" to "Melayu", "fil" to "Filipino"),
+            lang, accent = GS.Cyan,
+        ) { com.kyro.game.space.gs.i18n.GsI18n.set(it) }
+        Spacer(Modifier.height(6.dp))
+        Text("Game Space and NOX tools", color = GS.Dim, fontSize = 11.sp)
     }
 }

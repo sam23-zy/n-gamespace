@@ -9,6 +9,7 @@ import com.kyro.game.space.gs.shell.ShellManager
 class GameSpaceApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.kyro.game.space.gs.i18n.GsI18n.init(this)
         Prefs.init(this)
         Stamina.init(this)
         Stamina.refresh()
