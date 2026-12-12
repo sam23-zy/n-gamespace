@@ -1429,3 +1429,53 @@ val Icons.Filled.Wifi: ImageVector by lazy {
         close()
     }
 }
+
+val Icons.Filled.BatteryChargingFull: ImageVector by lazy {
+    buildIcon("Filled.BatteryChargingFull") {
+        moveTo(15.67f, 4.0f)
+        horizontalLineTo(14.0f)
+        verticalLineTo(2.0f)
+        horizontalLineToRelative(-4.0f)
+        verticalLineToRelative(2.0f)
+        horizontalLineTo(8.33f)
+        curveTo(7.6f, 4.0f, 7.0f, 4.6f, 7.0f, 5.33f)
+        verticalLineToRelative(15.33f)
+        curveTo(7.0f, 21.4f, 7.6f, 22.0f, 8.33f, 22.0f)
+        horizontalLineToRelative(7.33f)
+        curveToRelative(0.74f, 0.0f, 1.34f, -0.6f, 1.34f, -1.33f)
+        verticalLineTo(5.33f)
+        curveTo(17.0f, 4.6f, 16.4f, 4.0f, 15.67f, 4.0f)
+        close()
+        moveTo(11.0f, 20.0f)
+        verticalLineToRelative(-5.5f)
+        horizontalLineTo(9.0f)
+        lineTo(13.0f, 7.0f)
+        verticalLineToRelative(5.5f)
+        horizontalLineToRelative(2.0f)
+        lineTo(11.0f, 20.0f)
+        close()
+    }
+}
+
+val Icons.Filled.PowerSettingsNew: ImageVector by lazy {
+    buildIcon("Filled.PowerSettingsNew") {
+        moveTo(13.0f, 3.0f)
+        horizontalLineToRelative(-2.0f)
+        verticalLineToRelative(10.0f)
+        horizontalLineToRelative(2.0f)
+        verticalLineTo(3.0f)
+        close()
+        moveTo(17.83f, 5.17f)
+        lineToRelative(-1.42f, 1.42f)
+        curveTo(17.99f, 7.86f, 19.0f, 9.81f, 19.0f, 12.0f)
+        curveToRelative(0.0f, 3.87f, -3.13f, 7.0f, -7.0f, 7.0f)
+        reflectiveCurveToRelative(-7.0f, -3.13f, -7.0f, -7.0f)
+        curveToRelative(0.0f, -2.19f, 1.01f, -4.14f, 2.58f, -5.42f)
+        lineTo(6.17f, 5.17f)
+        curveTo(4.23f, 6.82f, 3.0f, 9.26f, 3.0f, 12.0f)
+        curveToRelative(0.0f, 4.97f, 4.03f, 9.0f, 9.0f, 9.0f)
+        reflectiveCurveToRelative(9.0f, -4.03f, 9.0f, -9.0f)
+        curveToRelative(0.0f, -2.74f, -1.23f, -5.18f, -3.17f, -6.83f)
+        close()
+    }
+}

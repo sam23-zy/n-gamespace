@@ -1,5 +1,8 @@
 package com.kyro.game.space.ui.screens
 
+import com.kyro.game.space.ui.components.EnterGameSpaceHero
+import com.kyro.game.space.ui.components.GlassButton
+import com.kyro.game.space.ui.components.appear
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
@@ -100,11 +103,14 @@ fun HomeScreen(
     onNavigateToApps: () -> Unit,
     onNavigateToNetworkOptimizer: () -> Unit = {},
     onNavigateToAotCompiler: () -> Unit = {},
+    onOpenGameSpace: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val responsive = rememberResponsiveMetrics()
     val strings = appStrings()
+    val appLanguage by repository.appLanguage.collectAsState()
+    val consoleStrings = remember(appLanguage) { consoleStringsFor(appLanguage) }
     val scope = rememberCoroutineScope()
     val playBoostConfig by repository.playBoostConfig.collectAsState()
     var showTerminalDialog by remember { mutableStateOf(false) }
@@ -140,6 +146,23 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(responsive.sectionSpacing)
     ) {
+        // Hero: door into the Game Space console
+        item {
+            EnterGameSpaceHero(
+                cs = consoleStrings,
+                gameCount = homeGames.size,
+                unlocked = overview.isAnyPermissionActive,
+                statusText = if (overview.isAnyPermissionActive) {
+                    "${overview.activePermissionName ?: ""} · ${consoleStrings.sessionReady.lowercase()}"
+                } else {
+                    strings.bannerOnePermRequired
+                },
+                onEnter = onOpenGameSpace,
+                onAddGames = onNavigateToApps,
+                modifier = Modifier.appear(0)
+            )
+        }
+
         // Section A: Connection Status Card
         item {
             ConnectionStatusCard(
@@ -242,7 +265,7 @@ fun HomeScreen(
             }
 
             HudSectionTitle(
-                text = strings.myGamesTitle,
+                text = consoleStrings.gameLibrary,
                 accent = KyroCyan,
                 modifier = Modifier.padding(top = 8.dp)
             ) {
@@ -251,6 +274,15 @@ fun HomeScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                GlassButton(
+                    text = consoleStrings.addGame,
+                    onClick = onNavigateToApps,
+                    icon = Icons.Default.Add,
+                    height = 36.dp,
+                    tint = KyroCyan,
+                    modifier = Modifier.testTag("home_add_game_button")
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -363,14 +395,12 @@ fun HomeScreen(
                 }
             }
         } else {
-            itemsIndexed(
-                items = homeGames,
-                key = { _, game -> game.packageName },
-                contentType = { index, _ -> if (index == 0) "home_game_featured" else "home_game_card" }
-            ) { index, game ->
+            val library = homeGames.sortedByDescending { it.lastPlayedTimestamp }
+            val cardFor: @Composable (GameItem, Boolean, Modifier) -> Unit = { game, featured, mod ->
                 GameCard(
                     game = game,
-                    featured = index == 0,
+                    featured = featured,
+                    modifier = mod,
                     onPlayClick = {
                         if (!overview.isAnyPermissionActive) {
                             showPermissionBlockedDialog = strings.permBlockedPlayMsg
@@ -392,6 +422,30 @@ fun HomeScreen(
                         }
                     }
                 )
+            }
+            item(key = library.first().packageName, contentType = "home_game_featured") {
+                cardFor(library.first(), true, Modifier.appear(1))
+            }
+            val rest = library.drop(1)
+            if (responsive.isExpandedWidth) {
+                itemsIndexed(
+                    items = rest.chunked(2),
+                    key = { _, row -> row.joinToString("|") { it.packageName } },
+                    contentType = { _, _ -> "home_game_row" }
+                ) { index, row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(responsive.sectionSpacing)) {
+                        row.forEach { game -> cardFor(game, false, Modifier.weight(1f).appear(index + 2)) }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            } else {
+                itemsIndexed(
+                    items = rest,
+                    key = { _, game -> game.packageName },
+                    contentType = { _, _ -> "home_game_card" }
+                ) { index, game ->
+                    cardFor(game, false, Modifier.appear(index + 2))
+                }
             }
         }
 

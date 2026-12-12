@@ -77,6 +77,7 @@ import com.kyro.game.space.ui.screens.NetworkOptimizerScreen
 import com.kyro.game.space.ui.screens.ResolutionChangerScreen
 import com.kyro.game.space.ui.screens.SettingsScreen
 import com.kyro.game.space.ui.screens.SplashScreen
+import com.kyro.game.space.ui.screens.GameSpaceConsole
 import com.kyro.game.space.ui.screens.TextureTunerScreen
 import com.kyro.game.space.ui.screens.ToolsScreen
 import com.kyro.game.space.ui.theme.KyroAccent
@@ -122,6 +123,7 @@ fun GameSpaceApp(
     var activeSubScreen by rememberSaveable { mutableStateOf(ToolSubScreen.NONE) }
     var showExitDialog by remember { mutableStateOf(false) }
     var showEnergyDialog by remember { mutableStateOf(false) }
+    var showGameSpace by rememberSaveable { mutableStateOf(false) }
 
     val overview by repository.connectionState.collectAsState()
     val stats by repository.deviceStats.collectAsState()
@@ -323,7 +325,8 @@ fun GameSpaceApp(
                                                 },
                                                 onNavigateToAotCompiler = {
                                                     activeSubScreen = ToolSubScreen.AOT_COMPILER
-                                                }
+                                                },
+                                                onOpenGameSpace = { showGameSpace = true }
                                             )
                                             GameSpaceTab.TOOLS -> ToolsScreen(
                                                 repository = repository,
@@ -362,6 +365,29 @@ fun GameSpaceApp(
             }
         }
 
+        androidx.compose.animation.AnimatedVisibility(
+            visible = showGameSpace,
+            enter = fadeIn(tween(260)) + androidx.compose.animation.scaleIn(tween(320, easing = FastOutSlowInEasing), initialScale = 0.96f),
+            exit = fadeOut(tween(200)) + androidx.compose.animation.scaleOut(tween(200), targetScale = 0.97f)
+        ) {
+            GameSpaceConsole(
+                repository = repository,
+                overview = overview,
+                stats = stats,
+                homeGames = homeGames,
+                onExit = { showGameSpace = false },
+                onOpenTool = { tool ->
+                    showGameSpace = false
+                    activeSubScreen = tool
+                },
+                onAddGames = {
+                    showGameSpace = false
+                    activeSubScreen = ToolSubScreen.NONE
+                    currentTab = GameSpaceTab.APPS
+                },
+                onOpenEnergy = { showEnergyDialog = true }
+            )
+        }
         }
 
         if (showExitDialog) {

@@ -119,8 +119,8 @@ fun NoxSpaceBackground(modifier: Modifier = Modifier) {
             center = Offset(cx, cy)
         )
         val a = (2 * PI * t).toFloat()
-        orb(w * (0.16f + 0.10f * sin(a)), h * (0.18f + 0.08f * cos(a)), m * 0.50f, KyroPrimary.copy(alpha = 0.17f))
-        orb(w * (0.86f + 0.07f * cos(a * 2)), h * (0.80f + 0.06f * sin(a)), m * 0.44f, KyroViolet.copy(alpha = 0.14f))
+        orb(w * (0.16f + 0.10f * sin(a)), h * (0.18f + 0.08f * cos(a)), m * 0.50f, KyroPrimary.copy(alpha = 0.12f))
+        orb(w * (0.86f + 0.07f * cos(a * 2)), h * (0.80f + 0.06f * sin(a)), m * 0.44f, KyroViolet.copy(alpha = 0.10f))
         orb(w * (0.62f + 0.18f * sin(a + 2f)), h * (0.42f + 0.16f * cos(a * 1.5f)), m * 0.24f, KyroCyan.copy(alpha = 0.06f))
 
         // Faint drifting grid
@@ -146,7 +146,7 @@ fun NoxSpaceBackground(modifier: Modifier = Modifier) {
                 else -> KyroViolet
             }
             drawCircle(
-                c.copy(alpha = 0.45f * sin(p * PI).toFloat()),
+                c.copy(alpha = 0.32f * sin(p * PI).toFloat()),
                 radius = (1.1f + speed * 1.3f).dp.toPx(),
                 center = Offset(px, py)
             )
@@ -173,7 +173,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNoxGlow(color: 
     for (i in 1..4) {
         val g = i * 2.5f.dp.toPx()
         drawRoundRect(
-            color = color.copy(alpha = (alpha * (0.22f - i * 0.045f)).coerceAtLeast(0f)),
+            color = color.copy(alpha = (alpha * (0.16f - i * 0.034f)).coerceAtLeast(0f)),
             topLeft = Offset(-g, -g),
             size = Size(size.width + 2 * g, size.height + 2 * g),
             cornerRadius = CornerRadius(c + g),
@@ -192,9 +192,12 @@ fun GlassPanel(
     rim: List<Color>? = null,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
+    cut: Dp? = null,
+    brackets: Color? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(corner)
+    val shape: androidx.compose.ui.graphics.Shape =
+        if (cut != null) ChamferShape(cut = cut, radius = corner) else RoundedCornerShape(corner)
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.98f else 1f, spring(stiffness = 600f), label = "glass_press")
@@ -229,6 +232,7 @@ fun GlassPanel(
                 )
             }
             .border(1.dp, rimBrush, shape)
+            .then(if (brackets != null) Modifier.hudBrackets(brackets, length = 14.dp, inset = 6.dp) else Modifier)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(interactionSource = source, indication = ripple(color = accent), onClick = onClick)
@@ -251,14 +255,15 @@ fun GlowButton(
     enabled: Boolean = true,
     height: Dp = 52.dp,
     fontSize: TextUnit = 14.sp,
-    colors: List<Color> = listOf(KyroRedDeep, KyroPrimary, KyroAccent)
+    colors: List<Color> = listOf(KyroRedDeep, KyroPrimary, KyroAccent),
+    sub: String? = null
 ) {
     val motion = rememberMotionEnabled()
     val pulseState = if (motion && enabled) {
         rememberInfiniteTransition(label = "glow_pulse").animateFloat(
-            initialValue = 0.45f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1400), RepeatMode.Reverse),
+            initialValue = 0.35f,
+            targetValue = 0.8f,
+            animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse),
             label = "glow_p"
         )
     } else {
@@ -266,7 +271,7 @@ fun GlowButton(
     }
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val shape = RoundedCornerShape(height / 2)
+    val shape = ChamferShape(cut = height * 0.3f, radius = 10.dp)
     Box(
         modifier
             .graphicsLayer {
@@ -275,8 +280,8 @@ fun GlowButton(
             }
             .height(height)
             .drawBehind {
-                val glowAlpha = if (enabled) (pulseState?.value ?: 0.7f) else 0f
-                drawNoxGlow(colors[colors.size / 2], (height / 2).toPx(), glowAlpha)
+                val glowAlpha = if (enabled) (pulseState?.value ?: 0.55f) else 0f
+                drawNoxGlow(colors[colors.size / 2], 10.dp.toPx(), glowAlpha)
             }
             .clip(shape)
             .background(
@@ -298,16 +303,27 @@ fun GlowButton(
                 )
                 Spacer(Modifier.width(8.dp))
             }
-            Text(
-                text = text.uppercase(),
-                color = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
-                fontFamily = NoxDisplayFamily,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 1.5.sp,
-                fontSize = fontSize,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column {
+                Text(
+                    text = text.uppercase(),
+                    color = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
+                    fontFamily = NoxDisplayFamily,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.5.sp,
+                    fontSize = fontSize,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (sub != null) {
+                    Text(
+                        text = sub,
+                        color = Color.White.copy(alpha = if (enabled) 0.78f else 0.35f),
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
 }
@@ -323,7 +339,7 @@ fun GlassButton(
     enabled: Boolean = true,
     height: Dp = 44.dp
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = ChamferShape(cut = 9.dp, topStart = false, topEnd = true, bottomEnd = false, bottomStart = true, radius = 10.dp)
     Row(
         modifier
             .height(height)
@@ -433,7 +449,7 @@ fun HudStatTile(
     active: Boolean = false,
     onClick: (() -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = ChamferShape(cut = 10.dp, radius = 14.dp)
     Column(
         modifier
             .clip(shape)
