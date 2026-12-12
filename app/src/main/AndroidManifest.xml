@@ -45,6 +45,7 @@
     </queries>
 
     <application
+        android:name=".gs.GameSpaceApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -90,6 +91,49 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Nox tools (Network Optimizer, Resolution, Texture, AOT, Nox settings) -->
+        <activity
+            android:name=".NoxToolsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboardHidden"
+            android:theme="@style/Theme.MyApplication" />
+
+        <!-- Game Space (from the Game-Space app): landscape console, restore prompt, boost + pairing services -->
+        <activity
+            android:name=".gs.ui.RestoreConfirmActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:noHistory="true"
+            android:theme="@style/Theme.GameSpace.Translucent" />
+
+        <activity
+            android:name=".gs.ui.GameSpaceActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/Theme.GameSpace.Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density|uiMode"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <service
+            android:name=".gs.service.GameBoostService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps user-selected game performance tweaks active while the chosen game runs and restores every system setting when the game is closed." />
+        </service>
+
+        <service
+            android:name=".gs.service.AdbPairService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Discovers the local Wireless debugging pairing service and lets the user type the pairing code from a notification while the system Settings screen is open." />
+        </service>
 
         <service
             android:name=".service.FloatingHudService"

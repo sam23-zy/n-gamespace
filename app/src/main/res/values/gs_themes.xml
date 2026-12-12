@@ -1,0 +1,25 @@
+<resources>
+    <!-- Game Space (copied from the Game-Space app) -->
+    <color name="gs_bg">#FF07040A</color>
+    <color name="gs_red">#FFFF1E3C</color>
+    <color name="gs_icon_bg">#FF140609</color>
+
+    <style name="Theme.GameSpace" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gs_bg</item>
+        <item name="android:colorAccent">@color/gs_red</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Theme.GameSpace.Fullscreen">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+    <style name="Theme.GameSpace.Translucent">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Translucent</item>
+    </style>
+</resources>

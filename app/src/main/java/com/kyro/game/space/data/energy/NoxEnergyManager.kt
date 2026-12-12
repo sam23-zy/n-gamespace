@@ -162,7 +162,10 @@ object NoxEnergyManager {
         return true
     }
 
-    fun addEnergyFromAd(context: Context): Int {
+    fun addEnergyFromAd(context: Context): Int = addEnergy(context, AD_REWARD_ENERGY)
+
+    /** Adds [amount] energy (capped at [MAX_ENERGY]); refused while tampered. Returns the new value. */
+    fun addEnergy(context: Context, amount: Int): Int {
         init(context)
         val deviceId = getDeviceFingerprint(context)
         val current = getMemoryEnergy()
@@ -172,7 +175,7 @@ object NoxEnergyManager {
             return PENALTY_ENERGY
         }
 
-        val newEnergy = (current + AD_REWARD_ENERGY).coerceAtMost(MAX_ENERGY)
+        val newEnergy = (current + amount).coerceAtMost(MAX_ENERGY)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val currentNonce = prefs.getInt(KEY_NONCE, 0) + 1
 

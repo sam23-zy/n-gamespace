@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyro.game.space.R
-import com.kyro.game.space.ui.GameSpaceTab
 import com.kyro.game.space.ui.theme.KyroPrimary
 import com.kyro.game.space.ui.theme.KyroViolet
 import com.kyro.game.space.ui.theme.NoxDisplayFamily
@@ -130,77 +129,5 @@ fun HudTopBar(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically, content = actions)
-    }
-}
-
-/** Floating pill navigation; the selected tab expands into a gradient chip with its label. */
-@Composable
-fun HudNavBar(
-    selectedTab: GameSpaceTab?,
-    labelFor: (GameSpaceTab) -> String,
-    onSelect: (GameSpaceTab) -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(Brush.verticalGradient(listOf(Color(0xE61A1F28), Color(0xF20E1117))))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
-                .padding(6.dp)
-                .animateContentSize(spring(stiffness = 500f))
-                .testTag("bottom_nav_bar"),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            GameSpaceTab.entries.forEach { tab ->
-                val selected = tab == selectedTab
-                val label = labelFor(tab)
-                Row(
-                    modifier = Modifier
-                        .height(48.dp)
-                        .clip(CircleShape)
-                        .then(
-                            if (selected) {
-                                Modifier
-                                    .background(Brush.horizontalGradient(listOf(KyroViolet.copy(alpha = 0.55f), KyroPrimary.copy(alpha = 0.55f))))
-                                    .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape)
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) })
-                        .padding(horizontal = if (selected) 18.dp else 16.dp)
-                        .testTag("tab_${tab.name.lowercase()}"),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                        contentDescription = label,
-                        tint = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    AnimatedVisibility(
-                        visible = selected,
-                        enter = fadeIn() + expandHorizontally(),
-                        exit = fadeOut() + shrinkHorizontally()
-                    ) {
-                        Text(
-                            text = label,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    }
-                }
-            }
-        }
     }
 }
