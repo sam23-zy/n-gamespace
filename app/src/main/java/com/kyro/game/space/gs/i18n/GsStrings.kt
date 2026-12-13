@@ -711,5 +711,10 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Active features ({0}) || Fitur aktif ({0}) || Ciri aktif ({0}) || Mga aktibong feature ({0})
+USE AGAIN || PAKAI LAGI || GUNA SEMULA || GAMITIN ULIT
+IN USE || DIPAKAI || DIGUNAKAN || GINAGAMIT
+Features of this session are now active on {0} || Fitur dari sesi ini sekarang aktif di {0} || Ciri daripada sesi ini kini aktif pada {0} || Aktibo na ngayon sa {0} ang mga feature ng session na ito
+Features of this session saved for {0}. They turn on when you press PLAY. || Fitur dari sesi ini disimpan untuk {0}. Aktif saat kamu menekan MAIN. || Ciri daripada sesi ini disimpan untuk {0}. Aktif apabila anda menekan MAIN. || Na-save para sa {0} ang mga feature ng session na ito. Mag-o-on ang mga ito pagpindot mo ng LARO.
 """
 }

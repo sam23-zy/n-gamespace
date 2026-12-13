@@ -26,7 +26,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.kyro.game.space.gs.core.AppRepo
+import com.kyro.game.space.gs.core.Prefs
+import com.kyro.game.space.gs.feature.Features
+import com.kyro.game.space.gs.service.BoostSession
+import com.kyro.game.space.gs.service.SessionState
 import com.kyro.game.space.gs.core.SessionLog
 import com.kyro.game.space.gs.core.SessionRecord
 import java.text.SimpleDateFormat
@@ -49,6 +56,65 @@ private fun fpsColor(f: Int?) = when {
 }
 
 private fun pct(r: SessionRecord) = if (r.charging) "+${r.batEnd - r.batStart}%" else "−${r.batteryUsed.coerceAtLeast(0)}%"
+
+/** "Title · option" for every feature that was on during a session, in the feature list's order. */
+private fun featureLabels(m: Map<String, String>): List<String> = Features.all.filter { m.containsKey(it.id) }.map { f ->
+    val v = m[f.id].orEmpty()
+    val opt = if (f.id == "refresh") "$v Hz" else f.label(v).ifEmpty {
+        when (f.id) {
+            "saturation" -> "${v}x"
+            "lw_texture" -> "${((v.toFloatOrNull() ?: 1f) * 100).toInt()}%"
+            else -> ""
+        }
+    }
+    if (opt.isEmpty()) f.title else "${f.title} · $opt"
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FeatureChips(m: Map<String, String>, max: Int = Int.MAX_VALUE) {
+    val labels = featureLabels(m)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        labels.take(max).forEach { Chip(it, GS.Text) }
+        if (labels.size > max) Chip("+${labels.size - max}", GS.Dim)
+    }
+}
+
+@Composable
+private fun Chip(text: String, color: Color) {
+    val shape = RoundedCornerShape(8.dp)
+    Text(
+        text, color = color, fontSize = 10.sp, maxLines = 1,
+        modifier = Modifier.clip(shape).background(GS.Green.copy(alpha = .08f)).border(1.dp, GS.Green.copy(alpha = .25f), shape)
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+    )
+}
+
+/**
+ * Puts the features of a past session back as the game's settings: Game Space opens on that game with
+ * exactly those features on, and a running session of that game switches to them right away.
+ */
+@Composable
+private fun UseAgain(r: SessionRecord) {
+    if (r.features.isEmpty()) return
+    val ctx = LocalContext.current
+    val settings by Prefs.gameSettings.collectAsState()
+    val inUse = (settings[r.pkg] ?: Prefs.settingsFor(r.pkg)) == r.features
+    if (inUse) {
+        Pill("IN USE", GS.Green)
+        return
+    }
+    SmallButton("USE AGAIN") {
+        Prefs.putGame(r.pkg, r.features)
+        Prefs.selectedGame = r.pkg
+        val running = (BoostSession.state.value as? SessionState.Active)?.pkg == r.pkg
+        val label = AppRepo.label(ctx, r.pkg)
+        ctx.toast(
+            if (running) "Features of this session are now active on {0}".replace("{0}", label)
+            else "Features of this session saved for {0}. They turn on when you press PLAY.".replace("{0}", label)
+        )
+    }
+}
 
 /** Home: the last finished session, with the history of every game one tap away. */
 @Composable
@@ -74,13 +140,20 @@ fun SessionReportCard(modifier: Modifier) {
         }
         Spacer(Modifier.height(10.dp))
         ReportGrid(last)
+        if (last.features.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            Text("Active features ({0})".replace("{0}", "${featureLabels(last.features).size}"), color = GS.Dim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            FeatureChips(last.features, max = 8)
+        }
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 "{0} sessions saved on this phone".replace("{0}", "${records.size}"),
                 color = GS.Faint, fontSize = 10.sp, modifier = Modifier.weight(1f),
             )
             SmallButton("HISTORY", primary = false) { history = last.pkg }
+            UseAgain(last)
         }
     }
     history?.let { HistoryDialog(it, { history = it }) { history = null } }
@@ -139,8 +212,11 @@ private fun HistoryDialog(pkg: String, onPick: (String) -> Unit, onDismiss: () -
             Divider()
             Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(whenText(r.start), color = GS.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(SessionLog.fmtDuration(r.durationMs), color = GS.Dim, fontSize = 11.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(whenText(r.start), color = GS.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(SessionLog.fmtDuration(r.durationMs), color = GS.Dim, fontSize = 11.sp)
+                    }
+                    UseAgain(r)
                 }
                 Spacer(Modifier.height(3.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -149,6 +225,10 @@ private fun HistoryDialog(pkg: String, onPick: (String) -> Unit, onDismiss: () -
                     Text(pct(r), color = GS.Text, fontSize = 11.sp)
                     Text(r.avgPing?.let { "$it ms" } ?: "—", color = GS.Dim, fontSize = 11.sp)
                     Text(SessionLog.fmtBytes(r.dataBytes), color = GS.Cyan, fontSize = 11.sp)
+                }
+                if (r.features.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    FeatureChips(r.features)
                 }
             }
         }

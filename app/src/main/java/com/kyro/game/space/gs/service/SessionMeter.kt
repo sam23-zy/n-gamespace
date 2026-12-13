@@ -2,6 +2,7 @@ package com.kyro.game.space.gs.service
 
 import android.content.Context
 import com.kyro.game.space.gs.core.DataUsage
+import com.kyro.game.space.gs.core.Prefs
 import com.kyro.game.space.gs.core.SessionRecord
 import com.kyro.game.space.gs.monitor.Stats
 
@@ -50,6 +51,7 @@ class SessionMeter(ctx: Context, val pkg: String) {
             avgPing = if (pingN > 0) (pingSum / pingN).toInt() else null,
             dataBytes = data ?: -1,
             heatEvents = heatEvents,
+            features = Prefs.settingsFor(pkg),
         )
     }
 }

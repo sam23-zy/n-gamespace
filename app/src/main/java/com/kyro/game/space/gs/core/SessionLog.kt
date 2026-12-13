@@ -28,6 +28,8 @@ data class SessionRecord(
     /** Wi-Fi + mobile bytes used by the game during the session, -1 when Android did not allow reading it. */
     val dataBytes: Long,
     val heatEvents: Int,
+    /** The game's feature settings during the session (featureId -> value), to use them again later. */
+    val features: Map<String, String> = emptyMap(),
 ) {
     val batteryUsed: Int get() = batStart - batEnd
 
@@ -36,6 +38,7 @@ data class SessionRecord(
         .put("fps", avgFps ?: -1).put("temp", maxTemp.toDouble())
         .put("b0", batStart).put("b1", batEnd).put("chg", charging)
         .put("ping", avgPing ?: -1).put("data", dataBytes).put("heat", heatEvents)
+        .put("feat", JSONObject(features))
 
     companion object {
         fun fromJson(o: JSONObject) = SessionRecord(
@@ -50,6 +53,7 @@ data class SessionRecord(
             avgPing = o.optInt("ping", -1).takeIf { it >= 0 },
             dataBytes = o.optLong("data", -1),
             heatEvents = o.optInt("heat"),
+            features = o.optJSONObject("feat")?.let { f -> f.keys().asSequence().associateWith { f.getString(it) } } ?: emptyMap(),
         )
     }
 }

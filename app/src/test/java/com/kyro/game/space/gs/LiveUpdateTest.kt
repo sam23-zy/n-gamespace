@@ -121,4 +121,15 @@ class LiveUpdateTest {
         FeatureEngine.revert(sh, Prefs.pendingRevert)
         assertEquals(sortedSetOf(10050), sh.restricted)
     }
+
+    @Test
+    fun sessionRecordKeepsItsFeatures() {
+        val feats = mapOf("dns" to "dns.google", "heat_guard" to "1", "refresh" to "90")
+        val r = com.kyro.game.space.gs.core.SessionRecord("com.x", 1L, 90_000L, 60, 41f, 90, 80, false, 30, 1234L, 1, feats)
+        val back = com.kyro.game.space.gs.core.SessionRecord.fromJson(org.json.JSONObject(r.toJson().toString()))
+        assertEquals(r, back)
+        // records saved before features were kept still load
+        val old = org.json.JSONObject(r.toJson().toString()).apply { remove("feat") }
+        assertEquals(emptyMap<String, String>(), com.kyro.game.space.gs.core.SessionRecord.fromJson(old).features)
+    }
 }
