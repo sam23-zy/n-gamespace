@@ -711,6 +711,23 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Game filter || Filter game || Penapis permainan || Filter ng laro
+Full-screen color filter while you play: brighter shadows to spot enemies, richer colors, sharper contrast or softer warm light. Removed when the game closes. || Filter warna layar penuh saat bermain: bayangan lebih terang untuk melihat musuh, warna lebih kaya, kontras lebih tajam atau cahaya hangat yang lembut. Dilepas saat game ditutup. || Penapis warna skrin penuh semasa bermain: bayang lebih terang untuk melihat musuh, warna lebih kaya, kontras lebih tajam atau cahaya hangat yang lembut. Dibuang apabila permainan ditutup. || Full-screen na color filter habang naglalaro: mas maliwanag na anino para makita ang kalaban, mas matingkad na kulay, mas matalas na contrast o malambot na mainit na ilaw. Inaalis kapag isinara ang laro.
+Shadow boost || Terangkan bayangan || Terangkan bayang || Liwanag sa anino
+HD contrast || Kontras HD || Kontras HD || HD contrast
+Eye comfort || Nyaman di mata || Selesa untuk mata || Ginhawa sa mata
+Night || Malam || Malam || Gabi
+App blocker || Pemblokir aplikasi || Penyekat aplikasi || Pang-block ng app
+Pauses the apps you choose (chats, social, video) while you play: their notifications stop and they cannot be opened. Unpaused when the game closes. || Menjeda aplikasi pilihanmu (chat, sosmed, video) saat bermain: notifikasinya berhenti dan tidak bisa dibuka. Dilepas lagi saat game ditutup. || Menjeda aplikasi pilihan anda (sembang, media sosial, video) semasa bermain: pemberitahuannya berhenti dan tidak boleh dibuka. Dilepaskan semula apabila permainan ditutup. || Ipina-pause ang mga app na pinili mo (chat, social, video) habang naglalaro: humihinto ang notification nila at hindi mabubuksan. Ibinabalik kapag isinara ang laro.
+{0} apps paused while playing || {0} aplikasi dijeda saat bermain || {0} aplikasi dijeda semasa bermain || {0} app ang naka-pause habang naglalaro
+CHOOSE APPS || PILIH APLIKASI || PILIH APLIKASI || PUMILI NG APP
+{0} apps will be paused while you play || {0} aplikasi akan dijeda saat kamu bermain || {0} aplikasi akan dijeda semasa anda bermain || {0} app ang ipa-pause habang naglalaro ka
+Chosen apps are paused while {0} runs: no notifications, and they cannot be opened. They are unpaused as soon as the game closes. || Aplikasi yang dipilih dijeda selama {0} berjalan: tanpa notifikasi dan tidak bisa dibuka. Langsung dilepas lagi begitu game ditutup. || Aplikasi yang dipilih dijeda semasa {0} berjalan: tiada pemberitahuan dan tidak boleh dibuka. Dilepaskan semula sebaik permainan ditutup. || Naka-pause ang mga napiling app habang tumatakbo ang {0}: walang notification at hindi mabubuksan. Ibinabalik agad kapag isinara ang laro.
+No apps found || Aplikasi tidak ditemukan || Tiada aplikasi dijumpai || Walang nahanap na app
+SUGGESTED || DISARANKAN || DICADANGKAN || MUNGKAHI
+{0} chosen || {0} dipilih || {0} dipilih || {0} ang napili
+no apps chosen || belum ada aplikasi dipilih || tiada aplikasi dipilih || walang napiling app
+unknown filter || filter tidak dikenal || penapis tidak dikenali || hindi kilalang filter
 Not enough stamina || Stamina kurang || Stamina tidak cukup || Kulang ang stamina
 You need at least {0} stamina to enter Game Space || Butuh minimal {0} stamina untuk masuk Game Space || Perlu sekurang-kurangnya {0} stamina untuk masuk Game Space || Kailangan ng hindi bababa sa {0} stamina para makapasok sa Game Space
 Needs at least {0} stamina to enter || Butuh minimal {0} stamina untuk masuk || Perlu sekurang-kurangnya {0} stamina untuk masuk || Kailangan ng hindi bababa sa {0} stamina para pumasok

@@ -104,7 +104,7 @@ jobs:
         with:
           path: dist/NoxGameSpace-debug.apk
           archive: false
-          retention-days: 1
+          retention-days: 30
           if-no-files-found: error
 
       - name: Upload Release AAB
@@ -112,5 +112,22 @@ jobs:
         with:
           path: dist/NoxGameSpace-release.aab
           archive: false
-          retention-days: 1
+          retention-days: 30
           if-no-files-found: error
+
+      # Keep the Actions list short: once this build succeeded, every older run of this
+      # workflow (and its files) is deleted, so only the latest build and its APK/AAB remain.
+      - name: Delete Older Runs
+        if: success() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for page in 1 2 3 4 5; do
+            ids=$(gh api "/repos/${{ github.repository }}/actions/workflows/android.yml/runs?per_page=100&page=$page" \
+              --jq '.workflow_runs[] | select(.id != ${{ github.run_id }} and .status == "completed") | .id' 2>/dev/null || true)
+            [ -z "$ids" ] && break
+            for id in $ids; do
+              echo "Deleting run $id"
+              gh api -X DELETE "/repos/${{ github.repository }}/actions/runs/$id" 2>/dev/null || true
+            done
+          done

@@ -187,6 +187,14 @@ object FeatureEngine {
                 tx.run("service call SurfaceFlinger 1022 f $f", "service call SurfaceFlinger 1022 f 1.0")
                 return "${f}x"
             }
+            "game_filter" -> {
+                val m = FILTERS[v] ?: return "unknown filter"
+                tx.run(
+                    "service call SurfaceFlinger 1015 i32 1 " + m.joinToString(" ") { "f " + "%.4f".format(java.util.Locale.US, it) },
+                    "service call SurfaceFlinger 1015 i32 0",
+                )
+                return null
+            }
             "color_mode" -> tx.setting("system", "display_color_mode", v)
             "light_texture" -> {
                 val lvl = v.toIntOrNull()?.coerceIn(1, 4) ?: 1
@@ -249,6 +257,7 @@ object FeatureEngine {
                     tx.node("/sys/devices/virtual/touch/touch_dev/bump_sample_rate", "1")
                 }
             }
+            "app_block" -> return blockApps(ctx, tx, sh, pkg, v)
             "haptic_off" -> tx.setting("system", "haptic_feedback_enabled", "0")
 
             // ---- root ----
@@ -316,6 +325,57 @@ object FeatureEngine {
             )
         }
         return "${uids.size} apps"
+    }
+
+    /**
+     * Pauses ("suspends") the chosen apps with `pm suspend`, the same switch Digital Wellbeing uses:
+     * no notifications, the icon greys out and opening it shows "App paused". `pm unsuspend` undoes it.
+     * The game, Game Space, Shizuku and keyboards are never paused.
+     */
+    private suspend fun blockApps(ctx: Context, tx: Tx, sh: Shell, pkg: String, v: String): String? {
+        val keep = hashSetOf(pkg, ctx.packageName, "moe.shizuku.privileged.api", "com.android.settings", "com.android.systemui")
+        sh.exec("settings get secure enabled_input_methods").out.split(':').mapTo(keep) { it.substringBefore('/').trim() }
+        val apps = blockedApps(v).filter { it !in keep && Regex("""^[A-Za-z0-9_.]+$""").matches(it) }
+        if (apps.isEmpty()) return "no apps chosen"
+        var n = 0
+        for (a in apps) {
+            val r = tx.run("pm suspend --user 0 $a", "pm unsuspend --user 0 $a")
+            if (r.ok && !r.out.contains("Exception") && !r.out.contains("Error", true)) n++
+        }
+        return "$n apps"
+    }
+
+    /** Packages stored in the value of App blocker (comma separated). */
+    fun blockedApps(v: String?): List<String> = v.orEmpty().split(',').map { it.trim() }.filter { it.contains('.') }.distinct()
+
+    /**
+     * Color matrices of Game filter: 16 floats, column by column, the last column adds a constant
+     * (lifts dark areas). Linear and mild, so the screen never clips badly.
+     */
+    private val FILTERS: Map<String, FloatArray> by lazy {
+        fun mat(r: FloatArray, g: FloatArray, b: FloatArray, off: Float = 0f) = floatArrayOf(
+            r[0], g[0], b[0], 0f,
+            r[1], g[1], b[1], 0f,
+            r[2], g[2], b[2], 0f,
+            off, off, off, 1f,
+        )
+        fun sat(s: Float, c: Float = 1f, off: Float = 0f): FloatArray {
+            val lr = 0.2126f * (1 - s); val lg = 0.7152f * (1 - s); val lb = 0.0722f * (1 - s)
+            return mat(
+                floatArrayOf((lr + s) * c, lg * c, lb * c),
+                floatArrayOf(lr * c, (lg + s) * c, lb * c),
+                floatArrayOf(lr * c, lg * c, (lb + s) * c),
+                off,
+            )
+        }
+        fun tint(r: Float, g: Float, b: Float) = mat(floatArrayOf(r, 0f, 0f), floatArrayOf(0f, g, 0f), floatArrayOf(0f, 0f, b))
+        mapOf(
+            "shadow" to sat(1.05f, 0.90f, 0.08f),
+            "vivid" to sat(1.35f, 1.05f, -0.02f),
+            "contrast" to sat(1.10f, 1.18f, -0.08f),
+            "warm" to tint(1.0f, 0.92f, 0.78f),
+            "night" to tint(0.85f, 0.70f, 0.52f),
+        )
     }
 
     /** Key of the temporary changes made by the heat guard in a session's undo map. */

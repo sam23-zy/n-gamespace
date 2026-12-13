@@ -123,6 +123,31 @@ class LiveUpdateTest {
     }
 
     @Test
+    fun appBlockerPausesOnlyChosenAppsAndUnpausesThem() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        sh.settings["secure/enabled_input_methods"] = "com.kb/.Ime"
+        val r = FeatureEngine.apply(ctx, sh, "com.game", mapOf("app_block" to "com.chat,com.game,com.kb,bad;rm -rf,com.video"))
+        val paused = sh.log.filter { it.startsWith("pm suspend") }
+        assertEquals(listOf("pm suspend --user 0 com.chat", "pm suspend --user 0 com.video"), paused)
+        assertEquals("2 apps", r.applied.first { it.id == "app_block" }.note)
+        FeatureEngine.revert(sh, Prefs.pendingRevert)
+        assertEquals(setOf("pm unsuspend --user 0 com.chat", "pm unsuspend --user 0 com.video"), sh.log.filter { it.startsWith("pm unsuspend") }.toSet())
+    }
+
+    @Test
+    fun gameFilterSetsAColorMatrixAndClearsIt() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        FeatureEngine.apply(ctx, sh, "com.game", mapOf("game_filter" to "shadow"))
+        val set = sh.log.single { it.startsWith("service call SurfaceFlinger 1015 i32 1") }
+        assertEquals(16, Regex(" f ").findAll(set).count())
+        assertTrue(set.endsWith("f 0.0800 f 0.0800 f 0.0800 f 1.0000"))
+        FeatureEngine.revert(sh, Prefs.pendingRevert)
+        assertEquals("service call SurfaceFlinger 1015 i32 0", sh.log.last())
+    }
+
+    @Test
     fun sessionRecordKeepsItsFeatures() {
         val feats = mapOf("dns" to "dns.google", "heat_guard" to "1", "refresh" to "90")
         val r = com.kyro.game.space.gs.core.SessionRecord("com.x", 1L, 90_000L, 60, 41f, 90, 80, false, 30, 1234L, 1, feats)

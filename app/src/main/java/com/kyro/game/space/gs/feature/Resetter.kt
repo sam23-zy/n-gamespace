@@ -40,6 +40,7 @@ object Resetter {
     }
 
     private suspend fun run(ctx: Context, pkg: String, scope: Scope): String {
+        val oldBlock = Prefs.settingsFor(pkg)["app_block"]
         // 1) Saved settings
         when (scope) {
             Scope.ALL -> Prefs.resetGame(pkg)
@@ -61,6 +62,9 @@ object Resetter {
                     if (sdk >= 33) sh.exec("cmd game reset $pkg")
                     if (sdk >= 31) sh.exec("cmd game mode standard $pkg")
                     sh.exec("service call SurfaceFlinger 1022 f 1.0")
+                    sh.exec("service call SurfaceFlinger 1015 i32 0") // Game filter
+                    // App blocker: unpause the apps this game had chosen
+                    FeatureEngine.blockedApps(Prefs.settingsFor(pkg)["app_block"] ?: oldBlock).forEach { sh.exec("pm unsuspend --user 0 $it") }
                     resetDisplay(sh)
                 }
                 clearAngle(sh, pkg, keepRouting = false)

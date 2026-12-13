@@ -64,6 +64,7 @@ private fun featureLabels(m: Map<String, String>): List<String> = Features.all.f
         when (f.id) {
             "saturation" -> "${v}x"
             "lw_texture" -> "${((v.toFloatOrNull() ?: 1f) * 100).toInt()}%"
+            "app_block" -> "{0} apps".replace("{0}", "${com.kyro.game.space.gs.feature.FeatureEngine.blockedApps(v).size}")
             else -> ""
         }
     }

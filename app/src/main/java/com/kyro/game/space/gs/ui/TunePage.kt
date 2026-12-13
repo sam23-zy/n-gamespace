@@ -210,6 +210,7 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                 }
                 Divider()
                 FeatureSwitch(Features["landscape"]!!, sel, core, ::set)
+                FeatureSwitch(Features["game_filter"]!!, sel, core, ::set)
                 FeatureSwitch(Features["skiavk"]!!, sel, core, ::set)
             }
             val performance: @Composable ColumnScope.() -> Unit = {
@@ -228,7 +229,7 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                 Divider()
                 listOf("heat_guard", "perf_mode", "thermal", "kill_bg", "protect", "doze_off", "saver_off", "battery_saver").forEach { FeatureSwitch(Features[it]!!, sel, core, ::set) }
                 Section(Cat.NETWORK, sel, core, ::set)
-                Section(Cat.FOCUS, sel, core, ::set)
+                Section(Cat.FOCUS, sel, core, ::set, game = pkg)
                 Section(Cat.ROOT, sel, core, ::set)
                 Section(Cat.MONITOR, sel, core, ::set)
                 ToolsSection(selected, core, onTool)
@@ -266,11 +267,13 @@ private fun PanelTitle(icon: Int, title: String, color: Color) {
 }
 
 @Composable
-private fun Section(cat: Cat, sel: Map<String, String>, core: CoreStatus, set: (String, String?) -> Unit) {
+private fun Section(cat: Cat, sel: Map<String, String>, core: CoreStatus, set: (String, String?) -> Unit, game: String? = null) {
     Spacer(Modifier.height(14.dp))
     Text(cat.title.uppercase(), color = GS.Violet, fontSize = 11.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
     if (cat == Cat.ROOT && !core.hasRoot) Text("Needs Root (su) or Shizuku in root mode.", color = GS.Amber, fontSize = 11.sp)
-    Features.all.filter { it.cat == cat }.forEach { FeatureSwitch(it, sel, core, set) }
+    Features.all.filter { it.cat == cat }.forEach {
+        if (it.id == "app_block") AppBlockSwitch(it, game, sel, core, set) else FeatureSwitch(it, sel, core, set)
+    }
 }
 
 /** A toggle for one feature, with option chips when it has choices. */

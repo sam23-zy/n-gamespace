@@ -62,6 +62,13 @@ object Features {
             "gpu_driver", "Graphics driver", "Updatable game driver, or ANGLE (OpenGL on Vulkan).", Cat.GRAPHICS, minSdk = 29,
             options = listOf(Opt("game", "Game Driver"), Opt("angle", "ANGLE Vulkan")), defaultOpt = "game",
         ),
+        Feature(
+            "game_filter", "Game filter",
+            "Full-screen color filter while you play: brighter shadows to spot enemies, richer colors, sharper contrast or softer warm light. Removed when the game closes.",
+            Cat.GRAPHICS, experimental = true,
+            options = listOf(Opt("shadow", "Shadow boost"), Opt("vivid", "Vivid"), Opt("contrast", "HD contrast"), Opt("warm", "Eye comfort"), Opt("night", "Night")),
+            defaultOpt = "shadow",
+        ),
         Feature("skiavk", "HWUI Vulkan", "Vulkan pipeline for app UI rendering.", Cat.GRAPHICS, minSdk = 28, experimental = true),
         Feature("landscape", "Lock landscape", "Disables auto-rotate and locks the screen to landscape.", Cat.GRAPHICS),
         Feature(
@@ -114,6 +121,11 @@ object Features {
         Feature("headsup_off", "Block heads-up", "No floating notification pop-ups over the game.", Cat.FOCUS),
         Feature("screen_on", "Screen always on", "Screen timeout set to 30 minutes.", Cat.FOCUS),
         Feature("touch", "Touch boost", "Shorter long-press / multi-press timeouts (+ vendor touch game mode with root).", Cat.FOCUS),
+        Feature(
+            "app_block", "App blocker",
+            "Pauses the apps you choose (chats, social, video) while you play: their notifications stop and they cannot be opened. Unpaused when the game closes.",
+            Cat.FOCUS,
+        ),
         Feature("haptic_off", "Disable haptics", "Turns off system haptic feedback.", Cat.FOCUS),
 
         // ---------------- ROOT ----------------

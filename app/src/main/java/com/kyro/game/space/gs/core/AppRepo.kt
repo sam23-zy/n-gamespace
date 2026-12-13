@@ -18,6 +18,11 @@ object AppRepo {
     private val icons = LruCache<String, ImageBitmap>(160)
     private val labels = HashMap<String, String>()
 
+    /** The last list [load] returned, to show at once while a fresh one loads. */
+    @Volatile
+    var cached: List<AppInfo>? = null
+        private set
+
     suspend fun load(ctx: Context): List<AppInfo> = withContext(Dispatchers.IO) {
         val pm = ctx.packageManager
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -31,6 +36,7 @@ object AppRepo {
                 AppInfo(ai.packageName, label, isGame(ai), ai.flags and ApplicationInfo.FLAG_SYSTEM != 0)
             }
             .sortedWith(compareByDescending<AppInfo> { it.isGame }.thenBy { it.label.lowercase() })
+            .also { cached = it }
     }
 
     @Suppress("DEPRECATION")
