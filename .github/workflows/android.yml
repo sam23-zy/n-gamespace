@@ -91,20 +91,26 @@ jobs:
             gh api -X DELETE "/repos/${{ github.repository }}/actions/artifacts/$id" 2>/dev/null || true
           done
 
-      - name: Upload Release AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: NoxGameSpace-release-aab
-          path: app/build/outputs/bundle/release/*.aab
-          retention-days: 1
-          compression-level: 9
-          if-no-files-found: warn
+      - name: Collect APK & AAB
+        run: |
+          mkdir -p dist
+          cp "$(ls app/build/outputs/apk/debug/*.apk | head -n 1)" dist/NoxGameSpace-debug.apk
+          cp "$(ls app/build/outputs/bundle/release/*.aab | head -n 1)" dist/NoxGameSpace-release.aab
+          ls -l dist
 
+      # archive: false uploads the file itself (no zip); the file name becomes the artifact name
       - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: NoxGameSpace-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: dist/NoxGameSpace-debug.apk
+          archive: false
           retention-days: 1
-          compression-level: 9
+          if-no-files-found: error
+
+      - name: Upload Release AAB
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/NoxGameSpace-release.aab
+          archive: false
+          retention-days: 1
           if-no-files-found: error

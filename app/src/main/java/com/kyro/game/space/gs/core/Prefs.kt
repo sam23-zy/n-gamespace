@@ -108,7 +108,7 @@ object Prefs {
         set(v) = sp.edit { putString("backend", v) }
 
     var autoStopBackground: Boolean
-        get() = sp.getBoolean("auto_stop_bg", false)
+        get() = sp.getBoolean("auto_stop_bg", true)
         set(v) = sp.edit { putBoolean("auto_stop_bg", v) }
 
     fun setEffects(v: Boolean) {

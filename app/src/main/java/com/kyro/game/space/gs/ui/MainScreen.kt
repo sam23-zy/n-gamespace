@@ -306,7 +306,6 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                                 Text(AppRepo.label(ctx, last), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
                                 Text("⏱ ${Prefs.fmtPlaytime(playtime[last] ?: 0)}", color = Color.White.copy(alpha = .8f), fontSize = 12.sp)
                             }
-                            GlowButton("PLAY", Modifier.align(Alignment.BottomEnd).padding(14.dp), icon = Icons.Filled.PlayArrow, height = 42.dp) { openSpace(last) }
                         }
                         val others = games.filter { it != last }
                         if (others.isNotEmpty()) {
