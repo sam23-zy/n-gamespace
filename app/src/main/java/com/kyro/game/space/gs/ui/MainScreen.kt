@@ -192,7 +192,7 @@ private fun HomeScreen(onAddGames: () -> Unit) {
         if (!core.anyGranted) return ctx.toast("Grant a core permission first (Shizuku, Root or LibADB)")
         if (!Stamina.refresh().canRun && !BoostSession.isRunning) {
             showStamina = true
-            return ctx.toast("You need {0} stamina to enter Game Space".replace("{0}", "${Stamina.COST}"))
+            return ctx.toast("You need at least {0} stamina to enter Game Space".replace("{0}", "${Stamina.COST}"))
         }
         ctx.startActivity(Intent(ctx, GameSpaceActivity::class.java).apply { run?.let { putExtra(GameSpaceActivity.EXTRA_RUN, it) } })
     }
@@ -257,7 +257,7 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                                 }, warn = core.checking)
                                 if (!locked && lowStamina) {
                                     Spacer(Modifier.height(2.dp))
-                                    StatusLine(false, "Needs {0} stamina to enter".replace("{0}", "${Stamina.COST}"), warn = true)
+                                    StatusLine(false, "Needs at least {0} stamina to enter".replace("{0}", "${Stamina.COST}"), warn = true)
                                 }
                             }
                             val shut = locked || lowStamina

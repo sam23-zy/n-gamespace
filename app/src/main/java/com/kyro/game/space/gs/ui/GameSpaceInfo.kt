@@ -44,7 +44,7 @@ fun GameSpaceInfoDialog(onDismiss: () -> Unit) {
         TagLine("NEW", GS.Amber, "Recently added.")
 
         InfoSection("Stamina", GS.Amber)
-        InfoLine(null, "Entering Game Space needs {0} stamina, and each PLAY uses {0}.".replace("{0}", "${Stamina.COST}"))
+        InfoLine(null, "You need at least {0} stamina to enter Game Space. Entering is free: stamina is only used when you press PLAY ({0} per game).".replace("{0}", "${Stamina.COST}"))
         InfoLine(null, "+{0} every {1} hours, up to {2}. When full, the countdown stops.".replace("{0}", "${Stamina.REGEN_AMOUNT}").replace("{1}", "${Stamina.REGEN_MS / 3_600_000}").replace("{2}", "${Stamina.MAX}"))
         InfoLine(null, "Watch a short ad to get +{0} right away.".replace("{0}", "${Stamina.AD_REWARD}"))
 

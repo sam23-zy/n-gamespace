@@ -95,7 +95,7 @@ class GameSpaceActivity : ComponentActivity() {
         }
         // Entering Game Space needs stamina for one run (coming back during a running session is free).
         if (savedInstanceState == null && !Stamina.refresh().canRun && !BoostSession.isRunning) {
-            toast("You need {0} stamina to enter Game Space".replace("{0}", "${Stamina.COST}"))
+            toast("You need at least {0} stamina to enter Game Space".replace("{0}", "${Stamina.COST}"))
             finish()
             return
         }
