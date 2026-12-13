@@ -127,6 +127,7 @@ fun MainScreen(tab: Int, onTab: (Int) -> Unit) {
             }
             BottomBar(tab, onTab, Modifier.align(Alignment.BottomCenter))
         }
+        ResolutionConfirmHost()
     }
 }
 
@@ -324,10 +325,18 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                     Column(Modifier.weight(1f).appear(1), verticalArrangement = Arrangement.spacedBy(14.dp)) { launchSec(); coreSec() }
                     Column(Modifier.weight(1f).appear(2)) { libSec() }
                 }
+                SectionTitle("Quick tools", accent = GS.Violet)
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    PingCard(Modifier.weight(1f).appear(3))
+                    ResolutionCard(Modifier.weight(1f).appear(4), core.anyGranted)
+                }
             } else {
                 Box(Modifier.appear(1)) { launchSec() }
                 Box(Modifier.appear(2)) { coreSec() }
                 Box(Modifier.appear(3)) { libSec() }
+                SectionTitle("Quick tools", Modifier.appear(4), accent = GS.Violet)
+                PingCard(Modifier.fillMaxWidth().appear(4))
+                ResolutionCard(Modifier.fillMaxWidth().appear(5), core.anyGranted)
             }
             Spacer(Modifier.height(90.dp))
         }

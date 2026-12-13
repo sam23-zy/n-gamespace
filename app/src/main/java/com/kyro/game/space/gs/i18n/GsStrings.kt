@@ -593,6 +593,40 @@ Game closed || Game ditutup || Permainan ditutup || Isinara ang laro
 Monitor || Monitor || Monitor || Monitor
 10 s – 3 min || 10 dtk – 3 mnt || 10 saat – 3 min || 10 seg – 3 min
 5 s – 1 min || 5 dtk – 1 mnt || 5 saat – 1 min || 5 seg – 1 min
+Quick tools || Alat cepat || Alatan pantas || Mga mabilis na tool
+Ping test || Tes ping || Ujian ping || Ping test
+Measures latency to public DNS servers. Lower is better for online games. || Mengukur latensi ke server DNS publik. Makin rendah makin bagus untuk game online. || Mengukur kependaman ke pelayan DNS awam. Lebih rendah lebih baik untuk permainan dalam talian. || Sinusukat ang latency papunta sa mga public DNS server. Mas mababa, mas maganda para sa online games.
+Testing… {0}/{1} || Menguji… {0}/{1} || Menguji… {0}/{1} || Sinusubok… {0}/{1}
+Fastest: {0} || Tercepat: {0} || Terpantas: {0} || Pinakamabilis: {0}
+Use it in Tuning › Fast Private DNS. || Pakai di Penyetelan › DNS Pribadi cepat. || Gunakan dalam Penalaan › DNS Peribadi pantas. || Gamitin ito sa Tuning › Mabilis na Private DNS.
+No server answered. Check your connection. || Tidak ada server yang menjawab. Periksa koneksimu. || Tiada pelayan menjawab. Semak sambungan anda. || Walang sumagot na server. Tingnan ang koneksyon mo.
+TESTING || MENGUJI || MENGUJI || SINUSUBOK
+TEST AGAIN || TES LAGI || UJI SEMULA || SUBUKAN ULIT
+TEST PING || TES PING || UJI PING || I-TEST ANG PING
+FASTEST || TERCEPAT || TERPANTAS || PINAKAMABILIS
+jitter {0} ms || jitter {0} ms || jitter {0} ms || jitter {0} ms
+loss {0}% || hilang {0}% || hilang {0}% || loss {0}%
+Offline || Offline || Luar talian || Offline
+Mobile data || Data seluler || Data mudah alih || Mobile data
+Online || Online || Dalam talian || Online
+Resolution changer || Pengubah resolusi || Penukar resolusi || Resolution changer
+Lower the whole screen resolution for more FPS and less heat. || Turunkan resolusi seluruh layar untuk FPS lebih tinggi dan suhu lebih rendah. || Rendahkan resolusi seluruh skrin untuk FPS lebih tinggi dan kurang panas. || Babaan ang resolution ng buong screen para sa mas mataas na FPS at mas kaunting init.
+Native: {0} || Asli: {0} || Asli: {0} || Native: {0}
+CHANGED {0}% || DIUBAH {0}% || DIUBAH {0}% || BINAGO {0}%
+NATIVE || ASLI || ASLI || NATIVE
+Every change is a 10 s test: it reverts by itself unless you press KEEP. || Setiap perubahan diuji 10 detik: kembali otomatis kecuali kamu menekan SIMPAN. || Setiap perubahan diuji 10 saat: ia kembali sendiri melainkan anda menekan KEKALKAN. || Bawat pagbabago ay 10 s na test: kusa itong babalik maliban kung pindutin mo ang PANATILIHIN.
+RESET || RESET || TETAP SEMULA || I-RESET
+APPLY || TERAPKAN || GUNAKAN || I-APPLY
+Keep this resolution? || Simpan resolusi ini? || Kekalkan resolusi ini? || Panatilihin ang resolution na ito?
+Testing {0} || Menguji {0} || Menguji {0} || Sinusubok ang {0}
+Reverting in {0} s || Kembali dalam {0} dtk || Kembali dalam {0} saat || Babalik sa loob ng {0} s
+If the screen looks wrong, wait: it goes back by itself. || Jika layar terlihat aneh, tunggu saja: akan kembali sendiri. || Jika skrin kelihatan pelik, tunggu: ia akan kembali sendiri. || Kung mukhang mali ang screen, maghintay lang: kusa itong babalik.
+REVERT || KEMBALIKAN || KEMBALIKAN || IBALIK
+KEEP || SIMPAN || KEKALKAN || PANATILIHIN
+Resolution saved || Resolusi disimpan || Resolusi disimpan || Na-save ang resolution
+Restored the previous resolution || Resolusi sebelumnya dipulihkan || Resolusi sebelumnya dipulihkan || Naibalik ang dating resolution
+Native resolution restored || Resolusi asli dipulihkan || Resolusi asli dipulihkan || Naibalik ang native resolution
+Could not read the screen size || Tidak bisa membaca ukuran layar || Tidak dapat membaca saiz skrin || Hindi mabasa ang laki ng screen
 Mobile data boost || Boost data seluler || Rangsangan data mudah alih || Mobile data boost
 Keeps mobile data (4G/5G) ready as a backup link so a weak Wi-Fi does not drop the game. || Menjaga data seluler (4G/5G) tetap siap sebagai cadangan agar Wi-Fi lemah tidak memutus game. || Mengekalkan data mudah alih (4G/5G) sedia sebagai talian sandaran supaya Wi-Fi lemah tidak memutuskan permainan. || Pinapanatiling handa ang mobile data (4G/5G) bilang backup para hindi maputol ang laro kapag mahina ang Wi-Fi.
 Privacy policy || Kebijakan privasi || Dasar privasi || Privacy policy
