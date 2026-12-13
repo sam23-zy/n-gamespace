@@ -93,6 +93,12 @@ class GameSpaceActivity : ComponentActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+        // Entering Game Space needs stamina for one run (coming back during a running session is free).
+        if (savedInstanceState == null && !Stamina.refresh().canRun && !BoostSession.isRunning) {
+            toast("You need {0} stamina to enter Game Space".replace("{0}", "${Stamina.COST}"))
+            finish()
+            return
+        }
         autoRun.value = intent?.getStringExtra(EXTRA_RUN)
         setContent {
             val fx by Prefs.effects.collectAsState()
@@ -180,6 +186,7 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
     var coreAsk by remember { mutableStateOf(false) }
     var adbOpen by remember { mutableStateOf(false) }
     var exitAsk by remember { mutableStateOf(false) }
+    var infoOpen by remember { mutableStateOf(false) }
     // Back (and the power button) ask before leaving Game Space. The Light Texture page handles its own back.
     androidx.activity.compose.BackHandler(enabled = !textureOpen && taskOpen == null) { exitAsk = true }
     // Every time Game Space comes back, re-validate the core; if none answers, ask for it again.
@@ -243,7 +250,7 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
     Box(Modifier.fillMaxSize()) {
         SpaceBackground()
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
-            Rail(page, onPage = { page = it }, onPower = { exitAsk = true }, active = session is SessionState.Active)
+            Rail(page, onPage = { page = it }, onPower = { exitAsk = true }, onInfo = { infoOpen = true }, active = session is SessionState.Active)
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
                 val compact = maxHeight < 360.dp
                 AnimatedContent(page, transitionSpec = {
@@ -328,6 +335,7 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
     if (coreAsk && !adbOpen) CoreAskDialog(core, onAdb = { adbOpen = true }, onDismiss = { coreAsk = false })
     if (adbOpen) AdbDialog { adbOpen = false }
     if (staminaOpen) StaminaDialog { staminaOpen = false }
+    if (infoOpen) GameSpaceInfoDialog { infoOpen = false }
     if (exitAsk) GlassDialog({ exitAsk = false }, "Exit Game Space?") {
         val act = session as? SessionState.Active
         Text(
@@ -363,7 +371,7 @@ private fun CoreAskDialog(core: com.kyro.game.space.gs.shell.CoreStatus, onAdb: 
 }
 
 @Composable
-private fun Rail(page: Page, onPage: (Page) -> Unit, onPower: () -> Unit, active: Boolean) {
+private fun Rail(page: Page, onPage: (Page) -> Unit, onPower: () -> Unit, onInfo: () -> Unit, active: Boolean) {
     Column(
         Modifier.fillMaxHeight().width(74.dp)
             .background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = .5f), Color.Black.copy(alpha = .18f))))
@@ -404,6 +412,13 @@ private fun Rail(page: Page, onPage: (Page) -> Unit, onPower: () -> Unit, active
             }
         }
         Spacer(Modifier.height(8.dp))
+        Box(
+            Modifier.size(34.dp).clip(CircleShape).background(GS.Cyan.copy(alpha = .10f))
+                .border(1.dp, GS.Cyan.copy(alpha = .45f), CircleShape)
+                .clickable(onClick = onInfo),
+            contentAlignment = Alignment.Center,
+        ) { Text("i", color = GS.Cyan, fontSize = 16.sp, fontWeight = FontWeight.Black) }
+        Spacer(Modifier.height(10.dp))
         Box(
             Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = .06f))
                 .border(1.dp, if (active) GS.Green.copy(alpha = .6f) else Color.White.copy(alpha = .1f), CircleShape)

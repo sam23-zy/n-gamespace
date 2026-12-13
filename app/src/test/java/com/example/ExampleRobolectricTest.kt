@@ -47,14 +47,14 @@ class ExampleRobolectricTest {
     context.getSharedPreferences("nox_secure_vault", Context.MODE_PRIVATE).edit().clear().commit()
     com.kyro.game.space.data.energy.NoxEnergyManager.init(context)
 
-    // Initial energy must be 40
-    assertEquals(40, com.kyro.game.space.data.energy.NoxEnergyManager.getEnergy(context))
+    // Initial energy must be 60 (one game run)
+    assertEquals(60, com.kyro.game.space.data.energy.NoxEnergyManager.getEnergy(context))
 
-    // Watch ad gives +40 (40 + 40 = 80)
+    // Watch ad gives +40 (60 + 40 = 100)
     val afterAd1 = com.kyro.game.space.data.energy.NoxEnergyManager.addEnergyFromAd(context)
-    assertEquals(80, afterAd1)
+    assertEquals(100, afterAd1)
 
-    // Watch ad again capped at 120 (80 + 40 = 120)
+    // Watch ad again capped at 120 (100 + 40 = 140 -> 120)
     val afterAd2 = com.kyro.game.space.data.energy.NoxEnergyManager.addEnergyFromAd(context)
     assertEquals(120, afterAd2)
 

@@ -190,11 +190,16 @@ private fun HomeScreen(onAddGames: () -> Unit) {
 
     fun openSpace(run: String? = null) {
         if (!core.anyGranted) return ctx.toast("Grant a core permission first (Shizuku, Root or LibADB)")
+        if (!Stamina.refresh().canRun && !BoostSession.isRunning) {
+            showStamina = true
+            return ctx.toast("You need {0} stamina to enter Game Space".replace("{0}", "${Stamina.COST}"))
+        }
         ctx.startActivity(Intent(ctx, GameSpaceActivity::class.java).apply { run?.let { putExtra(GameSpaceActivity.EXTRA_RUN, it) } })
     }
 
     var coreOpen by rememberSaveable { mutableStateOf(false) }
     val locked = !core.anyGranted
+    val lowStamina = !stamina.canRun && session !is SessionState.Active
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > 600.dp
         Column(
@@ -242,7 +247,7 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(if (locked) "Grant a core to start" else "Ready to play", color = GS.Dim, fontSize = 12.sp)
+                                Text(if (locked) "Grant a core to start" else if (lowStamina) "Not enough stamina" else "Ready to play", color = GS.Dim, fontSize = 12.sp)
                                 Text("Enter Game Space", color = GS.Text, fontSize = 19.sp, fontWeight = FontWeight.Black)
                                 Spacer(Modifier.height(4.dp))
                                 StatusLine(!locked, when {
@@ -250,14 +255,19 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                                     locked -> "No core permission"
                                     else -> "Core: ${core.active?.label ?: "ready"}"
                                 }, warn = core.checking)
+                                if (!locked && lowStamina) {
+                                    Spacer(Modifier.height(2.dp))
+                                    StatusLine(false, "Needs {0} stamina to enter".replace("{0}", "${Stamina.COST}"), warn = true)
+                                }
                             }
+                            val shut = locked || lowStamina
                             Box(
                                 Modifier.size(52.dp).clip(CircleShape)
-                                    .background(if (locked) Brush.linearGradient(listOf(Color.White.copy(alpha = .08f), Color.White.copy(alpha = .08f))) else Brush.linearGradient(listOf(GS.Violet, GS.Red)))
+                                    .background(if (shut) Brush.linearGradient(listOf(Color.White.copy(alpha = .08f), Color.White.copy(alpha = .08f))) else Brush.linearGradient(listOf(GS.Violet, GS.Red)))
                                     .clickable { if (locked) coreOpen = true else openSpace() },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                if (locked) Icon(Icons.Filled.Lock, null, tint = GS.Dim, modifier = Modifier.size(20.dp))
+                                if (shut) Icon(Icons.Filled.Lock, null, tint = if (locked) GS.Dim else GS.Amber, modifier = Modifier.size(20.dp))
                                 else Icon(Icons.Filled.PlayArrow, null, tint = Color.White, modifier = Modifier.size(26.dp))
                             }
                         }
@@ -344,7 +354,6 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                 PingCard(Modifier.fillMaxWidth().appear(4))
                 ResolutionCard(Modifier.fillMaxWidth().appear(5), core.anyGranted)
             }
-            com.kyro.game.space.gs.ads.BannerAd(Modifier.fillMaxWidth())
             Spacer(Modifier.height(90.dp))
         }
     }
@@ -590,7 +599,6 @@ private fun SettingsScreen() {
                 }
             }
         }
-        com.kyro.game.space.gs.ads.BannerAd(Modifier.fillMaxWidth())
         Spacer(Modifier.height(90.dp))
     }
     if (privacy) PrivacyDialog { privacy = false }

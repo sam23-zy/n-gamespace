@@ -30,18 +30,12 @@ object RewardAds {
     private val _state = MutableStateFlow(State.IDLE)
     val state: StateFlow<State> = _state
 
-    private val _adsAllowed = MutableStateFlow(false)
-    /** True once the user's consent (or region) allows requesting ads: banners wait for it. */
-    val adsAllowed: StateFlow<Boolean> = _adsAllowed
-
     private val sdkStarted = AtomicBoolean(false)
     private var ad: RewardedAd? = null
 
     /** Gathers consent if needed, then starts the SDK and preloads one ad. Safe to call often. */
     fun prepare(activity: Activity) {
-        if (ad != null || _state.value == State.LOADING) {
-            _adsAllowed.value = true; return
-        }
+        if (ad != null || _state.value == State.LOADING) return
         val consent = UserMessagingPlatform.getConsentInformation(activity)
         consent.requestConsentInfoUpdate(
             activity, ConsentRequestParameters.Builder().build(),
@@ -56,7 +50,6 @@ object RewardAds {
     }
 
     private fun start(ctx: Context) {
-        _adsAllowed.value = true
         if (sdkStarted.compareAndSet(false, true)) {
             CoroutineScope(Dispatchers.IO).launch {
                 MobileAds.initialize(ctx) {}
