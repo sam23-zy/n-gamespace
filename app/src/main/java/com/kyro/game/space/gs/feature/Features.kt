@@ -91,7 +91,10 @@ object Features {
         Feature("scan_off", "Stop background scans", "Stops always-on Wi-Fi/Bluetooth scanning that causes ping spikes.", Cat.NETWORK),
         Feature(
             "dns", "Fast Private DNS", "Switches Private DNS to a fast resolver.", Cat.NETWORK, minSdk = 28,
-            options = listOf(Opt("one.one.one.one", "Cloudflare"), Opt("dns.google", "Google"), Opt("dns.adguard-dns.com", "AdGuard")),
+            options = listOf(
+                Opt("one.one.one.one", "Cloudflare"), Opt("dns.google", "Google"), Opt("dns.quad9.net", "Quad9"),
+                Opt("dns.adguard-dns.com", "AdGuard"), Opt("p0.freedns.controld.com", "Control D"),
+            ),
         ),
         Feature("data_saver_off", "Disable data saver", "Lifts background data restriction during the session.", Cat.NETWORK),
         Feature("mobile_boost", "Mobile data boost", "Keeps mobile data (4G/5G) ready as a backup link so a weak Wi-Fi does not drop the game.", Cat.NETWORK),

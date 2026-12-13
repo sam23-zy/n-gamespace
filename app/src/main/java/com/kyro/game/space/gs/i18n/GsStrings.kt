@@ -593,6 +593,10 @@ Game closed || Game ditutup || Permainan ditutup || Isinara ang laro
 Monitor || Monitor || Monitor || Monitor
 10 s – 3 min || 10 dtk – 3 mnt || 10 saat – 3 min || 10 seg – 3 min
 5 s – 1 min || 5 dtk – 1 mnt || 5 saat – 1 min || 5 seg – 1 min
+LIVE || LIVE || LANGSUNG || LIVE
+Changes apply to the running game right away || Perubahan langsung diterapkan ke game yang sedang berjalan || Perubahan terus digunakan pada permainan yang sedang berjalan || Agad na ina-apply ang mga pagbabago sa tumatakbong laro
+{0} features on || {0} fitur aktif || {0} ciri hidup || {0} feature ang naka-on
+saved for this game, applied when you press PLAY || tersimpan untuk game ini, diterapkan saat kamu menekan MAIN || disimpan untuk permainan ini, digunakan apabila anda menekan MAIN || naka-save para sa larong ito, ina-apply pag pinindot mo ang LARO
 Quick tools || Alat cepat || Alatan pantas || Mga mabilis na tool
 Ping test || Tes ping || Ujian ping || Ping test
 Measures latency to public DNS servers. Lower is better for online games. || Mengukur latensi ke server DNS publik. Makin rendah makin bagus untuk game online. || Mengukur kependaman ke pelayan DNS awam. Lebih rendah lebih baik untuk permainan dalam talian. || Sinusukat ang latency papunta sa mga public DNS server. Mas mababa, mas maganda para sa online games.

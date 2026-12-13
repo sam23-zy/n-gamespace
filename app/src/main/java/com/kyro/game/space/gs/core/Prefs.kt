@@ -74,6 +74,11 @@ object Prefs {
             _lastGame.value = v; sp.edit { putString("last_game", v) }
         }
 
+    /** Game last selected in Game Space (not necessarily played). */
+    var selectedGame: String?
+        get() = sp.getString("selected_game", null)
+        set(v) = sp.edit { putString("selected_game", v) }
+
     // ---- per-game feature settings ----
     fun settingsFor(pkg: String?): Map<String, String> =
         pkg?.let { _gameSettings.value[it] } ?: DEFAULTS

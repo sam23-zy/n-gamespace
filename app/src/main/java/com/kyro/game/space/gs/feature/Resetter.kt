@@ -50,11 +50,9 @@ object Resetter {
         // 2) System state
         val s = BoostSession.state.value
         val runningHere = (s is SessionState.Active && s.pkg == pkg) || (s is SessionState.Applying && s.pkg == pkg)
-        if (scope == Scope.ALL && runningHere) {
-            // Turning the session off reverts every tweak it applied (exact previous values).
-            GameBoostService.stop(ctx)
-            withTimeoutOrNull(15_000) { BoostSession.state.first { it !is SessionState.Active && it !is SessionState.Applying } }
-        }
+        // A running session follows the saved choices live: it reverts what was changed (exact previous
+        // values) and applies the defaults, so the game keeps running with the default features.
+        if (runningHere) delay(1_000)
         val sh = ShellManager.shell() ?: return "Settings reset • no core, system not touched"
         when (scope) {
             Scope.ALL -> {

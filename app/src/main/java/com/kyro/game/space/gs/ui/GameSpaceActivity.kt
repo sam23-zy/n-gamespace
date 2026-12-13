@@ -170,7 +170,9 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
     val session by BoostSession.state.collectAsState()
     val stamina by Stamina.state.collectAsState()
     val last by Prefs.lastGameFlow.collectAsState()
-    var selected by remember { mutableStateOf(last?.takeIf { it in games } ?: games.firstOrNull()) }
+    // The game picked last time comes back selected, with its saved features.
+    var selected by remember { mutableStateOf(Prefs.selectedGame?.takeIf { it in games } ?: last?.takeIf { it in games } ?: games.firstOrNull()) }
+    LaunchedEffect(selected) { selected?.let { Prefs.selectedGame = it } }
     var page by remember { mutableStateOf(startPage) }
     var textureOpen by remember { mutableStateOf(startTexture) }
     var taskOpen by remember { mutableStateOf<String?>(startTask) }

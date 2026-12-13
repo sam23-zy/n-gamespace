@@ -124,7 +124,18 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        // Where the choices go: saved per game, and applied live while that game runs.
+        val session by com.kyro.game.space.gs.service.BoostSession.state.collectAsState()
+        val live = (session as? com.kyro.game.space.gs.service.SessionState.Active)?.pkg == pkg && pkg != null
+        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (live) {
+                Pill("LIVE", GS.Green); Spacer(Modifier.width(8.dp))
+                Text("Changes apply to the running game right away", color = GS.Green, fontSize = 11.sp)
+            } else {
+                Text("${sel.size} features on • saved for this game, applied when you press PLAY", color = GS.Faint, fontSize = 11.sp)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
         BoxWithConstraints(Modifier.weight(1f)) {
             val twoCol = maxWidth > 620.dp
             val boxW = maxWidth

@@ -12,16 +12,18 @@ import kotlinx.coroutines.sync.withLock
 
 data class AppliedFeature(val id: String, val title: String, val value: String, val ok: Boolean, val note: String? = null)
 
-data class ApplyResult(val applied: List<AppliedFeature>, val undo: List<String>)
+/** [undoById]: the undo commands of each feature, so one feature can be reverted on its own. */
+data class ApplyResult(val applied: List<AppliedFeature>, val undo: List<String>, val undoById: Map<String, List<String>> = emptyMap())
 
 /** Records how to undo every change it makes, so everything can be restored when the game closes. */
-class Tx(private val sh: Shell) {
+class Tx(private val sh: Shell, private val base: List<String> = emptyList()) {
     val undo = ArrayList<String>()
     var failures = 0
         private set
 
+    // The crash journal always holds every change still in effect: [base] (kept from earlier) + this Tx.
     private fun journal() {
-        Prefs.pendingRevert = undo.toList()
+        Prefs.pendingRevert = base + undo
     }
 
     suspend fun run(cmd: String, revert: String? = null, timeout: Long = 15_000): ShellResult {
@@ -76,6 +78,7 @@ object FeatureEngine {
     suspend fun apply(ctx: Context, sh: Shell, pkg: String, sel: Map<String, String>): ApplyResult = mutex.withLock {
         val out = ArrayList<AppliedFeature>()
         val tx = Tx(sh)
+        val byId = LinkedHashMap<String, List<String>>()
         val selected = Features.all.filter { sel.containsKey(it.id) }
         for (f in selected) {
             val v = sel[f.id] ?: continue
@@ -87,15 +90,67 @@ object FeatureEngine {
                 out += AppliedFeature(f.id, f.title, v, false, if (f.root) "needs root" else "Android too old"); continue
             }
             val before = tx.failures
+            val start = tx.undo.size
             val note = try {
                 applyOne(ctx, tx, sh, f.id, v, pkg, sel)
             } catch (t: Throwable) {
                 t.message
             }
+            byId[f.id] = tx.undo.subList(start, tx.undo.size).toList()
             out += AppliedFeature(f.id, f.title, v, tx.failures == before, note)
         }
         Prefs.pendingRevert = tx.undo.toList()
-        ApplyResult(out, tx.undo.toList())
+        ApplyResult(out, tx.undo.toList(), byId)
+    }
+
+    /** Features that are applied together: changing one re-applies the others of its group. */
+    private val GROUPS = listOf(
+        setOf("light_texture", "lt_sharp", "lt_steps", "gpu_driver", "msaa"),
+        setOf("lw_texture", "fps_target"),
+    )
+
+    /**
+     * Live update while a game runs: only the features whose choice changed are reverted and applied
+     * again, everything else stays as it is. [undoById] is updated in place.
+     */
+    suspend fun update(
+        ctx: Context, sh: Shell, pkg: String,
+        old: Map<String, String>, new: Map<String, String>,
+        undoById: MutableMap<String, List<String>>, applied: List<AppliedFeature>,
+    ): List<AppliedFeature> = mutex.withLock {
+        val changed = (old.keys + new.keys).filter { old[it] != new[it] }.toMutableSet()
+        GROUPS.forEach { g -> if (changed.any { it in g }) changed += g }
+        if (changed.isEmpty()) return@withLock applied
+
+        // 1. revert what changed (newest first)
+        for (id in changed) undoById.remove(id)?.asReversed()?.forEach { sh.exec(it) }
+        Prefs.pendingRevert = undoById.values.flatten()
+
+        // 2. apply the new choices
+        val fresh = LinkedHashMap<String, AppliedFeature>()
+        for (f in Features.all.filter { it.id in changed && new.containsKey(it.id) }) {
+            val v = new[f.id] ?: continue
+            if (f.id == "lt_sharp" || f.id == "lt_steps") continue
+            if (f.cat == Cat.MONITOR) {
+                fresh[f.id] = AppliedFeature(f.id, f.title, v, true); continue
+            }
+            if (!isSupported(f, sh.isRoot)) {
+                fresh[f.id] = AppliedFeature(f.id, f.title, v, false, if (f.root) "needs root" else "Android too old"); continue
+            }
+            val tx = Tx(sh, undoById.values.flatten())
+            val note = try {
+                applyOne(ctx, tx, sh, f.id, v, pkg, new)
+            } catch (t: Throwable) {
+                t.message
+            }
+            undoById[f.id] = tx.undo.toList()
+            fresh[f.id] = AppliedFeature(f.id, f.title, v, tx.failures == 0, note)
+        }
+        Prefs.pendingRevert = undoById.values.flatten()
+
+        // 3. same order as the feature list
+        val kept = applied.filter { it.id !in changed }.associateBy { it.id }
+        Features.all.mapNotNull { kept[it.id] ?: fresh[it.id] }
     }
 
     private suspend fun applyOne(ctx: Context, tx: Tx, sh: Shell, id: String, v: String, pkg: String, sel: Map<String, String>): String? {

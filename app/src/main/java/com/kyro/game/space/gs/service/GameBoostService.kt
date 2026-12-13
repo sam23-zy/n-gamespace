@@ -20,6 +20,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -39,6 +42,12 @@ class GameBoostService : Service() {
     private var hudJob: Job? = null
     private var hud: HudOverlay? = null
     private var currentPkg: String? = null
+
+    // Live session state, so feature changes made in Game Space apply while the game runs.
+    private var liveJob: Job? = null
+    private var undoById = LinkedHashMap<String, List<String>>()
+    private var appliedNow: List<com.kyro.game.space.gs.feature.AppliedFeature> = emptyList()
+    private var sessionSince = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -92,11 +101,40 @@ class GameBoostService : Service() {
         val sel = Prefs.settingsFor(pkg)
         val result = FeatureEngine.apply(this, sh, pkg, sel)
         currentPkg = pkg
-        BoostSession.set(SessionState.Active(pkg, label, result.applied, System.currentTimeMillis()))
-        notifyActive(label, result.applied, emptyList())
+        undoById = LinkedHashMap(result.undoById)
+        appliedNow = result.applied
+        sessionSince = System.currentTimeMillis()
+        BoostSession.set(SessionState.Active(pkg, label, appliedNow, sessionSince))
+        notifyActive(label, appliedNow, emptyList())
 
         sel["hud"]?.let { style -> showHud(style == "compact") }
-        sessionJob = scope.launch { watch(pkg, label, result.applied) }
+        sessionJob = scope.launch { watch(pkg, label) }
+        liveJob = scope.launch { followChanges(pkg, label, sel) }
+    }
+
+    /** Applies feature changes made in Game Space (Tuning, Light Texture…) to the running game. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private suspend fun followChanges(pkg: String, label: String, start: Map<String, String>) {
+        var last = start
+        Prefs.gameSettings
+            .map { it[pkg] ?: Prefs.settingsFor(pkg) }
+            .distinctUntilChanged()
+            .debounce(600)
+            .collect { now ->
+                if (now == last) return@collect
+                lifecycle.withLock {
+                    if (currentPkg != pkg) return@withLock
+                    val sh = ShellManager.shell() ?: return@withLock
+                    appliedNow = FeatureEngine.update(this, sh, pkg, last, now, undoById, appliedNow)
+                    if (last["hud"] != now["hud"]) {
+                        hideHud()
+                        now["hud"]?.let { showHud(it == "compact") }
+                    }
+                    last = now
+                    BoostSession.set(SessionState.Active(pkg, label, appliedNow, sessionSince))
+                    notifyActive(label, appliedNow, emptyList())
+                }
+            }
     }
 
     private fun notifyActive(label: String, applied: List<com.kyro.game.space.gs.feature.AppliedFeature>, extra: List<String>) {
@@ -121,7 +159,7 @@ class GameBoostService : Service() {
     }
 
     /** Watches the game process; the session ends by itself when the game is closed. */
-    private suspend fun watch(pkg: String, label: String, applied: List<com.kyro.game.space.gs.feature.AppliedFeature>) {
+    private suspend fun watch(pkg: String, label: String) {
         val started = System.currentTimeMillis()
         var seen = false
         var pidApplied = false
@@ -147,7 +185,7 @@ class GameBoostService : Service() {
                     if (!pidApplied) {
                         pidApplied = true
                         val extra = FeatureEngine.applyPidTweaks(sh, pid, Prefs.settingsFor(pkg))
-                        if (extra.isNotEmpty()) notifyActive(label, applied, extra)
+                        if (extra.isNotEmpty()) notifyActive(label, appliedNow, extra)
                     }
                 }
                 r.code == 1 || (r.ok && pid == null) -> {
@@ -172,15 +210,21 @@ class GameBoostService : Service() {
         }
     }
 
-    private suspend fun teardown() {
+    private suspend fun hideHud() {
         hudJob?.cancel(); hudJob = null
         withContext(Dispatchers.Main) { hud?.hide(); hud = null }
+    }
+
+    private suspend fun teardown() {
+        liveJob?.cancel(); liveJob = null
+        hideHud()
         val undo = Prefs.pendingRevert
         if (undo.isNotEmpty()) {
             val sh = ShellManager.shell()
             if (sh != null) FeatureEngine.revert(sh, undo)
         }
         currentPkg = null
+        undoById.clear(); appliedNow = emptyList()
     }
 
     private suspend fun stopSession(title: String?, text: String?) {

@@ -60,7 +60,7 @@ object PingTest {
         PingServer("Google", "8.8.8.8"),
         PingServer("Quad9", "9.9.9.9"),
         PingServer("AdGuard", "94.140.14.14"),
-        PingServer("OpenDNS", "208.67.222.222"),
+        PingServer("Control D", "76.76.2.0"),
     )
 
     private val _state = MutableStateFlow(PingState(results = SERVERS.map { PingResult(it) }))
