@@ -42,22 +42,44 @@ fun StaminaDialog(onDismiss: () -> Unit) {
     val ad by RewardAds.state.collectAsState()
     LaunchedEffect(Unit) { act?.let { RewardAds.prepare(it) } }
     val full = stamina.value >= stamina.max
+    val locked = stamina.locked != null
 
     GlassDialog(onDismiss, "Stamina") {
-        StaminaBar(stamina.value, stamina.max, if (full) "Full" else "+1 in ${Stamina.fmt(stamina.nextInMs)} • full in ${Stamina.fmt(stamina.fullInMs)}")
+        StaminaBar(
+            stamina.value, stamina.max,
+            when {
+                locked -> "Locked"
+                full -> "Full • countdown stopped"
+                else -> "+${Stamina.REGEN_AMOUNT} in ${Stamina.fmt(stamina.nextInMs)} • full in ${Stamina.fmt(stamina.fullInMs)}"
+            },
+        )
         Spacer(Modifier.height(10.dp))
+        if (locked) {
+            GlassCard(Modifier.fillMaxWidth(), corner = 14.dp, accent = GS.Red) {
+                Text("Stamina is locked", color = GS.Red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(
+                    if (stamina.locked == Stamina.LOCK_TAMPER) "Its saved data was changed outside the app, so it can no longer be used."
+                    else "A hooking tool (Xposed, LSPosed, Frida…) or a debugger is attached to NOX. Remove it and reopen the app.",
+                    color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+        }
         Text(
-            "Each PLAY uses ${Stamina.COST}. Stamina refills by itself (+1 every ${Stamina.REGEN_MS / 60000} min), " +
-                "or watch a short ad to get +${Stamina.AD_REWARD} now.",
+            "Each PLAY uses ${Stamina.COST}. Stamina refills +${Stamina.REGEN_AMOUNT} every ${Stamina.REGEN_MS / 3_600_000} hours, up to ${Stamina.MAX}. " +
+                "When it is full the countdown stops and starts again after you play.",
             color = GS.Dim, fontSize = 12.sp, lineHeight = 17.sp,
         )
+        Spacer(Modifier.height(4.dp))
+        Text("Or watch a short ad to get +${Stamina.AD_REWARD} now.", color = GS.Dim, fontSize = 12.sp, lineHeight = 17.sp)
         Spacer(Modifier.height(14.dp))
-        GlassCard(Modifier.fillMaxWidth(), corner = 16.dp, accent = GS.Amber, highlight = !full) {
+        GlassCard(Modifier.fillMaxWidth(), corner = 16.dp, accent = GS.Amber, highlight = !full && !locked) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                     Text("Watch ad  •  +${Stamina.AD_REWARD} ⚡", color = GS.Text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(
                         when {
+                            locked -> "Stamina is locked"
                             full -> "Stamina is already full"
                             ad == RewardAds.State.READY -> "Ready • you can skip, no reward then"
                             ad == RewardAds.State.LOADING -> "Loading ad…"
@@ -67,10 +89,10 @@ fun StaminaDialog(onDismiss: () -> Unit) {
                         color = GS.Dim, fontSize = 11.sp,
                     )
                 }
-                if (ad == RewardAds.State.LOADING && !full) {
+                if (ad == RewardAds.State.LOADING && !full && !locked) {
                     CircularProgressIndicator(Modifier.size(20.dp), color = GS.Amber, strokeWidth = 2.dp)
                 } else {
-                    SmallButton(if (ad == RewardAds.State.FAILED) "RETRY" else "WATCH", enabled = !full && act != null) {
+                    SmallButton(if (ad == RewardAds.State.FAILED) "RETRY" else "WATCH", enabled = !full && !locked && act != null) {
                         val a = act ?: return@SmallButton
                         if (ad == RewardAds.State.READY) RewardAds.show(a) { ok ->
                             ctx.toast(if (ok) "+${Stamina.AD_REWARD} stamina" else "Ad closed early, no reward")

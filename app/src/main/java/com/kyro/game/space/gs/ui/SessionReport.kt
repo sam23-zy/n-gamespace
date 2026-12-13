@@ -116,47 +116,50 @@ private fun UseAgain(r: SessionRecord) {
     }
 }
 
-/** Home: the last finished session, with the history of every game one tap away. */
+/** Home: the last finished session; the sessions of every game are one tap away. */
 @Composable
 fun SessionReportCard(modifier: Modifier) {
     val ctx = LocalContext.current
     val records by SessionLog.records.collectAsState()
-    var history by remember { mutableStateOf<String?>(null) }
+    var open by remember { mutableStateOf(false) }
+    var openGame by remember { mutableStateOf<String?>(null) }
     val last = records.firstOrNull()
     GlassCard(modifier, corner = 20.dp, accent = GS.Green) {
         SectionTitle("Session report", accent = GS.Green, trailing = last?.let { whenText(it.start) })
         if (last == null) {
             Text("Play a game from Game Space and its report shows up here: FPS, temperature, battery and data used.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
-            return@GlassCard
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIcon(last.pkg, 36.dp)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(AppRepo.label(ctx, last.pkg), color = GS.Text, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("Played: {0}".replace("{0}", SessionLog.fmtDuration(last.durationMs)), color = GS.Dim, fontSize = 11.sp)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(last.pkg, 36.dp)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(AppRepo.label(ctx, last.pkg), color = GS.Text, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Played: {0}".replace("{0}", SessionLog.fmtDuration(last.durationMs)), color = GS.Dim, fontSize = 11.sp)
+                }
+                if (last.heatEvents > 0) Pill("HEAT ×${last.heatEvents}", GS.Amber)
             }
-            if (last.heatEvents > 0) Pill("HEAT ×${last.heatEvents}", GS.Amber)
-        }
-        Spacer(Modifier.height(10.dp))
-        ReportGrid(last)
-        if (last.features.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
-            Text("Active features ({0})".replace("{0}", "${featureLabels(last.features).size}"), color = GS.Dim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            FeatureChips(last.features, max = 8)
+            ReportGrid(last)
+            if (last.features.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text("Active features ({0})".replace("{0}", "${featureLabels(last.features).size}"), color = GS.Dim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                FeatureChips(last.features, max = 8)
+            }
         }
         Spacer(Modifier.height(10.dp))
+        Text("ⓘ Only sessions of {0} minutes or more are saved.".replace("{0}", "${SessionLog.MIN_MINUTES}"), color = GS.Faint, fontSize = 10.sp)
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 "{0} sessions saved on this phone".replace("{0}", "${records.size}"),
                 color = GS.Faint, fontSize = 10.sp, modifier = Modifier.weight(1f),
             )
-            SmallButton("HISTORY", primary = false) { history = last.pkg }
-            UseAgain(last)
+            SmallButton("ALL SESSIONS", primary = false) { openGame = null; open = true }
+            if (last != null) UseAgain(last)
         }
     }
-    history?.let { HistoryDialog(it, { history = it }) { history = null } }
+    if (open) SessionsDialog(openGame, { openGame = it }) { open = false }
 }
 
 @Composable
@@ -175,32 +178,65 @@ private fun ReportGrid(r: SessionRecord) {
     }
 }
 
-/** Every saved session of one game, with its totals (playtime and data used). */
+/** How sessions are counted, shown at the top of the sessions list. */
 @Composable
-private fun HistoryDialog(pkg: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+private fun SessionInfo() {
+    GlassCard(Modifier.fillMaxWidth(), corner = 14.dp, accent = GS.Cyan) {
+        Text("How sessions work", color = GS.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        listOf(
+            "A session starts when you press PLAY in Game Space and ends when the game is closed or you press DISABLE ALL.",
+            "Only sessions of {0} minutes or more are saved. Shorter sessions are not counted.".replace("{0}", "${SessionLog.MIN_MINUTES}"),
+            "Each session keeps FPS, temperature, battery, ping, data used and the features that were on.",
+            "USE AGAIN turns those features back on for that game.",
+            "The last {0} sessions are kept, on this phone only.".replace("{0}", "${SessionLog.MAX}"),
+        ).forEach { Text("• $it", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp)) }
+    }
+}
+
+/** Sessions of every game: first the list of games, then the sessions of the chosen game. */
+@Composable
+internal fun SessionsDialog(pkg: String?, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val records by SessionLog.records.collectAsState()
-    val games = records.map { it.pkg }.distinct()
-    val list = records.filter { it.pkg == pkg }
-    GlassDialog(onDismiss, "Session history") {
-        if (games.size > 1) {
-            Row(Modifier.hScroll(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                games.forEach { g ->
-                    val on = g == pkg
-                    Row(
-                        Modifier.clip(RoundedCornerShape(12.dp))
-                            .background(if (on) GS.Green.copy(alpha = .14f) else Color.White.copy(alpha = .05f))
-                            .clickable { onPick(g) }.padding(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        AppIcon(g, 26.dp)
-                        Spacer(Modifier.width(6.dp))
-                        Text(AppRepo.label(ctx, g), color = if (on) GS.Text else GS.Dim, fontSize = 12.sp, maxLines = 1, modifier = Modifier.padding(end = 4.dp))
+    val games = records.groupBy { it.pkg }
+    if (pkg == null || pkg !in games) {
+        GlassDialog(onDismiss, "Sessions") {
+            SessionInfo()
+            Spacer(Modifier.height(12.dp))
+            if (games.isEmpty()) {
+                Text("No sessions yet", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("Play a game from Game Space and its report shows up here: FPS, temperature, battery and data used.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            games.forEach { (g, list) ->
+                Divider()
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(g) }.padding(vertical = 10.dp, horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(g, 36.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(AppRepo.label(ctx, g), color = GS.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            "{0} sessions".replace("{0}", "${list.size}") + " • " + SessionLog.fmtDuration(list.sumOf { it.durationMs }),
+                            color = GS.Dim, fontSize = 11.sp,
+                        )
+                        Text("Last: {0}".replace("{0}", whenText(list.first().start)), color = GS.Faint, fontSize = 10.sp)
                     }
+                    Text("›", color = GS.Dim, fontSize = 22.sp)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+                if (games.isNotEmpty()) SmallButton("CLEAR ALL", primary = false) { SessionLog.clear(); onDismiss() }
+                SmallButton("CLOSE", onClick = onDismiss)
+            }
         }
+        return
+    }
+    val list = games[pkg].orEmpty()
+    GlassDialog(onDismiss, AppRepo.label(ctx, pkg)) {
         val known = list.filter { it.dataBytes >= 0 }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MetricBox("Sessions", "${list.size}", Modifier.weight(1f))
@@ -238,7 +274,7 @@ private fun HistoryDialog(pkg: String, onPick: (String) -> Unit, onDismiss: () -
         }
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
-            SmallButton("CLEAR ALL", primary = false) { SessionLog.clear(); onDismiss() }
+            SmallButton("‹ ALL GAMES", primary = false) { onPick(null) }
             SmallButton("CLOSE", onClick = onDismiss)
         }
     }

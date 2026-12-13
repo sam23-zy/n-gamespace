@@ -711,6 +711,25 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
++{0} in {1} || +{0} dalam {1} || +{0} dalam {1} || +{0} sa loob ng {1}
+Locked || Terkunci || Dikunci || Naka-lock
+countdown stopped || hitung mundur berhenti || kiraan detik berhenti || huminto ang countdown
+Stamina is locked || Stamina terkunci || Stamina dikunci || Naka-lock ang stamina
+Its saved data was changed outside the app, so it can no longer be used. || Datanya diubah dari luar aplikasi, jadi tidak bisa dipakai lagi. || Datanya diubah dari luar aplikasi, jadi tidak boleh digunakan lagi. || Binago ang naka-save na data nito sa labas ng app, kaya hindi na ito magagamit.
+A hooking tool (Xposed, LSPosed, Frida…) or a debugger is attached to NOX. Remove it and reopen the app. || Ada alat hook (Xposed, LSPosed, Frida…) atau debugger yang terpasang ke NOX. Lepaskan lalu buka ulang aplikasi. || Terdapat alat hook (Xposed, LSPosed, Frida…) atau debugger pada NOX. Buangkannya dan buka semula aplikasi. || May hooking tool (Xposed, LSPosed, Frida…) o debugger na nakakabit sa NOX. Alisin ito at buksan ulit ang app.
+Each PLAY uses {0}. Stamina refills +{1} every {2} hours, up to {3}. When it is full the countdown stops and starts again after you play. || Setiap MAIN memakai {0}. Stamina terisi +{1} setiap {2} jam, maksimal {3}. Saat penuh, hitung mundur berhenti dan mulai lagi setelah kamu bermain. || Setiap MAIN menggunakan {0}. Stamina diisi +{1} setiap {2} jam, maksimum {3}. Apabila penuh, kiraan detik berhenti dan bermula semula selepas anda bermain. || Bawat LARO ay gumagamit ng {0}. Napupuno ang stamina ng +{1} kada {2} oras, hanggang {3}. Kapag puno, humihinto ang countdown at magsisimula ulit pagkatapos mong maglaro.
+Or watch a short ad to get +{0} now. || Atau tonton iklan singkat untuk dapat +{0} sekarang. || Atau tonton iklan pendek untuk dapat +{0} sekarang. || O manood ng maikling ad para sa +{0} ngayon.
+Only sessions of {0} minutes or more are saved. || Hanya sesi {0} menit atau lebih yang disimpan. || Hanya sesi {0} minit atau lebih yang disimpan. || Ang mga session na {0} minuto o higit pa lang ang naka-save.
+ALL SESSIONS || SEMUA SESI || SEMUA SESI || LAHAT NG SESSION
+How sessions work || Cara kerja sesi || Cara sesi berfungsi || Paano gumagana ang session
+A session starts when you press PLAY in Game Space and ends when the game is closed or you press DISABLE ALL. || Sesi dimulai saat kamu menekan MAIN di Game Space dan berakhir saat game ditutup atau kamu menekan MATIKAN SEMUA. || Sesi bermula apabila anda menekan MAIN dalam Game Space dan tamat apabila permainan ditutup atau anda menekan MATIKAN SEMUA. || Nagsisimula ang session pagpindot mo ng LARO sa Game Space at natatapos kapag isinara ang laro o pinindot mo ang I-OFF LAHAT.
+Only sessions of {0} minutes or more are saved. Shorter sessions are not counted. || Hanya sesi {0} menit atau lebih yang disimpan. Sesi yang lebih singkat tidak dihitung. || Hanya sesi {0} minit atau lebih yang disimpan. Sesi yang lebih pendek tidak dikira. || Ang mga session na {0} minuto o higit pa lang ang naka-save. Hindi binibilang ang mas maiikli.
+Each session keeps FPS, temperature, battery, ping, data used and the features that were on. || Setiap sesi menyimpan FPS, suhu, baterai, ping, data terpakai dan fitur yang aktif. || Setiap sesi menyimpan FPS, suhu, bateri, ping, data digunakan dan ciri yang aktif. || Iniingatan ng bawat session ang FPS, temperatura, baterya, ping, nagamit na data at ang mga feature na naka-on.
+USE AGAIN turns those features back on for that game. || PAKAI LAGI menyalakan kembali fitur tersebut untuk game itu. || GUNA SEMULA mengaktifkan semula ciri tersebut untuk permainan itu. || Ibinabalik ng GAMITIN ULIT ang mga feature na iyon para sa larong iyon.
+The last {0} sessions are kept, on this phone only. || {0} sesi terakhir disimpan, hanya di HP ini. || {0} sesi terakhir disimpan, hanya dalam telefon ini. || Iniingatan ang huling {0} session, sa phone na ito lang.
+No sessions yet || Belum ada sesi || Belum ada sesi || Wala pang session
+{0} sessions || {0} sesi || {0} sesi || {0} session
+Last: {0} || Terakhir: {0} || Terakhir: {0} || Huli: {0}
 Active features ({0}) || Fitur aktif ({0}) || Ciri aktif ({0}) || Mga aktibong feature ({0})
 USE AGAIN || PAKAI LAGI || GUNA SEMULA || GAMITIN ULIT
 IN USE || DIPAKAI || DIGUNAKAN || GINAGAMIT

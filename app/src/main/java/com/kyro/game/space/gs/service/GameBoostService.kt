@@ -275,7 +275,7 @@ class GameBoostService : Service() {
         val m = meter ?: return null
         meter = null
         val rec = withContext(Dispatchers.IO) { runCatching { m.finish(this@GameBoostService) }.getOrNull() } ?: return null
-        if (rec.durationMs < 60_000) return null
+        if (rec.durationMs < SessionLog.MIN_MS) return null
         SessionLog.add(rec)
         return rec
     }

@@ -44,13 +44,7 @@ object Prefs {
         _playtime.value = readObject("playtime").mapValues { it.value.toLongOrNull() ?: 0L }
         _lastGame.value = sp.getString("last_game", null)
         _effects.value = sp.getBoolean("effects", true)
-        if (!sp.contains("player_id")) {
-            val id = (1..8).map { "0123456789ABCDEF".random() }.joinToString("")
-            sp.edit { putString("player_id", id) }
-        }
     }
-
-    val playerId: String get() = sp.getString("player_id", "00000000") ?: "00000000"
 
     // ---- games ----
     const val MAX_GAMES = 20
@@ -136,15 +130,6 @@ object Prefs {
     var textureTipSeen: Boolean
         get() = sp.getBoolean("texture_tip", false)
         set(v) = sp.edit { putBoolean("texture_tip", v) }
-
-    // ---- stamina ----
-    var stamina: Int
-        get() = sp.getInt("stamina", Stamina.MAX)
-        set(v) = sp.edit { putInt("stamina", v) }
-
-    var staminaTs: Long
-        get() = sp.getLong("stamina_ts", System.currentTimeMillis())
-        set(v) = sp.edit { putLong("stamina_ts", v) }
 
     // ---- crash-safe revert journal ----
     var pendingRevert: List<String>

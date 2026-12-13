@@ -185,6 +185,8 @@ private fun HomeScreen(onAddGames: () -> Unit) {
     var showAdb by remember { mutableStateOf(false) }
     var showStamina by remember { mutableStateOf(false) }
     KeepRefreshing({ Stamina.refresh() })
+    // Ad consent (UMP) first; banners and rewarded ads wait for it.
+    androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { ctx.findActivity()?.let { com.kyro.game.space.gs.ads.RewardAds.prepare(it) } } }
 
     fun openSpace(run: String? = null) {
         if (!core.anyGranted) return ctx.toast("Grant a core permission first (Shizuku, Root or LibADB)")
@@ -215,14 +217,15 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                 }
                 Row(
                     Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = .05f))
-                        .border(1.dp, GS.Line, RoundedCornerShape(20.dp)).padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                        .border(1.dp, GS.Line, RoundedCornerShape(20.dp)).clickable { showStamina = true }
+                        .padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(26.dp).clip(CircleShape).background(GS.Cyan.copy(alpha = .15f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Person, null, tint = GS.Cyan, modifier = Modifier.size(16.dp))
+                    Box(Modifier.size(26.dp).clip(CircleShape).background(GS.Amber.copy(alpha = .15f)), contentAlignment = Alignment.Center) {
+                        Text("⚡", fontSize = 13.sp)
                     }
                     Spacer(Modifier.width(6.dp))
-                    Text("ID ${Prefs.playerId}", color = GS.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("${stamina.value}/${stamina.max}", color = GS.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -268,8 +271,8 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                         Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = .08f))) {
                             Box(Modifier.fillMaxWidth(stamina.value / stamina.max.toFloat()).fillMaxHeight().background(Brush.horizontalGradient(listOf(GS.Violet, GS.RedSoft, GS.Amber))))
                         }
-                        if (stamina.value < stamina.max) Text(
-                            "+1 in ${Stamina.fmt(stamina.nextInMs)} • or watch an ad for +${Stamina.AD_REWARD}",
+                        if (stamina.locked == null && stamina.value < stamina.max) Text(
+                            "+${Stamina.REGEN_AMOUNT} in ${Stamina.fmt(stamina.nextInMs)} • or watch an ad for +${Stamina.AD_REWARD}",
                             color = GS.Dim, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp),
                         )
                     }
@@ -341,6 +344,7 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                 PingCard(Modifier.fillMaxWidth().appear(4))
                 ResolutionCard(Modifier.fillMaxWidth().appear(5), core.anyGranted)
             }
+            com.kyro.game.space.gs.ads.BannerAd(Modifier.fillMaxWidth())
             Spacer(Modifier.height(90.dp))
         }
     }
@@ -519,7 +523,7 @@ private fun SettingsScreen() {
                 GooglePlayCard(Modifier.fillMaxWidth().appear(5))
                 GlassCard(Modifier.fillMaxWidth().appear(6), corner = 20.dp) {
                     SectionTitle("About", accent = GS.Dim)
-                    Text("NOX - Game Space ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • Player ${Prefs.playerId}", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("NOX - Game Space ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "Tweaks are applied only while your game runs and restored automatically when it closes. Results depend on your device and Android version.",
                         color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
@@ -576,7 +580,7 @@ private fun SettingsScreen() {
                 GooglePlayCard(Modifier.fillMaxWidth().appear(5))
                 GlassCard(Modifier.fillMaxWidth().appear(6), corner = 20.dp) {
                     SectionTitle("About", accent = GS.Dim)
-                    Text("NOX - Game Space ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • Player ${Prefs.playerId}", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("NOX - Game Space ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "Tweaks are applied only while your game runs and restored automatically when it closes. Results depend on your device and Android version.",
                         color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
@@ -586,6 +590,7 @@ private fun SettingsScreen() {
                 }
             }
         }
+        com.kyro.game.space.gs.ads.BannerAd(Modifier.fillMaxWidth())
         Spacer(Modifier.height(90.dp))
     }
     if (privacy) PrivacyDialog { privacy = false }
