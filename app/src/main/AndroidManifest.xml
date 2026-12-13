@@ -92,13 +92,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Nox tools (Network Optimizer, Resolution, Texture, AOT, Nox settings) -->
-        <activity
-            android:name=".NoxToolsActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboardHidden"
-            android:theme="@style/Theme.MyApplication" />
-
         <!-- Game Space (from the Game-Space app): landscape console, restore prompt, boost + pairing services -->
         <activity
             android:name=".gs.ui.RestoreConfirmActivity"

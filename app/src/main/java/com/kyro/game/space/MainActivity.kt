@@ -27,7 +27,6 @@ import com.kyro.game.space.gs.core.Stamina
 import com.kyro.game.space.gs.shell.ShellManager
 import com.kyro.game.space.gs.ui.GameSpaceTheme
 import com.kyro.game.space.gs.ui.LocalEffects
-import com.kyro.game.space.gs.ui.LocalNoxTool
 import com.kyro.game.space.gs.ui.MainScreen
 import com.kyro.game.space.gs.ui.MainTabs
 import com.kyro.game.space.ui.screens.SplashScreen
@@ -79,10 +78,7 @@ class MainActivity : ComponentActivity() {
                     }
                 } else {
                     GameSpaceTheme {
-                        CompositionLocalProvider(
-                            LocalEffects provides fx,
-                            LocalNoxTool provides { NoxToolsActivity.open(this@MainActivity, it) },
-                        ) {
+                        CompositionLocalProvider(LocalEffects provides fx) {
                             MainScreen(tab.intValue) { tab.intValue = it }
                         }
                     }

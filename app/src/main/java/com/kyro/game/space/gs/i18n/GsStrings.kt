@@ -593,6 +593,12 @@ Game closed || Game ditutup || Permainan ditutup || Isinara ang laro
 Monitor || Monitor || Monitor || Monitor
 10 s – 3 min || 10 dtk – 3 mnt || 10 saat – 3 min || 10 seg – 3 min
 5 s – 1 min || 5 dtk – 1 mnt || 5 saat – 1 min || 5 seg – 1 min
+Mobile data boost || Boost data seluler || Rangsangan data mudah alih || Mobile data boost
+Keeps mobile data (4G/5G) ready as a backup link so a weak Wi-Fi does not drop the game. || Menjaga data seluler (4G/5G) tetap siap sebagai cadangan agar Wi-Fi lemah tidak memutus game. || Mengekalkan data mudah alih (4G/5G) sedia sebagai talian sandaran supaya Wi-Fi lemah tidak memutuskan permainan. || Pinapanatiling handa ang mobile data (4G/5G) bilang backup para hindi maputol ang laro kapag mahina ang Wi-Fi.
+Privacy policy || Kebijakan privasi || Dasar privasi || Privacy policy
+How NOX - Game Space handles your data || Cara NOX - Game Space menangani datamu || Cara NOX - Game Space mengendalikan data anda || Paano hinahawakan ng NOX - Game Space ang data mo
+COPY || SALIN || SALIN || KOPYAHIN
+Copied || Disalin || Disalin || Nakopya
 Google Play || Google Play || Google Play || Google Play
 App update || Pembaruan aplikasi || Kemas kini aplikasi || Update ng app
 Check Google Play for a newer version || Cek versi terbaru di Google Play || Semak versi baharu di Google Play || Tingnan sa Google Play kung may bagong bersyon

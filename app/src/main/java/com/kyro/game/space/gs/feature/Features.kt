@@ -94,6 +94,7 @@ object Features {
             options = listOf(Opt("one.one.one.one", "Cloudflare"), Opt("dns.google", "Google"), Opt("dns.adguard-dns.com", "AdGuard")),
         ),
         Feature("data_saver_off", "Disable data saver", "Lifts background data restriction during the session.", Cat.NETWORK),
+        Feature("mobile_boost", "Mobile data boost", "Keeps mobile data (4G/5G) ready as a backup link so a weak Wi-Fi does not drop the game.", Cat.NETWORK),
 
         // ---------------- FOCUS ----------------
         Feature("dnd", "Do Not Disturb", "Priority-only DND while you play.", Cat.FOCUS, minSdk = 29),

@@ -105,8 +105,6 @@ object MainTabs {
     const val TAB_SETTINGS = 2
 }
 
-/** Opens one of Nox's own tools (see [com.kyro.game.space.NoxToolsActivity]). */
-val LocalNoxTool = staticCompositionLocalOf<(com.kyro.game.space.NoxToolsActivity.Tool) -> Unit> { {} }
 
 @Composable
 fun MainScreen(tab: Int, onTab: (Int) -> Unit) {
@@ -433,6 +431,7 @@ private fun SettingsScreen() {
     var backend by remember { mutableStateOf(Prefs.backend) }
     var autoBg by remember { mutableStateOf(Prefs.autoStopBackground) }
     var console by remember { mutableStateOf(false) }
+    var privacy by remember { mutableStateOf(false) }
     var adb by remember { mutableStateOf(false) }
 
     // Re-check permission status every time the user comes back from a system settings page.
@@ -505,7 +504,6 @@ private fun SettingsScreen() {
                         }
                     }
                 }
-                NoxToolsCard(Modifier.fillMaxWidth().appear(5))
                 GooglePlayCard(Modifier.fillMaxWidth().appear(5))
                 GlassCard(Modifier.fillMaxWidth().appear(6), corner = 20.dp) {
                     SectionTitle("About", accent = GS.Dim)
@@ -514,6 +512,8 @@ private fun SettingsScreen() {
                         "Tweaks are applied only while your game runs and restored automatically when it closes. Results depend on your device and Android version.",
                         color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
                     )
+                    Spacer(Modifier.height(4.dp))
+                    SettingAction("Privacy policy", "How NOX - Game Space handles your data") { privacy = true }
                 }
                 }
             } else Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -561,7 +561,6 @@ private fun SettingsScreen() {
                         }
                     }
                 }
-                NoxToolsCard(Modifier.fillMaxWidth().appear(5))
                 GooglePlayCard(Modifier.fillMaxWidth().appear(5))
                 GlassCard(Modifier.fillMaxWidth().appear(6), corner = 20.dp) {
                     SectionTitle("About", accent = GS.Dim)
@@ -570,11 +569,14 @@ private fun SettingsScreen() {
                         "Tweaks are applied only while your game runs and restored automatically when it closes. Results depend on your device and Android version.",
                         color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
                     )
+                    Spacer(Modifier.height(4.dp))
+                    SettingAction("Privacy policy", "How NOX - Game Space handles your data") { privacy = true }
                 }
             }
         }
         Spacer(Modifier.height(90.dp))
     }
+    if (privacy) PrivacyDialog { privacy = false }
     if (console) ConsoleDialog { console = false }
     if (adb) AdbDialog { adb = false }
 }
@@ -610,20 +612,6 @@ private fun SettingAction(title: String, desc: String, onClick: () -> Unit) {
             Text(desc, color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
         }
         Text("›", color = GS.Red, fontSize = 22.sp)
-    }
-}
-
-/** Nox's own tools, kept next to the Game Space ones. */
-@Composable
-private fun NoxToolsCard(modifier: Modifier) {
-    val open = LocalNoxTool.current
-    GlassCard(modifier, corner = 20.dp) {
-        SectionTitle("NOX tools", accent = GS.RedSoft)
-        SettingAction("Network Optimizer", "DNS presets, ping test, Wi-Fi low latency, mobile data boost") { open(com.kyro.game.space.NoxToolsActivity.Tool.NETWORK) }
-        SettingAction("Resolution Changer", "Screen resolution with a 10s safety rollback") { open(com.kyro.game.space.NoxToolsActivity.Tool.RESOLUTION) }
-        SettingAction("Lightweight Texture Tuner", "ANGLE texture presets and GPU compatibility probe") { open(com.kyro.game.space.NoxToolsActivity.Tool.TEXTURE) }
-        SettingAction("AOT Game DEX Compiler", "Compile games ahead of time for smoother starts") { open(com.kyro.game.space.NoxToolsActivity.Tool.AOT) }
-        SettingAction("NOX settings", "Language, floating HUD, terminal, ADB pairing, privacy policy") { open(com.kyro.game.space.NoxToolsActivity.Tool.SETTINGS) }
     }
 }
 

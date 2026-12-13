@@ -171,6 +171,7 @@ object FeatureEngine {
                 tx.setting("global", "private_dns_mode", "hostname")
                 tx.setting("global", "private_dns_specifier", v)
             }
+            "mobile_boost" -> tx.setting("global", "mobile_data_always_on", "1")
             "data_saver_off" -> {
                 val was = sh.exec("cmd netpolicy get restrict-background").out.contains("enabled")
                 tx.run("cmd netpolicy set restrict-background false", if (was) "cmd netpolicy set restrict-background true" else null)
