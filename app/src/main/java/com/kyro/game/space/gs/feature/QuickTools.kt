@@ -23,7 +23,8 @@ private val toolScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
 // ============================================================ ping test
 
-data class PingServer(val name: String, val ip: String)
+/** [dot] is the server's Private DNS (DNS-over-TLS) hostname, used by Tuning › Fast Private DNS. */
+data class PingServer(val name: String, val ip: String, val dot: String)
 
 data class PingResult(
     val server: PingServer,
@@ -56,11 +57,11 @@ data class PingState(
 object PingTest {
     const val ROUNDS = 5
     val SERVERS = listOf(
-        PingServer("Cloudflare", "1.1.1.1"),
-        PingServer("Google", "8.8.8.8"),
-        PingServer("Quad9", "9.9.9.9"),
-        PingServer("AdGuard", "94.140.14.14"),
-        PingServer("Control D", "76.76.2.0"),
+        PingServer("Cloudflare", "1.1.1.1", "one.one.one.one"),
+        PingServer("Google", "8.8.8.8", "dns.google"),
+        PingServer("Quad9", "9.9.9.9", "dns.quad9.net"),
+        PingServer("AdGuard", "94.140.14.14", "dns.adguard-dns.com"),
+        PingServer("Control D", "76.76.2.0", "p0.freedns.controld.com"),
     )
 
     private val _state = MutableStateFlow(PingState(results = SERVERS.map { PingResult(it) }))

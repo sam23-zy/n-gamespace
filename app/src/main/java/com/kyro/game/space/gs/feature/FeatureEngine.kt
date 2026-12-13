@@ -158,6 +158,7 @@ object FeatureEngine {
             "game_mode" -> if (v != "standard") tx.run("cmd game mode $v $pkg", "cmd game mode standard $pkg")
             "perf_mode" -> tx.run("cmd power set-fixed-performance-mode-enabled true", "cmd power set-fixed-performance-mode-enabled false")
             "thermal" -> tx.run("cmd thermalservice override-status 0", "cmd thermalservice reset")
+            "heat_guard" -> return "43°C → 60 Hz"
             "kill_bg" -> tx.run("am kill-all")
             "protect" -> {
                 tx.run("dumpsys deviceidle whitelist +$pkg", "dumpsys deviceidle whitelist -$pkg")
@@ -227,6 +228,7 @@ object FeatureEngine {
                 tx.setting("global", "private_dns_specifier", v)
             }
             "mobile_boost" -> tx.setting("global", "mobile_data_always_on", "1")
+            "bg_data" -> return blockBackgroundData(ctx, tx, sh, pkg)
             "data_saver_off" -> {
                 val was = sh.exec("cmd netpolicy get restrict-background").out.contains("enabled")
                 tx.run("cmd netpolicy set restrict-background false", if (was) "cmd netpolicy set restrict-background true" else null)
@@ -282,6 +284,67 @@ object FeatureEngine {
             }
         }
         return null
+    }
+
+    /**
+     * Restricts background data (the per-app "Background data" switch of Android) for every other
+     * installed app while the game runs. Keyboards, Game Space, Shizuku and the game stay free; apps
+     * with a foreground service (music, VPN, calls) are never blocked by Android itself.
+     */
+    private suspend fun blockBackgroundData(ctx: Context, tx: Tx, sh: Shell, pkg: String): String? {
+        val keep = hashSetOf(pkg, ctx.packageName, "moe.shizuku.privileged.api")
+        sh.exec("settings get secure enabled_input_methods").out.split(':')
+            .mapTo(keep) { it.substringBefore('/').trim() }
+        keep += sh.exec("settings get secure default_input_method").out.substringBefore('/').trim()
+        val apps = sh.exec("pm list packages -3 -U", 20_000).out.lines().mapNotNull { line ->
+            Regex("""^package:(\S+)\s+uid:(\d+)""").find(line.trim())?.let { it.groupValues[1] to it.groupValues[2].toInt() }
+        }
+        if (apps.isEmpty()) return "could not list apps"
+        val keepUids = apps.filter { it.first in keep }.map { it.second }.toSet()
+        val listOut = sh.exec("cmd netpolicy list restrict-background-blacklist").out
+        val word = if (listOut.contains("Unknown", true) || listOut.contains("Error", true)) "restrict-background-denylist" else "restrict-background-blacklist"
+        val already = Regex("""\d+""").findAll(listOut.substringAfter(':', "")).mapNotNull { it.value.toIntOrNull() }.toSet()
+        val uids = apps.map { it.second }.filter { it >= 10_000 && it !in keepUids && it !in already }.distinct()
+        if (uids.isEmpty()) return "no other apps"
+        // Chunks keep every command (and its undo) short.
+        for (chunk in uids.chunked(25)) {
+            val list = chunk.joinToString(" ")
+            tx.run(
+                "for u in $list; do cmd netpolicy add $word \$u; done",
+                "for u in $list; do cmd netpolicy remove $word \$u; done",
+                timeout = 30_000,
+            )
+        }
+        return "${uids.size} apps"
+    }
+
+    /** Key of the temporary changes made by the heat guard in a session's undo map. */
+    const val HEAT = "heat_guard_on"
+
+    /** Phone is hot: hold the screen at 60 Hz and lift Thermal limit unlock until it cools down. */
+    suspend fun heatOn(sh: Shell, undoById: MutableMap<String, List<String>>): Boolean = mutex.withLock {
+        if (undoById.containsKey(HEAT)) return@withLock false
+        undoById.remove("thermal")?.asReversed()?.forEach { sh.exec(it) }
+        val tx = Tx(sh, undoById.values.flatten())
+        tx.setting("system", "peak_refresh_rate", "60.0")
+        tx.setting("system", "min_refresh_rate", "60.0")
+        undoById[HEAT] = tx.undo.toList()
+        Prefs.pendingRevert = undoById.values.flatten()
+        true
+    }
+
+    /** Cooled down (or the guard was turned off): restore the refresh rate and Thermal limit unlock. */
+    suspend fun heatOff(ctx: Context, sh: Shell, pkg: String, sel: Map<String, String>, undoById: MutableMap<String, List<String>>): Boolean = mutex.withLock {
+        val undo = undoById.remove(HEAT) ?: return@withLock false
+        undo.asReversed().forEach { sh.exec(it) }
+        val thermal = Features["thermal"]
+        if (sel.containsKey("thermal") && !undoById.containsKey("thermal") && thermal != null && isSupported(thermal, sh.isRoot)) {
+            val tx = Tx(sh, undoById.values.flatten())
+            applyOne(ctx, tx, sh, "thermal", sel["thermal"] ?: "1", pkg, sel)
+            undoById["thermal"] = tx.undo.toList()
+        }
+        Prefs.pendingRevert = undoById.values.flatten()
+        true
     }
 
     private suspend fun routeAngle(tx: Tx, pkg: String) {

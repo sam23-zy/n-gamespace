@@ -11,6 +11,7 @@ class GameSpaceApp : Application() {
         super.onCreate()
         com.kyro.game.space.gs.i18n.GsI18n.init(this)
         Prefs.init(this)
+        com.kyro.game.space.gs.core.SessionLog.init(this)
         Stamina.init(this)
         Stamina.refresh()
         Notifs.createChannels(this)

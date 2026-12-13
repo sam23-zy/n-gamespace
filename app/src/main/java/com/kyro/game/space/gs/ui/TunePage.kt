@@ -226,7 +226,7 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                     }
                 }
                 Divider()
-                listOf("perf_mode", "thermal", "kill_bg", "protect", "doze_off", "saver_off", "battery_saver").forEach { FeatureSwitch(Features[it]!!, sel, core, ::set) }
+                listOf("heat_guard", "perf_mode", "thermal", "kill_bg", "protect", "doze_off", "saver_off", "battery_saver").forEach { FeatureSwitch(Features[it]!!, sel, core, ::set) }
                 Section(Cat.NETWORK, sel, core, ::set)
                 Section(Cat.FOCUS, sel, core, ::set)
                 Section(Cat.ROOT, sel, core, ::set)

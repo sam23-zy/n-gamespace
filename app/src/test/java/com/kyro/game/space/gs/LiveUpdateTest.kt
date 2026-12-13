@@ -23,8 +23,17 @@ class LiveUpdateTest {
         override val backend = Backend.SHIZUKU
         override val isRoot = false
         override val alive = true
+        val restricted = sortedSetOf<Int>()
+        var packages = ""
         override suspend fun exec(cmd: String, timeoutMs: Long): ShellResult {
             log += cmd
+            if (cmd == "pm list packages -3 -U") return ShellResult(0, packages)
+            if (cmd.startsWith("cmd netpolicy list")) return ShellResult(0, "Restrict background blacklisted UIDs: " + restricted.joinToString(" "))
+            Regex("^for u in ([\\d ]+); do cmd netpolicy (add|remove) \\S+ \\\$u; done$").find(cmd)?.let { m ->
+                val uids = m.groupValues[1].trim().split(" ").map { it.toInt() }
+                if (m.groupValues[2] == "add") restricted += uids else restricted -= uids.toSet()
+                return ShellResult(0, "")
+            }
             Regex("^settings get (\\w+) (\\S+)$").find(cmd)?.let { return ShellResult(0, settings["${it.groupValues[1]}/${it.groupValues[2]}"] ?: "null") }
             Regex("^settings put (\\w+) (\\S+) '?([^']*)'?$").find(cmd)?.let { settings["${it.groupValues[1]}/${it.groupValues[2]}"] = it.groupValues[3] }
             Regex("^settings delete (\\w+) (\\S+)$").find(cmd)?.let { settings.remove("${it.groupValues[1]}/${it.groupValues[2]}") }
@@ -65,5 +74,51 @@ class LiveUpdateTest {
         assertEquals(null, sh.settings["global/private_dns_specifier"])
         assertEquals("1", sh.settings["global/heads_up_notifications_enabled"])
         assertEquals(null, sh.settings["global/wifi_scan_always_enabled"])
+    }
+
+    @Test
+    fun heatGuardHoldsSixtyHzAndRestores() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        sh.settings["system/peak_refresh_rate"] = "120.0"
+        val sel = mapOf("thermal" to "1", "heat_guard" to "1")
+        val r = FeatureEngine.apply(ctx, sh, "com.x", sel)
+        val undo = LinkedHashMap(r.undoById)
+        assertTrue(undo.containsKey("thermal"))
+
+        sh.log.clear()
+        assertTrue(FeatureEngine.heatOn(sh, undo))
+        assertEquals("60.0", sh.settings["system/peak_refresh_rate"])
+        assertTrue("thermal unlock lifted", sh.log.contains("cmd thermalservice reset"))
+        assertTrue(!FeatureEngine.heatOn(sh, undo)) // only once
+
+        sh.log.clear()
+        assertTrue(FeatureEngine.heatOff(ctx, sh, "com.x", sel, undo))
+        assertEquals("120.0", sh.settings["system/peak_refresh_rate"])
+        assertEquals(null, sh.settings["system/min_refresh_rate"])
+        assertTrue("thermal unlock back", sh.log.contains("cmd thermalservice override-status 0"))
+
+        // hot again, then the session ends while hot: everything is restored
+        FeatureEngine.heatOn(sh, undo)
+        sh.log.clear()
+        FeatureEngine.revert(sh, Prefs.pendingRevert)
+        assertEquals("120.0", sh.settings["system/peak_refresh_rate"])
+        assertEquals(null, sh.settings["system/min_refresh_rate"])
+    }
+
+    @Test
+    fun backgroundDataBlockSparesGameKeyboardAndOldRestrictions() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        sh.settings["secure/enabled_input_methods"] = "com.kb/.Ime:com.other.kb/.Ime"
+        sh.restricted += 10050 // restricted by the user before
+        sh.packages = listOf(
+            "com.game" to 10100, "com.kb" to 10101, "com.other.kb" to 10102, "com.chat" to 10103,
+            "com.video" to 10104, "com.user.blocked" to 10050, ctx.packageName to 10105,
+        ).joinToString("\n") { "package:${it.first} uid:${it.second}" }
+        FeatureEngine.apply(ctx, sh, "com.game", mapOf("bg_data" to "1"))
+        assertEquals(sortedSetOf(10050, 10103, 10104), sh.restricted)
+        FeatureEngine.revert(sh, Prefs.pendingRevert)
+        assertEquals(sortedSetOf(10050), sh.restricted)
     }
 }

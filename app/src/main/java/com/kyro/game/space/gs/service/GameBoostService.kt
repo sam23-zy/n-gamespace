@@ -10,7 +10,9 @@ import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.kyro.game.space.gs.core.AppRepo
+import com.kyro.game.space.gs.core.DataUsage
 import com.kyro.game.space.gs.core.Prefs
+import com.kyro.game.space.gs.core.SessionLog
 import com.kyro.game.space.gs.feature.FeatureEngine
 import com.kyro.game.space.gs.monitor.StatsMonitor
 import com.kyro.game.space.gs.shell.ShellManager
@@ -39,7 +41,6 @@ class GameBoostService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lifecycle = Mutex()
     private var sessionJob: Job? = null
-    private var hudJob: Job? = null
     private var hud: HudOverlay? = null
     private var currentPkg: String? = null
 
@@ -48,6 +49,13 @@ class GameBoostService : Service() {
     private var undoById = LinkedHashMap<String, List<String>>()
     private var appliedNow: List<com.kyro.game.space.gs.feature.AppliedFeature> = emptyList()
     private var sessionSince = 0L
+    private var currentLabel = ""
+    private var pidExtras: List<String> = emptyList()
+
+    // One sampler per session feeds the HUD, the session report and the heat guard.
+    private var statsJob: Job? = null
+    private var meter: SessionMeter? = null
+    @Volatile private var hot = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -86,7 +94,10 @@ class GameBoostService : Service() {
     }
 
     private suspend fun startSession(pkg: String) = lifecycle.withLock {
-        if (currentPkg != null) teardown()
+        if (currentPkg != null) {
+            saveReport()?.let { Notifs.report(this, currentLabel, it, null) }
+            teardown()
+        }
         val label = AppRepo.label(this, pkg)
         BoostSession.set(SessionState.Applying(pkg))
         val sh = ShellManager.shell()
@@ -98,16 +109,22 @@ class GameBoostService : Service() {
         val leftovers = Prefs.pendingRevert
         if (leftovers.isNotEmpty()) FeatureEngine.revert(sh, leftovers)
 
+        // Usage access lets the session report read the game's data usage (no-op when already granted).
+        if (!DataUsage.hasAccess(this)) sh.exec("appops set $packageName GET_USAGE_STATS allow")
+
         val sel = Prefs.settingsFor(pkg)
         val result = FeatureEngine.apply(this, sh, pkg, sel)
         currentPkg = pkg
+        currentLabel = label
+        meter = withContext(Dispatchers.IO) { runCatching { SessionMeter(this@GameBoostService, pkg) }.getOrNull() }
         undoById = LinkedHashMap(result.undoById)
         appliedNow = result.applied
         sessionSince = System.currentTimeMillis()
         BoostSession.set(SessionState.Active(pkg, label, appliedNow, sessionSince))
-        notifyActive(label, appliedNow, emptyList())
+        notifyActive(label, appliedNow)
 
         sel["hud"]?.let { style -> showHud(style == "compact") }
+        statsJob = scope.launch { sampleLoop(pkg, label) }
         sessionJob = scope.launch { watch(pkg, label) }
         liveJob = scope.launch { followChanges(pkg, label, sel) }
     }
@@ -125,19 +142,29 @@ class GameBoostService : Service() {
                 lifecycle.withLock {
                     if (currentPkg != pkg) return@withLock
                     val sh = ShellManager.shell() ?: return@withLock
+                    // The heat guard's temporary changes are lifted around the update and put back after it.
+                    val wasHot = hot
+                    if (wasHot) {
+                        FeatureEngine.heatOff(this, sh, pkg, last, undoById); hot = false
+                    }
                     appliedNow = FeatureEngine.update(this, sh, pkg, last, now, undoById, appliedNow)
+                    if (wasHot) {
+                        if (now.containsKey("heat_guard") && FeatureEngine.heatOn(sh, undoById)) hot = true
+                        else Notifs.cancelHeat(this)
+                    }
                     if (last["hud"] != now["hud"]) {
                         hideHud()
                         now["hud"]?.let { showHud(it == "compact") }
                     }
                     last = now
                     BoostSession.set(SessionState.Active(pkg, label, appliedNow, sessionSince))
-                    notifyActive(label, appliedNow, emptyList())
+                    notifyActive(label, appliedNow)
                 }
             }
     }
 
-    private fun notifyActive(label: String, applied: List<com.kyro.game.space.gs.feature.AppliedFeature>, extra: List<String>) {
+    private fun notifyActive(label: String, applied: List<com.kyro.game.space.gs.feature.AppliedFeature>) {
+        val extra = pidExtras + (if (hot) listOf("Heat guard: cooling down at 60 Hz") else emptyList())
         try {
             getSystemService(NotificationManager::class.java).notify(Notifs.ID_BOOST, Notifs.active(this, label, applied, extra))
         } catch (_: SecurityException) {
@@ -146,15 +173,41 @@ class GameBoostService : Service() {
 
     private suspend fun showHud(compact: Boolean) = withContext(Dispatchers.Main) {
         val h = HudOverlay(this@GameBoostService, compact)
-        if (!h.show()) return@withContext
-        hud = h
-        hudJob = scope.launch {
-            val mon = StatsMonitor(this@GameBoostService) { currentPkg }
-            while (isActive) {
-                val s = mon.sample()
-                withContext(Dispatchers.Main) { hud?.update(s) }
-                delay(1000)
+        if (h.show()) hud = h
+    }
+
+    /** Samples the device every second while the HUD is shown, every 3 s otherwise. */
+    private suspend fun sampleLoop(pkg: String, label: String) {
+        val mon = StatsMonitor(this) { currentPkg }
+        while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+            val s = mon.sample()
+            hud?.let { h -> withContext(Dispatchers.Main) { h.update(s) } }
+            meter?.add(s)
+            heatCheck(pkg, label, s.batTemp)
+            delay(if (hud != null) 1000 else 3000)
+        }
+    }
+
+    /** Heat guard: 60 Hz from [HOT] °C, back to normal at [COOL] °C (or when the guard is turned off). */
+    private suspend fun heatCheck(pkg: String, label: String, temp: Float) {
+        if (temp <= 0f) return
+        val guard = Prefs.settingsFor(pkg).containsKey("heat_guard")
+        if (!hot && guard && temp >= HOT) lifecycle.withLock {
+            if (currentPkg != pkg) return@withLock
+            val sh = ShellManager.shell() ?: return@withLock
+            if (FeatureEngine.heatOn(sh, undoById)) {
+                hot = true
+                meter?.let { it.heatEvents++ }
+                Notifs.heat(this, label, temp)
+                notifyActive(label, appliedNow)
             }
+        } else if (hot && (temp <= COOL || !guard)) lifecycle.withLock {
+            if (currentPkg != pkg || !hot) return@withLock
+            val sh = ShellManager.shell() ?: return@withLock
+            FeatureEngine.heatOff(this, sh, pkg, Prefs.settingsFor(pkg), undoById)
+            hot = false
+            Notifs.cancelHeat(this)
+            notifyActive(label, appliedNow)
         }
     }
 
@@ -185,7 +238,10 @@ class GameBoostService : Service() {
                     if (!pidApplied) {
                         pidApplied = true
                         val extra = FeatureEngine.applyPidTweaks(sh, pid, Prefs.settingsFor(pkg))
-                        if (extra.isNotEmpty()) notifyActive(label, appliedNow, extra)
+                        if (extra.isNotEmpty()) {
+                            pidExtras = extra
+                            notifyActive(label, appliedNow)
+                        }
                     }
                 }
                 r.code == 1 || (r.ok && pid == null) -> {
@@ -211,12 +267,24 @@ class GameBoostService : Service() {
     }
 
     private suspend fun hideHud() {
-        hudJob?.cancel(); hudJob = null
         withContext(Dispatchers.Main) { hud?.hide(); hud = null }
+    }
+
+    /** Saves the finished session to the report history. Returns it when it was long enough to keep. */
+    private suspend fun saveReport(): com.kyro.game.space.gs.core.SessionRecord? {
+        val m = meter ?: return null
+        meter = null
+        val rec = withContext(Dispatchers.IO) { runCatching { m.finish(this@GameBoostService) }.getOrNull() } ?: return null
+        if (rec.durationMs < 60_000) return null
+        SessionLog.add(rec)
+        return rec
     }
 
     private suspend fun teardown() {
         liveJob?.cancel(); liveJob = null
+        statsJob?.cancel(); statsJob = null
+        if (hot) Notifs.cancelHeat(this)
+        hot = false
         hideHud()
         val undo = Prefs.pendingRevert
         if (undo.isNotEmpty()) {
@@ -224,15 +292,20 @@ class GameBoostService : Service() {
             if (sh != null) FeatureEngine.revert(sh, undo)
         }
         currentPkg = null
-        undoById.clear(); appliedNow = emptyList()
+        undoById.clear(); appliedNow = emptyList(); pidExtras = emptyList()
     }
 
     private suspend fun stopSession(title: String?, text: String?) {
         val self = sessionJob
         lifecycle.withLock {
+            val label = currentLabel
+            val report = saveReport()
             teardown()
             BoostSession.set(SessionState.Idle)
-            if (title != null && text != null) Notifs.done(this, title, text)
+            when {
+                report != null -> Notifs.report(this, label, report, text)
+                title != null && text != null -> Notifs.done(this, title, text)
+            }
             finish()
         }
         if (self != null && self != kotlinx.coroutines.currentCoroutineContext()[Job]) self.cancel()
@@ -255,6 +328,8 @@ class GameBoostService : Service() {
         const val ACTION_STOP = "com.kyro.game.space.gs.STOP"
         const val ACTION_RESTORE = "com.kyro.game.space.gs.RESTORE"
         const val EXTRA_PKG = "pkg"
+        const val HOT = 43f
+        const val COOL = 40f
 
         fun start(ctx: Context, pkg: String) {
             ContextCompat.startForegroundService(

@@ -5,7 +5,7 @@ package com.kyro.game.space.gs.i18n
  * {0}, {1}… are values filled in at runtime and may appear in any order in a translation.
  */
 internal object GsStrings {
-    fun rows(): List<Array<String>> = listOf(HOME, SETTINGS, SPACE, PAGES, TUNE, FEATURES, TOOLS, SERVICES)
+    fun rows(): List<Array<String>> = listOf(HOME, SETTINGS, SPACE, PAGES, TUNE, FEATURES, TOOLS, SERVICES, EXTRAS)
         .flatMap { block ->
             block.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.mapNotNull { line ->
                 val p = line.split(" || ")
@@ -663,5 +663,53 @@ Restart to finish installing || Mulai ulang untuk menyelesaikan pemasangan || Mu
 A new version (build {0}) is ready on Google Play || Versi baru (build {0}) sudah ada di Google Play || Versi baharu (binaan {0}) sudah ada di Google Play || May bagong bersyon (build {0}) na sa Google Play
 Could not start the update, opening Google Play || Tidak bisa memulai pembaruan, membuka Google Play || Tidak dapat memulakan kemas kini, membuka Google Play || Hindi masimulan ang update, binubuksan ang Google Play
 Thank you for rating NOX - Game Space! || Terima kasih sudah memberi rating NOX - Game Space! || Terima kasih kerana menilai NOX - Game Space! || Salamat sa pag-rate sa NOX - Game Space!
+"""
+
+    private const val EXTRAS = """
+Heat guard || Pelindung suhu || Pelindung suhu || Heat guard
+Warns you and holds the screen at 60 Hz when the battery reaches 43°C, lifts Thermal limit unlock, and restores both at 40°C. || Memberi peringatan dan menahan layar di 60 Hz saat baterai mencapai 43°C, membatalkan Buka batas termal, lalu memulihkan keduanya di 40°C. || Memberi amaran dan menahan skrin pada 60 Hz apabila bateri mencapai 43°C, membatalkan Buka had terma, dan memulihkan kedua-duanya pada 40°C. || Nagbababala at pinapanatili ang screen sa 60 Hz kapag umabot sa 43°C ang baterya, inaalis ang Thermal limit unlock, at ibinabalik ang dalawa sa 40°C.
+Block background data || Blokir data latar || Sekat data latar || I-block ang background data
+Other apps cannot use mobile data in the background while you play (also metered Wi-Fi). Keyboards, music and VPN keep working. || Aplikasi lain tidak bisa memakai data seluler di latar belakang saat kamu bermain (juga Wi-Fi terukur). Keyboard, musik dan VPN tetap jalan. || Aplikasi lain tidak boleh menggunakan data mudah alih di latar belakang semasa anda bermain (juga Wi-Fi bermeter). Papan kekunci, muzik dan VPN tetap berfungsi. || Hindi magagamit ng ibang apps ang mobile data sa background habang naglalaro ka (pati metered Wi-Fi). Gumagana pa rin ang keyboard, musika at VPN.
+{0} apps || {0} aplikasi || {0} aplikasi || {0} apps
+no other apps || tidak ada aplikasi lain || tiada aplikasi lain || walang ibang apps
+could not list apps || tidak bisa membaca daftar aplikasi || tidak dapat membaca senarai aplikasi || hindi mabasa ang listahan ng apps
+Heat guard: cooling down at 60 Hz || Pelindung suhu: mendinginkan di 60 Hz || Pelindung suhu: menyejukkan pada 60 Hz || Heat guard: nagpapalamig sa 60 Hz
+Session report • {0} || Laporan sesi • {0} || Laporan sesi • {0} || Ulat ng session • {0}
+Played: {0} || Dimainkan: {0} || Dimainkan: {0} || Nilaro: {0}
+Average FPS: {0} || FPS rata-rata: {0} || Purata FPS: {0} || Average FPS: {0}
+Max battery temp: {0}°C || Suhu baterai maks: {0}°C || Suhu bateri maks: {0}°C || Max na temp ng baterya: {0}°C
+Battery: {0}% → {1}% (charging) || Baterai: {0}% → {1}% (mengisi daya) || Bateri: {0}% → {1}% (mengecas) || Baterya: {0}% → {1}% (nagcha-charge)
+Battery: {0}% → {1}% || Baterai: {0}% → {1}% || Bateri: {0}% → {1}% || Baterya: {0}% → {1}%
+Average ping: {0} ms || Ping rata-rata: {0} ms || Purata ping: {0} ms || Average ping: {0} ms
+Data used: {0} || Data terpakai: {0} || Data digunakan: {0} || Nagamit na data: {0}
+Heat guard cooled the phone {0}× || Pelindung suhu mendinginkan HP {0}× || Pelindung suhu menyejukkan telefon {0}× || Pinalamig ng Heat guard ang phone nang {0}×
+Phone is hot • {0}°C || HP panas • {0}°C || Telefon panas • {0}°C || Mainit ang phone • {0}°C
+Heat guard set the screen to 60 Hz to cool {0} down. It goes back at 40°C. || Pelindung suhu menurunkan layar ke 60 Hz agar {0} lebih dingin. Kembali normal di 40°C. || Pelindung suhu menetapkan skrin ke 60 Hz untuk menyejukkan {0}. Kembali normal pada 40°C. || Ibinaba ng Heat guard ang screen sa 60 Hz para lumamig ang {0}. Babalik ito sa 40°C.
+Press USE to make it the Private DNS of your games. || Tekan PAKAI untuk menjadikannya Private DNS game kamu. || Tekan GUNA untuk menjadikannya Private DNS permainan anda. || Pindutin ang GAMITIN para gawin itong Private DNS ng mga laro mo.
+USE || PAKAI || GUNA || GAMITIN
+Use fastest DNS || Pakai DNS tercepat || Guna DNS terpantas || Gamitin ang pinakamabilis na DNS
+{0} becomes the Private DNS while you play the games you pick. || {0} menjadi Private DNS saat kamu memainkan game yang dipilih. || {0} menjadi Private DNS semasa anda bermain permainan yang dipilih. || Magiging Private DNS ang {0} habang nilalaro mo ang mga larong pinili mo.
+{0}/{1} selected || {0}/{1} dipilih || {0}/{1} dipilih || {0}/{1} ang napili
+NONE || TIDAK ADA || TIADA || WALA
+ALL GAMES || SEMUA GAME || SEMUA PERMAINAN || LAHAT NG LARO
+Now: {0} || Sekarang: {0} || Sekarang: {0} || Ngayon: {0}
+Fast Private DNS set for {0} games || Fast Private DNS dipasang untuk {0} game || Fast Private DNS ditetapkan untuk {0} permainan || Naitakda ang Fast Private DNS sa {0} laro
+Session report || Laporan sesi || Laporan sesi || Ulat ng session
+Play a game from Game Space and its report shows up here: FPS, temperature, battery and data used. || Mainkan game dari Game Space dan laporannya muncul di sini: FPS, suhu, baterai dan data terpakai. || Mainkan permainan dari Game Space dan laporannya dipaparkan di sini: FPS, suhu, bateri dan data digunakan. || Maglaro mula sa Game Space at lalabas dito ang ulat: FPS, temperatura, baterya at nagamit na data.
+HEAT ×{0} || PANAS ×{0} || PANAS ×{0} || INIT ×{0}
+{0} sessions saved on this phone || {0} sesi tersimpan di HP ini || {0} sesi disimpan dalam telefon ini || {0} session ang naka-save sa phone na ito
+HISTORY || RIWAYAT || SEJARAH || KASAYSAYAN
+Avg FPS || FPS rata-rata || Purata FPS || Avg FPS
+Max temp || Suhu maks || Suhu maks || Max na temp
+Ping || Ping || Ping || Ping
+Data used || Data terpakai || Data digunakan || Nagamit na data
+Time || Waktu || Masa || Oras
+Session history || Riwayat sesi || Sejarah sesi || Kasaysayan ng session
+Sessions || Sesi || Sesi || Mga session
+Total time || Total waktu || Jumlah masa || Kabuuang oras
+Total data || Total data || Jumlah data || Kabuuang data
+{0} FPS || {0} FPS || {0} FPS || {0} FPS
+— = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
+CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
 """
 }

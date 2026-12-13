@@ -79,6 +79,11 @@ object Features {
             "anim", "System animation", "Window, transition and animator speed.", Cat.PERFORMANCE,
             options = listOf(Opt("1", "Normal"), Opt("0.5", "Fast"), Opt("0", "Off")), defaultOpt = "0.5",
         ),
+        Feature(
+            "heat_guard", "Heat guard",
+            "Warns you and holds the screen at 60 Hz when the battery reaches 43°C, lifts Thermal limit unlock, and restores both at 40°C.",
+            Cat.PERFORMANCE,
+        ),
         Feature("thermal", "Thermal limit unlock", "Overrides thermal status so throttling starts later.", Cat.PERFORMANCE, minSdk = 29, experimental = true),
         Feature("kill_bg", "Clear RAM on launch", "Kills cached background processes before the game starts.", Cat.PERFORMANCE),
         Feature("protect", "Protect game process", "Keeps the game out of Doze, standby buckets and app-idle.", Cat.PERFORMANCE),
@@ -97,6 +102,11 @@ object Features {
             ),
         ),
         Feature("data_saver_off", "Disable data saver", "Lifts background data restriction during the session.", Cat.NETWORK),
+        Feature(
+            "bg_data", "Block background data",
+            "Other apps cannot use mobile data in the background while you play (also metered Wi-Fi). Keyboards, music and VPN keep working.",
+            Cat.NETWORK,
+        ),
         Feature("mobile_boost", "Mobile data boost", "Keeps mobile data (4G/5G) ready as a backup link so a weak Wi-Fi does not drop the game.", Cat.NETWORK),
 
         // ---------------- FOCUS ----------------

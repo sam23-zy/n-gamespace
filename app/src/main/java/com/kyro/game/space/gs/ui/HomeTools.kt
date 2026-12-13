@@ -30,7 +30,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import com.kyro.game.space.gs.core.AppRepo
+import com.kyro.game.space.gs.core.Prefs
+import com.kyro.game.space.gs.feature.Features
 import com.kyro.game.space.gs.feature.PingResult
+import com.kyro.game.space.gs.feature.PingServer
 import com.kyro.game.space.gs.feature.PingTest
 import com.kyro.game.space.gs.feature.ResolutionTool
 
@@ -47,6 +54,8 @@ fun PingCard(modifier: Modifier) {
     val ctx = LocalContext.current
     val st by PingTest.state.collectAsState()
     val fastest = if (st.done) st.fastest else null
+    var useFor by remember { mutableStateOf<PingServer?>(null) }
+    useFor?.let { UseDnsDialog(it) { useFor = null } }
     GlassCard(modifier, corner = 20.dp, accent = GS.Cyan) {
         SectionTitle("Ping test", accent = GS.Cyan, trailing = st.network.ifEmpty { null })
         Text("Measures latency to public DNS servers. Lower is better for online games.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
@@ -59,10 +68,14 @@ fun PingCard(modifier: Modifier) {
                     st.running -> Text("Testing… {0}/{1}".replace("{0}", "${st.round}").replace("{1}", "${st.rounds}"), color = GS.Cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     fastest != null -> {
                         Text("Fastest: ${fastest.server.name} • ${fastest.avg} ms", color = GS.Green, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        Text("Use it in Tuning › Fast Private DNS.", color = GS.Faint, fontSize = 10.sp)
+                        Text("Press USE to make it the Private DNS of your games.", color = GS.Faint, fontSize = 10.sp)
                     }
                     st.done -> Text("No server answered. Check your connection.", color = GS.Red, fontSize = 12.sp)
                 }
+            }
+            if (fastest != null && !st.running) {
+                SmallButton("USE", primary = false) { useFor = fastest.server }
+                Spacer(Modifier.width(8.dp))
             }
             SmallButton(
                 when {
@@ -72,6 +85,63 @@ fun PingCard(modifier: Modifier) {
                 },
                 enabled = !st.running,
             ) { PingTest.start(ctx) }
+        }
+    }
+}
+
+/** Sets the fastest server as Fast Private DNS for the chosen games (applies live to a running game). */
+@Composable
+private fun UseDnsDialog(server: PingServer, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val games by Prefs.games.collectAsState()
+    val settings by Prefs.gameSettings.collectAsState()
+    val picked = remember { mutableStateListOf<String>().apply { addAll(games) } }
+    GlassDialog(onDismiss, "Use fastest DNS") {
+        Text("{0} becomes the Private DNS while you play the games you pick.".replace("{0}", server.name), color = GS.Dim, fontSize = 12.sp, lineHeight = 16.sp)
+        Text(server.dot, color = GS.Cyan, fontSize = 11.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(10.dp))
+        if (games.isEmpty()) {
+            Text("No games yet", color = GS.Text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("Add your games from List Apps.", color = GS.Dim, fontSize = 12.sp)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${picked.size}/${games.size} selected", color = GS.Faint, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                SmallButton(if (picked.size == games.size) "NONE" else "ALL GAMES", primary = false) {
+                    if (picked.size == games.size) picked.clear() else { picked.clear(); picked.addAll(games) }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            games.forEach { g ->
+                val on = g in picked
+                val cur = (settings[g] ?: Prefs.settingsFor(g))["dns"]
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .background(if (on) GS.Cyan.copy(alpha = .10f) else Color.Transparent)
+                        .clickable { if (on) picked.remove(g) else picked.add(g) }
+                        .padding(horizontal = 8.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(g, 32.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(AppRepo.label(ctx, g), color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Text(
+                            "Now: {0}".replace("{0}", Features["dns"]?.label(cur)?.ifEmpty { null } ?: "Off"),
+                            color = GS.Faint, fontSize = 10.sp,
+                        )
+                    }
+                    Text(if (on) "✔" else "", color = GS.Cyan, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+            SmallButton("CANCEL", primary = false, onClick = onDismiss)
+            SmallButton("APPLY", enabled = picked.isNotEmpty()) {
+                picked.forEach { Prefs.setFeature(it, "dns", server.dot) }
+                ctx.toast("Fast Private DNS set for {0} games".replace("{0}", "${picked.size}"))
+                onDismiss()
+            }
         }
     }
 }

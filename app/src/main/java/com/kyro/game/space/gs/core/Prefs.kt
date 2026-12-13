@@ -17,6 +17,7 @@ object Prefs {
         "kill_bg" to "1",
         "headsup_off" to "1",
         "protect" to "1",
+        "heat_guard" to "1",
         "hud" to "full",
     )
 
