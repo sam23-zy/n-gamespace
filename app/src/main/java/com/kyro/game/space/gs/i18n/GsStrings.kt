@@ -593,5 +593,31 @@ Game closed || Game ditutup || Permainan ditutup || Isinara ang laro
 Monitor || Monitor || Monitor || Monitor
 10 s – 3 min || 10 dtk – 3 mnt || 10 saat – 3 min || 10 seg – 3 min
 5 s – 1 min || 5 dtk – 1 mnt || 5 saat – 1 min || 5 seg – 1 min
+Google Play || Google Play || Google Play || Google Play
+App update || Pembaruan aplikasi || Kemas kini aplikasi || Update ng app
+Check Google Play for a newer version || Cek versi terbaru di Google Play || Semak versi baharu di Google Play || Tingnan sa Google Play kung may bagong bersyon
+Checking for updates… || Memeriksa pembaruan… || Menyemak kemas kini… || Tinitingnan kung may update…
+Up to date || Sudah versi terbaru || Sudah versi terkini || Pinakabagong bersyon na
+Update available || Pembaruan tersedia || Kemas kini tersedia || May update
+build {0} || build {0} || binaan {0} || build {0}
+Downloading update… {0}% || Mengunduh pembaruan… {0}% || Memuat turun kemas kini… {0}% || Dina-download ang update… {0}%
+Downloading update || Mengunduh pembaruan || Memuat turun kemas kini || Dina-download ang update
+Update downloaded || Pembaruan sudah diunduh || Kemas kini sudah dimuat turun || Na-download na ang update
+restart to install || mulai ulang untuk memasang || mulakan semula untuk memasang || i-restart para ma-install
+Couldn't check for updates || Gagal memeriksa pembaruan || Gagal menyemak kemas kini || Hindi matingnan ang update
+CHECK || CEK || SEMAK || TINGNAN
+CHECKING || MEMERIKSA || MENYEMAK || TINITINGNAN
+UPDATE || PERBARUI || KEMAS KINI || I-UPDATE
+RESTART || MULAI ULANG || MULA SEMULA || I-RESTART
+RATE || BERI RATING || BERI PENILAIAN || I-RATE
+Rate NOX - Game Space || Beri rating NOX - Game Space || Nilai NOX - Game Space || I-rate ang NOX - Game Space
+Enjoying the app? Leave a quick rating || Suka aplikasinya? Beri rating singkat || Suka aplikasi ini? Beri penilaian ringkas || Nagustuhan mo ba ang app? Mag-iwan ng mabilis na rating
+Review on Google Play || Ulas di Google Play || Ulasan di Google Play || Mag-review sa Google Play
+Open the store page to write a review or update manually || Buka halaman toko untuk menulis ulasan atau memperbarui manual || Buka halaman gedung untuk menulis ulasan atau kemas kini secara manual || Buksan ang store page para mag-review o mag-update nang mano-mano
+Update ready || Pembaruan siap || Kemas kini sedia || Handa na ang update
+Restart to finish installing || Mulai ulang untuk menyelesaikan pemasangan || Mulakan semula untuk selesaikan pemasangan || I-restart para matapos ang pag-install
+A new version (build {0}) is ready on Google Play || Versi baru (build {0}) sudah ada di Google Play || Versi baharu (binaan {0}) sudah ada di Google Play || May bagong bersyon (build {0}) na sa Google Play
+Could not start the update, opening Google Play || Tidak bisa memulai pembaruan, membuka Google Play || Tidak dapat memulakan kemas kini, membuka Google Play || Hindi masimulan ang update, binubuksan ang Google Play
+Thank you for rating NOX - Game Space! || Terima kasih sudah memberi rating NOX - Game Space! || Terima kasih kerana menilai NOX - Game Space! || Salamat sa pag-rate sa NOX - Game Space!
 """
 }

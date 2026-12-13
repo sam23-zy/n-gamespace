@@ -260,7 +260,7 @@ object GooglePlayManager {
                             Handler(Looper.getMainLooper()).post {
                                 Toast.makeText(
                                     activity,
-                                    "Thank you for rating NOX - Game Space!",
+                                    com.kyro.game.space.gs.i18n.tr("Thank you for rating NOX - Game Space!"),
                                     Toast.LENGTH_SHORT
                                 ).show()
                                 onComplete?.invoke()

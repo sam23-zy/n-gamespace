@@ -227,6 +227,8 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                 }
             }
 
+            UpdateBanner(Modifier.fillMaxWidth())
+
             val launchSec: @Composable () -> Unit = {
                 // Launch card
                 Box(
@@ -504,6 +506,7 @@ private fun SettingsScreen() {
                     }
                 }
                 NoxToolsCard(Modifier.fillMaxWidth().appear(5))
+                GooglePlayCard(Modifier.fillMaxWidth().appear(5))
                 GlassCard(Modifier.fillMaxWidth().appear(6), corner = 20.dp) {
                     SectionTitle("About", accent = GS.Dim)
                     Text("NOX - Game Space ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • Player ${Prefs.playerId}", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -559,6 +562,7 @@ private fun SettingsScreen() {
                     }
                 }
                 NoxToolsCard(Modifier.fillMaxWidth().appear(5))
+                GooglePlayCard(Modifier.fillMaxWidth().appear(5))
                 GlassCard(Modifier.fillMaxWidth().appear(6), corner = 20.dp) {
                     SectionTitle("About", accent = GS.Dim)
                     Text("NOX - Game Space ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) • Player ${Prefs.playerId}", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
