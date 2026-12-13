@@ -91,6 +91,21 @@ object Features {
             "Warns you and holds the screen at 60 Hz when the battery reaches 43°C, lifts Thermal limit unlock, and restores both at 40°C.",
             Cat.PERFORMANCE,
         ),
+        Feature(
+            "bg_restrict", "Restrict background apps",
+            "Other apps cannot run in the background while you play (no syncing, jobs or alarms) but still open normally. Apps playing music or running a service are left alone.",
+            Cat.PERFORMANCE,
+        ),
+        Feature(
+            "wakelock_off", "Stop background wakelocks",
+            "Other apps cannot keep the CPU awake while you play, so it stays free for the game. Apps playing music or running a service are left alone.",
+            Cat.PERFORMANCE,
+        ),
+        Feature(
+            "ram_trim", "Soft RAM trim",
+            "Before the game starts, running background apps are asked to free their memory without being closed, so chats and music stay open.",
+            Cat.PERFORMANCE,
+        ),
         Feature("thermal", "Thermal limit unlock", "Overrides thermal status so throttling starts later.", Cat.PERFORMANCE, minSdk = 29, experimental = true),
         Feature("kill_bg", "Clear RAM on launch", "Kills cached background processes before the game starts.", Cat.PERFORMANCE),
         Feature("protect", "Protect game process", "Keeps the game out of Doze, standby buckets and app-idle.", Cat.PERFORMANCE),

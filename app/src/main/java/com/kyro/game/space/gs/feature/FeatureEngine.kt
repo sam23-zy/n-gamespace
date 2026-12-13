@@ -159,6 +159,9 @@ object FeatureEngine {
             "perf_mode" -> tx.run("cmd power set-fixed-performance-mode-enabled true", "cmd power set-fixed-performance-mode-enabled false")
             "thermal" -> tx.run("cmd thermalservice override-status 0", "cmd thermalservice reset")
             "heat_guard" -> return "43°C → 60 Hz"
+            "bg_restrict" -> return restrictOp(ctx, tx, sh, pkg, "RUN_ANY_IN_BACKGROUND")
+            "wakelock_off" -> return restrictOp(ctx, tx, sh, pkg, "WAKE_LOCK")
+            "ram_trim" -> return softTrim(ctx, sh, pkg)
             "kill_bg" -> tx.run("am kill-all")
             "protect" -> {
                 tx.run("dumpsys deviceidle whitelist +$pkg", "dumpsys deviceidle whitelist -$pkg")
@@ -341,6 +344,74 @@ object FeatureEngine {
         for (a in apps) {
             val r = tx.run("pm suspend --user 0 $a", "pm unsuspend --user 0 $a")
             if (r.ok && !r.out.contains("Exception") && !r.out.contains("Error", true)) n++
+        }
+        return "$n apps"
+    }
+
+    /**
+     * Other installed apps that may be limited while [pkg] runs: third-party apps except the game,
+     * Game Space, Shizuku, keyboards and every app running a foreground service (music, VPN, calls,
+     * navigation), so nothing the user is listening to or relying on stops.
+     */
+    private suspend fun otherApps(ctx: Context, sh: Shell, pkg: String): List<String> {
+        val keep = hashSetOf(pkg, ctx.packageName, "moe.shizuku.privileged.api")
+        sh.exec("settings get secure enabled_input_methods").out.split(':').mapTo(keep) { it.substringBefore('/').trim() }
+        keep += sh.exec("settings get secure default_input_method").out.substringBefore('/').trim()
+        sh.exec("dumpsys activity services", 20_000).out.split("* ServiceRecord{").drop(1)
+            .filter { it.contains("isForeground=true") }
+            .mapNotNullTo(keep) { Regex("""u\d+\s+([\w.]+)/""").find(it.substringBefore('\n'))?.groupValues?.get(1) }
+        return sh.exec("pm list packages -3", 20_000).out.lines()
+            .map { it.trim().removePrefix("package:").substringBefore(' ') }
+            .filter { it.contains('.') && it !in keep && Regex("""^[A-Za-z0-9_.]+$""").matches(it) }
+            .distinct()
+    }
+
+    /** Packages that have [op] in [mode] now (`cmd appops query-op`); empty when the phone does not support it. */
+    private suspend fun opIn(sh: Shell, op: String, mode: String): Set<String> {
+        val out = sh.exec("cmd appops query-op $op $mode").out
+        if (out.contains("Error", true) || out.contains("Unknown", true)) return emptySet()
+        return out.lines().map { it.trim() }.filter { it.contains('.') && !it.contains(' ') }.toSet()
+    }
+
+    /**
+     * Sets the app-op [op] to "ignore" for the other apps ([otherApps]) and remembers each app's
+     * previous mode: apps the user had already restricted are skipped, the rest go back to exactly
+     * what they had (explicit "allow" or the default) when the game closes.
+     */
+    private suspend fun restrictOp(ctx: Context, tx: Tx, sh: Shell, pkg: String, op: String): String? {
+        val apps = otherApps(ctx, sh, pkg)
+        if (apps.isEmpty()) return "no other apps"
+        val already = opIn(sh, op, "ignore") + opIn(sh, op, "deny")
+        val allowed = opIn(sh, op, "allow")
+        val todo = apps.filter { it !in already }
+        if (todo.isEmpty()) return "already limited"
+        for ((wasAllow, group) in todo.groupBy { it in allowed }) {
+            val back = if (wasAllow) "allow" else "default"
+            for (chunk in group.chunked(25)) {
+                val list = chunk.joinToString(" ")
+                tx.run(
+                    "for p in $list; do cmd appops set \$p $op ignore; done",
+                    "for p in $list; do cmd appops set \$p $op $back; done",
+                    timeout = 30_000,
+                )
+            }
+        }
+        return "${todo.size} apps"
+    }
+
+    /**
+     * Asks every running background app to free memory (`am send-trim-memory`), the same signal
+     * Android sends when memory runs low, but without killing anything. Nothing to undo.
+     */
+    private suspend fun softTrim(ctx: Context, sh: Shell, pkg: String): String? {
+        val apps = otherApps(ctx, sh, pkg)
+        var n = 0
+        for (chunk in apps.chunked(30)) {
+            val r = sh.exec(
+                "n=0; for p in ${chunk.joinToString(" ")}; do pidof \$p >/dev/null 2>&1 && am send-trim-memory \$p COMPLETE >/dev/null 2>&1 && n=\$((n+1)); done; echo \$n",
+                30_000,
+            )
+            n += r.out.lines().lastOrNull()?.trim()?.toIntOrNull() ?: 0
         }
         return "$n apps"
     }

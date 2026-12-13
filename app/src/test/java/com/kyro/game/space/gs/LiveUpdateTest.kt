@@ -25,9 +25,14 @@ class LiveUpdateTest {
         override val alive = true
         val restricted = sortedSetOf<Int>()
         var packages = ""
+        var services = ""
+        val ops = HashMap<String, String>() // package -> "OP=mode"
         override suspend fun exec(cmd: String, timeoutMs: Long): ShellResult {
             log += cmd
             if (cmd == "pm list packages -3 -U") return ShellResult(0, packages)
+            if (cmd == "pm list packages -3") return ShellResult(0, packages.lines().joinToString("\n") { it.substringBefore(" uid:") })
+            if (cmd == "dumpsys activity services") return ShellResult(0, services)
+            Regex("^cmd appops query-op (\\S+) (\\S+)$").find(cmd)?.let { m -> return ShellResult(0, ops.filter { it.value == "${m.groupValues[1]}=${m.groupValues[2]}" }.keys.joinToString("\n").ifEmpty { "No operations." }) }
             if (cmd.startsWith("cmd netpolicy list")) return ShellResult(0, "Restrict background blacklisted UIDs: " + restricted.joinToString(" "))
             Regex("^for u in ([\\d ]+); do cmd netpolicy (add|remove) \\S+ \\\$u; done$").find(cmd)?.let { m ->
                 val uids = m.groupValues[1].trim().split(" ").map { it.toInt() }
@@ -133,6 +138,37 @@ class LiveUpdateTest {
         assertEquals("2 apps", r.applied.first { it.id == "app_block" }.note)
         FeatureEngine.revert(sh, Prefs.pendingRevert)
         assertEquals(setOf("pm unsuspend --user 0 com.chat", "pm unsuspend --user 0 com.video"), sh.log.filter { it.startsWith("pm unsuspend") }.toSet())
+    }
+
+    @Test
+    fun backgroundRestrictSparesMusicKeyboardGameAndKeepsOldModes() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        sh.settings["secure/enabled_input_methods"] = "com.kb/.Ime"
+        sh.packages = listOf("com.game", "com.kb", "com.chat", "com.video", "com.music", "com.mine", "com.open", ctx.packageName)
+            .joinToString("\n") { "package:$it uid:10001" }
+        sh.services = "  * ServiceRecord{a1 u0 com.music/.Play}\n    isForeground=true foregroundId=1\n  * ServiceRecord{b2 u0 com.chat/.Sync}\n    isForeground=false\n"
+        sh.ops["com.mine"] = "RUN_ANY_IN_BACKGROUND=ignore" // restricted by the user before
+        sh.ops["com.open"] = "RUN_ANY_IN_BACKGROUND=allow"
+        val r = FeatureEngine.apply(ctx, sh, "com.game", mapOf("bg_restrict" to "1"))
+        val set = sh.log.filter { it.startsWith("for p in") && it.contains(" ignore;") }
+        assertEquals(listOf("for p in com.chat com.video; do cmd appops set \$p RUN_ANY_IN_BACKGROUND ignore; done", "for p in com.open; do cmd appops set \$p RUN_ANY_IN_BACKGROUND ignore; done").sorted(), set.sorted())
+        assertEquals("3 apps", r.applied.first { it.id == "bg_restrict" }.note)
+        FeatureEngine.revert(sh, Prefs.pendingRevert)
+        val back = sh.log.filter { it.startsWith("for p in") && !it.contains(" ignore;") }
+        assertTrue(back.contains("for p in com.chat com.video; do cmd appops set \$p RUN_ANY_IN_BACKGROUND default; done"))
+        assertTrue(back.contains("for p in com.open; do cmd appops set \$p RUN_ANY_IN_BACKGROUND allow; done"))
+    }
+
+    @Test
+    fun softTrimOnlyAsksOtherApps() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        sh.packages = listOf("com.game", "com.chat", "com.video").joinToString("\n") { "package:$it uid:10001" }
+        FeatureEngine.apply(ctx, sh, "com.game", mapOf("ram_trim" to "1"))
+        val trim = sh.log.single { it.contains("send-trim-memory") }
+        assertTrue(trim.contains("for p in com.chat com.video;"))
+        assertTrue(Prefs.pendingRevert.none { it.contains("trim") })
     }
 
     @Test
