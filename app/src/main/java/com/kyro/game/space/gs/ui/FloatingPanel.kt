@@ -128,6 +128,8 @@ fun FloatingBubble(onTap: () -> Unit) {
 
 // =============================== PANEL ===============================
 
+private val PANEL_ALPHAS = listOf(0.92f, 0.78f, 0.6f)
+
 private enum class LiveTab(val title: String, val ids: List<String>) {
     DISPLAY("Display", listOf("refresh", "game_filter", "brightness", "landscape", "hud")),
     PERFORMANCE("Performance", listOf("heat_guard", "perf_mode", "thermal", "bg_restrict", "wakelock_off", "protect", "doze_off", "saver_off", "battery_saver", "anim")),
@@ -147,19 +149,21 @@ fun FloatingPanel(pkg: String, label: String, onClose: () -> Unit) {
     val anim by animateFloatAsState(if (shown) 1f else 0f, tween(220), label = "panel")
     val k = if (LocalEffects.current) anim else 1f
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = .5f * k))
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = .22f * k))
             .clickable(remember { MutableInteractionSource() }, null, onClick = onClose),
         contentAlignment = Alignment.Center,
     ) {
         val wide = maxWidth > maxHeight && maxWidth > 560.dp
-        val w = min(maxWidth - 24.dp, if (wide) 780.dp else 460.dp)
-        val h = min(maxHeight - 24.dp, if (wide) 470.dp else 980.dp)
+        // A card over the game, not a full screen: the game stays visible around it.
+        val w = if (wide) min(maxWidth * 0.84f, 740.dp) else min(maxWidth - 40.dp, 400.dp)
+        val h = if (wide) min(maxHeight - 48.dp, 430.dp) else min(maxHeight * 0.7f, 640.dp)
         val shape = RoundedCornerShape(24.dp)
+        val see by Prefs.panelAlpha.collectAsState()
         Column(
             Modifier.size(w, h)
                 .graphicsLayer { alpha = k; scaleX = 0.94f + 0.06f * k; scaleY = 0.94f + 0.06f * k }
                 .clip(shape)
-                .background(Brush.verticalGradient(listOf(Color(0xF71A1220), Color(0xF70B0A11))))
+                .background(Brush.verticalGradient(listOf(Color(0xFF1A1220).copy(alpha = see), Color(0xFF0B0A11).copy(alpha = see))))
                 .border(1.dp, Brush.linearGradient(listOf(GS.Red.copy(alpha = .8f), GS.Violet.copy(alpha = .5f), Color.White.copy(alpha = .08f))), shape)
                 .clickable(remember { MutableInteractionSource() }, null) {}
                 .padding(14.dp),
@@ -170,14 +174,21 @@ fun FloatingPanel(pkg: String, label: String, onClose: () -> Unit) {
                 Row(Modifier.fillMaxSize()) {
                     Column(Modifier.weight(0.43f).fillMaxHeight().vScroll()) { StatsColumn() }
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(0.57f).fillMaxHeight()) { LiveFeatures(pkg) }
+                    Column(Modifier.weight(0.57f).fillMaxHeight()) {
+                        LiveFeatures(pkg, ownScroll = true)
+                        Spacer(Modifier.height(8.dp))
+                        Actions(pkg)
+                    }
                 }
             } else {
-                Column(Modifier.fillMaxSize()) {
+                // Narrow screens: stats and features scroll together, the buttons stay at the bottom.
+                Column(Modifier.weight(1f).fillMaxWidth().vScroll()) {
                     StatsColumn()
                     Spacer(Modifier.height(10.dp))
-                    Column(Modifier.weight(1f)) { LiveFeatures(pkg) }
+                    LiveFeatures(pkg, ownScroll = false)
                 }
+                Spacer(Modifier.height(8.dp))
+                Actions(pkg)
             }
         }
     }
@@ -208,6 +219,15 @@ private fun PanelHeader(pkg: String, label: String, onClose: () -> Unit) {
                 }
             }
         }
+        // Panel transparency: 92% → 78% → 60%, remembered.
+        val see by Prefs.panelAlpha.collectAsState()
+        Box(
+            Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f))
+                .border(1.dp, Color.White.copy(alpha = .14f), CircleShape)
+                .clickable { Prefs.setPanelAlpha(PANEL_ALPHAS[(PANEL_ALPHAS.indexOfFirst { kotlin.math.abs(it - see) < 0.01f } + 1) % PANEL_ALPHAS.size]) },
+            contentAlignment = Alignment.Center,
+        ) { Text("◐", color = GS.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.width(8.dp))
         RoundIcon(Icons.Filled.Home) {
             ctx.startActivity(Intent(ctx, GameSpaceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             onClose()
@@ -441,7 +461,7 @@ private fun readConn(ctx: Context): Conn {
 // ---------------- live features ----------------
 
 @Composable
-private fun ColumnScope.LiveFeatures(pkg: String) {
+private fun ColumnScope.LiveFeatures(pkg: String, ownScroll: Boolean) {
     val ctx = LocalContext.current
     val core by ShellManager.status.collectAsState()
     val all by Prefs.gameSettings.collectAsState()
@@ -470,14 +490,12 @@ private fun ColumnScope.LiveFeatures(pkg: String) {
     Spacer(Modifier.height(6.dp))
     Text("Changes apply to the running game right away and are saved for this game.", color = GS.Faint, fontSize = 10.sp)
     Spacer(Modifier.height(4.dp))
-    Column(Modifier.weight(1f).fillMaxWidth().vScroll()) {
+    Column(if (ownScroll) Modifier.weight(1f).fillMaxWidth().vScroll() else Modifier.fillMaxWidth()) {
         cur.ids.mapNotNull { Features[it] }.forEach { f ->
             LiveRow(ctx, pkg, f, sel, applied[f.id], FeatureEngine.isSupported(f, core.hasRoot))
             Divider()
         }
     }
-    Spacer(Modifier.height(8.dp))
-    Actions(pkg)
 }
 
 @Composable

@@ -45,6 +45,14 @@ object Prefs {
         _floating.value = v; sp.edit { putBoolean("floating", v) }
     }
 
+    /** Opacity of the floating panel's background (0.6 – 0.92). */
+    private val _panelAlpha = MutableStateFlow(0.78f)
+    val panelAlpha: StateFlow<Float> = _panelAlpha
+
+    fun setPanelAlpha(v: Float) {
+        _panelAlpha.value = v; sp.edit { putFloat("panel_alpha", v) }
+    }
+
     /** Apps last chosen for App blocker of [pkg], kept when the blocker is switched off. */
     fun lastBlocked(pkg: String): String? = sp.getString("app_block_last_$pkg", null)
     fun setLastBlocked(pkg: String, list: String?) = sp.edit { putString("app_block_last_$pkg", list) }
@@ -65,6 +73,7 @@ object Prefs {
         _lastGame.value = sp.getString("last_game", null)
         _effects.value = sp.getBoolean("effects", true)
         _floating.value = sp.getBoolean("floating", true)
+        _panelAlpha.value = sp.getFloat("panel_alpha", 0.78f)
     }
 
     // ---- games ----
