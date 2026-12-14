@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyro.game.space.gs.core.AppInfo
 import com.kyro.game.space.gs.core.AppRepo
+import com.kyro.game.space.gs.core.Prefs
 import com.kyro.game.space.gs.feature.Feature
 import com.kyro.game.space.gs.feature.FeatureEngine
 import com.kyro.game.space.gs.shell.CoreStatus
@@ -68,7 +69,13 @@ fun AppBlockSwitch(f: Feature, game: String?, sel: Map<String, String>, core: Co
                 }
                 Text(f.desc, color = GS.Dim, fontSize = 11.sp, lineHeight = 14.sp)
             }
-            NeonSwitch(chosen.isNotEmpty(), enabled = supported && game != null) { on -> if (on) picking = true else set(f.id, null) }
+            NeonSwitch(chosen.isNotEmpty(), enabled = supported && game != null) { on ->
+                if (on) picking = true
+                else {
+                    game?.let { Prefs.setLastBlocked(it, sel[f.id]) }
+                    set(f.id, null)
+                }
+            }
         }
         if (chosen.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
@@ -88,8 +95,9 @@ fun AppBlockSwitch(f: Feature, game: String?, sel: Map<String, String>, core: Co
             }
         }
     }
-    if (picking && game != null) AppBlockDialog(game, chosen, onSave = { list ->
+    if (picking && game != null) AppBlockDialog(game, chosen.ifEmpty { FeatureEngine.blockedApps(Prefs.lastBlocked(game)) }, onSave = { list ->
         set(f.id, list.takeIf { it.isNotEmpty() }?.joinToString(","))
+        Prefs.setLastBlocked(game, list.takeIf { it.isNotEmpty() }?.joinToString(","))
         picking = false
         if (list.isNotEmpty()) ctx.toast("{0} apps will be paused while you play".replace("{0}", "${list.size}"))
     }, onDismiss = { picking = false })

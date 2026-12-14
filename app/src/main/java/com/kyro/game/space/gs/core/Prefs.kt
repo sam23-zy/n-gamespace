@@ -37,6 +37,26 @@ object Prefs {
     private val _effects = MutableStateFlow(true)
     val effects: StateFlow<Boolean> = _effects
 
+    /** In-game floating window (bubble + live panel) during a session. */
+    private val _floating = MutableStateFlow(true)
+    val floating: StateFlow<Boolean> = _floating
+
+    fun setFloating(v: Boolean) {
+        _floating.value = v; sp.edit { putBoolean("floating", v) }
+    }
+
+    /** Apps last chosen for App blocker of [pkg], kept when the blocker is switched off. */
+    fun lastBlocked(pkg: String): String? = sp.getString("app_block_last_$pkg", null)
+    fun setLastBlocked(pkg: String, list: String?) = sp.edit { putString("app_block_last_$pkg", list) }
+
+    /** Where the floating bubble was left (x, y in px; -1 = default). */
+    var bubbleX: Int
+        get() = sp.getInt("bubble_x", -1)
+        set(v) = sp.edit { putInt("bubble_x", v) }
+    var bubbleY: Int
+        get() = sp.getInt("bubble_y", -1)
+        set(v) = sp.edit { putInt("bubble_y", v) }
+
     fun init(ctx: Context) {
         sp = ctx.getSharedPreferences("game_space", Context.MODE_PRIVATE)
         _games.value = readArray("games")
@@ -44,6 +64,7 @@ object Prefs {
         _playtime.value = readObject("playtime").mapValues { it.value.toLongOrNull() ?: 0L }
         _lastGame.value = sp.getString("last_game", null)
         _effects.value = sp.getBoolean("effects", true)
+        _floating.value = sp.getBoolean("floating", true)
     }
 
     // ---- games ----

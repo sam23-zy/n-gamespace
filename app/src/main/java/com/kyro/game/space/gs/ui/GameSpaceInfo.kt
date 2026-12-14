@@ -33,6 +33,7 @@ fun GameSpaceInfoDialog(onDismiss: () -> Unit) {
         InfoLine("Performance", "Live FPS, CPU, GPU, RAM and temperature.")
         InfoLine("Battery", "Battery level, temperature, charging speed and time left.")
         InfoLine("Tuning", "The features of the selected game. Every game keeps its own choices.")
+        InfoLine("Floating window", "While you play, tap the bubble for live FPS, CPU, GPU, RAM, temperature and connection, and to change features without leaving the game.")
 
         InfoSection("Tags", GS.Violet)
         TagLine("EXP", GS.RedSoft, "Experimental. Works on many phones but not all: on some it has no effect or can cause glitches. If the game misbehaves, turn it off. Like every feature, it is undone when the game closes.")

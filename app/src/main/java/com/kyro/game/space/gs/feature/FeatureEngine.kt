@@ -261,6 +261,14 @@ object FeatureEngine {
                 }
             }
             "app_block" -> return blockApps(ctx, tx, sh, pkg, v)
+            "panel_lock" -> {
+                val r = tx.run("cmd statusbar send-disable-flag statusbar-expansion", "cmd statusbar send-disable-flag none")
+                return if (r.ok && !r.out.contains("Unknown", true) && !r.out.contains("Error", true)) null else "not supported on this phone"
+            }
+            "popup_block" -> {
+                if (sdk >= 30) tx.setting("secure", "notification_bubbles", "0") else if (sdk >= 29) tx.setting("global", "notification_bubbles", "0")
+                return restrictOp(ctx, tx, sh, pkg, "SYSTEM_ALERT_WINDOW", onlyAllowed = true)
+            }
             "haptic_off" -> tx.setting("system", "haptic_feedback_enabled", "0")
 
             // ---- root ----
@@ -353,11 +361,11 @@ object FeatureEngine {
      * Game Space, Shizuku, keyboards and every app running a foreground service (music, VPN, calls,
      * navigation), so nothing the user is listening to or relying on stops.
      */
-    private suspend fun otherApps(ctx: Context, sh: Shell, pkg: String): List<String> {
+    private suspend fun otherApps(ctx: Context, sh: Shell, pkg: String, spareServices: Boolean = true): List<String> {
         val keep = hashSetOf(pkg, ctx.packageName, "moe.shizuku.privileged.api")
         sh.exec("settings get secure enabled_input_methods").out.split(':').mapTo(keep) { it.substringBefore('/').trim() }
         keep += sh.exec("settings get secure default_input_method").out.substringBefore('/').trim()
-        sh.exec("dumpsys activity services", 20_000).out.split("* ServiceRecord{").drop(1)
+        if (spareServices) sh.exec("dumpsys activity services", 20_000).out.split("* ServiceRecord{").drop(1)
             .filter { it.contains("isForeground=true") }
             .mapNotNullTo(keep) { Regex("""u\d+\s+([\w.]+)/""").find(it.substringBefore('\n'))?.groupValues?.get(1) }
         return sh.exec("pm list packages -3", 20_000).out.lines()
@@ -378,12 +386,14 @@ object FeatureEngine {
      * previous mode: apps the user had already restricted are skipped, the rest go back to exactly
      * what they had (explicit "allow" or the default) when the game closes.
      */
-    private suspend fun restrictOp(ctx: Context, tx: Tx, sh: Shell, pkg: String, op: String): String? {
-        val apps = otherApps(ctx, sh, pkg)
+    private suspend fun restrictOp(ctx: Context, tx: Tx, sh: Shell, pkg: String, op: String, onlyAllowed: Boolean = false): String? {
+        // Floating windows are blocked even for apps with a running service (chat heads run as one).
+        val apps = otherApps(ctx, sh, pkg, spareServices = !onlyAllowed)
         if (apps.isEmpty()) return "no other apps"
         val already = opIn(sh, op, "ignore") + opIn(sh, op, "deny")
         val allowed = opIn(sh, op, "allow")
-        val todo = apps.filter { it !in already }
+        // [onlyAllowed]: for permissions such as "draw over other apps" only the apps that have it matter.
+        val todo = apps.filter { it !in already && (!onlyAllowed || it in allowed) }
         if (todo.isEmpty()) return "already limited"
         for ((wasAllow, group) in todo.groupBy { it in allowed }) {
             val back = if (wasAllow) "allow" else "default"
@@ -414,6 +424,12 @@ object FeatureEngine {
             n += r.out.lines().lastOrNull()?.trim()?.toIntOrNull() ?: 0
         }
         return "$n apps"
+    }
+
+    /** Soft RAM trim on demand (floating window button). */
+    suspend fun trimNow(ctx: Context, pkg: String): String? {
+        val sh = com.kyro.game.space.gs.shell.ShellManager.shell() ?: return null
+        return softTrim(ctx, sh, pkg)
     }
 
     /** Packages stored in the value of App blocker (comma separated). */

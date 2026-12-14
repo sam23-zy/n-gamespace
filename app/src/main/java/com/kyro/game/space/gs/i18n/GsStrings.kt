@@ -711,6 +711,33 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+While you play, tap the bubble for live FPS, CPU, GPU, RAM, temperature and connection, and to change features without leaving the game. || Saat bermain, ketuk gelembung untuk melihat FPS, CPU, GPU, RAM, suhu dan koneksi secara langsung, serta mengubah fitur tanpa keluar dari game. || Semasa bermain, ketik gelembung untuk melihat FPS, CPU, GPU, RAM, suhu dan sambungan secara langsung, serta menukar ciri tanpa keluar dari permainan. || Habang naglalaro, i-tap ang bubble para sa live na FPS, CPU, GPU, RAM, temperatura at koneksyon, at para baguhin ang mga feature nang hindi umaalis sa laro.
+Floating window || Jendela melayang || Tetingkap terapung || Floating window
+A small bubble over the game. Tap it for live FPS, CPU, GPU, RAM, temperature and connection, and to change features without leaving the game. || Gelembung kecil di atas game. Ketuk untuk melihat FPS, CPU, GPU, RAM, suhu dan koneksi secara langsung, serta mengubah fitur tanpa keluar dari game. || Gelembung kecil di atas permainan. Ketik untuk melihat FPS, CPU, GPU, RAM, suhu dan sambungan secara langsung, serta menukar ciri tanpa keluar dari permainan. || Maliit na bubble sa ibabaw ng laro. I-tap para sa live na FPS, CPU, GPU, RAM, temperatura at koneksyon, at para baguhin ang mga feature nang hindi umaalis sa laro.
+Needs "Display over other apps" || Butuh izin "Tampilkan di atas aplikasi lain" || Perlu kebenaran "Papar di atas aplikasi lain" || Kailangan ang "Display over other apps"
+Display || Tampilan || Paparan || Display
+Root || Root || Root || Root
+Connection || Koneksi || Sambungan || Koneksyon
+min {0} || min {0} || min {0} || min {0}
+avg {1} || rata-rata {1} || purata {1} || avg {1}
+Wi-Fi || Wi-Fi || Wi-Fi || Wi-Fi
+Ethernet || Ethernet || Ethernet || Ethernet
+VPN || VPN || VPN || VPN
+Changes apply to the running game right away and are saved for this game. || Perubahan langsung berlaku di game yang berjalan dan disimpan untuk game ini. || Perubahan terus berkuat kuasa pada permainan yang sedang berjalan dan disimpan untuk permainan ini. || Agad na naa-apply ang mga pagbabago sa tumatakbong laro at sine-save para sa larong ito.
+Needs Root || Butuh Root || Perlu Root || Kailangan ng Root
+Needs Android {0}+ || Butuh Android {0}+ || Perlu Android {0}+ || Kailangan ng Android {0}+
+Choose the apps in Game Space › Tuning first || Pilih aplikasinya dulu di Game Space › Tuning || Pilih aplikasinya dahulu di Game Space › Tuning || Piliin muna ang mga app sa Game Space › Tuning
+Not applied || Tidak diterapkan || Tidak digunakan || Hindi na-apply
+TRIMMING… || MEMBERSIHKAN… || MEMBERSIHKAN… || NAGTA-TRIM…
+TRIM RAM || BERSIHKAN RAM || BERSIHKAN RAM || I-TRIM ANG RAM
+RAM trimmed || RAM dibersihkan || RAM dibersihkan || Na-trim ang RAM
+Turn off all || Matikan semua || Matikan semua || I-off lahat
+Tap again to confirm || Ketuk lagi untuk konfirmasi || Ketik sekali lagi untuk sahkan || I-tap ulit para kumpirmahin
+Lock notification panel || Kunci panel notifikasi || Kunci panel pemberitahuan || I-lock ang notification panel
+The notification panel cannot be pulled down by accident while you play. Use the Game Space floating window instead. || Panel notifikasi tidak bisa tertarik turun tanpa sengaja saat bermain. Gunakan jendela melayang Game Space sebagai gantinya. || Panel pemberitahuan tidak boleh tertarik ke bawah secara tidak sengaja semasa bermain. Gunakan tetingkap terapung Game Space sebagai gantinya. || Hindi mahihila pababa nang hindi sinasadya ang notification panel habang naglalaro. Gamitin ang floating window ng Game Space sa halip.
+Block floating pop-ups || Blokir pop-up melayang || Sekat pop-up terapung || I-block ang lumulutang na pop-up
+Other apps cannot draw floating windows, chat heads or bubbles over the game. Game Space's own floating window keeps working. || Aplikasi lain tidak bisa menampilkan jendela melayang, chat head atau bubble di atas game. Jendela melayang Game Space tetap berfungsi. || Aplikasi lain tidak boleh memaparkan tetingkap terapung, chat head atau gelembung di atas permainan. Tetingkap terapung Game Space tetap berfungsi. || Hindi makakapaglabas ang ibang app ng floating window, chat head o bubble sa ibabaw ng laro. Gumagana pa rin ang sariling floating window ng Game Space.
+not supported on this phone || tidak didukung di HP ini || tidak disokong pada telefon ini || hindi suportado sa phone na ito
 Restrict background apps || Batasi aplikasi latar || Hadkan aplikasi latar || Limitahan ang background app
 Other apps cannot run in the background while you play (no syncing, jobs or alarms) but still open normally. Apps playing music or running a service are left alone. || Aplikasi lain tidak bisa jalan di latar selama kamu bermain (tanpa sinkronisasi, tugas atau alarm) tapi tetap bisa dibuka seperti biasa. Aplikasi yang memutar musik atau menjalankan layanan dibiarkan. || Aplikasi lain tidak boleh berjalan di latar semasa anda bermain (tiada penyegerakan, tugas atau penggera) tetapi masih boleh dibuka seperti biasa. Aplikasi yang memainkan muzik atau menjalankan perkhidmatan dibiarkan. || Hindi makakatakbo sa background ang ibang app habang naglalaro ka (walang sync, job o alarm) pero nabubuksan pa rin nang normal. Hinahayaan ang mga app na nagpapatugtog ng musika o may tumatakbong serbisyo.
 Stop background wakelocks || Hentikan wakelock latar || Hentikan wakelock latar || Itigil ang background wakelock

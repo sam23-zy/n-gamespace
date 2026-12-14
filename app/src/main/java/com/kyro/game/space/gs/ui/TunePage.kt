@@ -271,6 +271,7 @@ private fun Section(cat: Cat, sel: Map<String, String>, core: CoreStatus, set: (
     Spacer(Modifier.height(14.dp))
     Text(cat.title.uppercase(), color = GS.Violet, fontSize = 11.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
     if (cat == Cat.ROOT && !core.hasRoot) Text("Needs Root (su) or Shizuku in root mode.", color = GS.Amber, fontSize = 11.sp)
+    if (cat == Cat.MONITOR) FloatingSwitch()
     Features.all.filter { it.cat == cat }.forEach {
         if (it.id == "app_block") AppBlockSwitch(it, game, sel, core, set) else FeatureSwitch(it, sel, core, set)
     }
@@ -371,6 +372,41 @@ private fun ToolsSection(selected: String?, core: CoreStatus, onTool: (String) -
             }
             if (running) CircularProgressIndicator(Modifier.size(16.dp), color = accent, strokeWidth = 2.dp)
             else Text("›", color = accent, fontSize = 20.sp)
+        }
+    }
+}
+
+/** Global switch for the in-game floating window (all games), with the overlay permission it needs. */
+@Composable
+private fun FloatingSwitch() {
+    val ctx = LocalContext.current
+    val on by Prefs.floating.collectAsState()
+    var allowed by remember { mutableStateOf(com.kyro.game.space.gs.core.AppPerms.overlay(ctx)) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        allowed = com.kyro.game.space.gs.core.AppPerms.overlay(ctx)
+        onPauseOrDispose { }
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Floating window", color = GS.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(6.dp)); Pill("NEW", GS.Amber)
+                    Spacer(Modifier.width(6.dp)); Pill("ALL GAMES", GS.Dim)
+                }
+                Text(
+                    "A small bubble over the game. Tap it for live FPS, CPU, GPU, RAM, temperature and connection, and to change features without leaving the game.",
+                    color = GS.Dim, fontSize = 11.sp, lineHeight = 14.sp,
+                )
+            }
+            NeonSwitch(on) { Prefs.setFloating(it) }
+        }
+        if (on && !allowed) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Needs \"Display over other apps\"", color = GS.Amber, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                SmallButton("ALLOW") { com.kyro.game.space.gs.core.AppPerms.openOverlaySettings(ctx) }
+            }
         }
     }
 }

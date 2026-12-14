@@ -137,6 +137,16 @@ object Features {
         Feature("screen_on", "Screen always on", "Screen timeout set to 30 minutes.", Cat.FOCUS),
         Feature("touch", "Touch boost", "Shorter long-press / multi-press timeouts (+ vendor touch game mode with root).", Cat.FOCUS),
         Feature(
+            "panel_lock", "Lock notification panel",
+            "The notification panel cannot be pulled down by accident while you play. Use the Game Space floating window instead.",
+            Cat.FOCUS, minSdk = 30, experimental = true,
+        ),
+        Feature(
+            "popup_block", "Block floating pop-ups",
+            "Other apps cannot draw floating windows, chat heads or bubbles over the game. Game Space's own floating window keeps working.",
+            Cat.FOCUS,
+        ),
+        Feature(
             "app_block", "App blocker",
             "Pauses the apps you choose (chats, social, video) while you play: their notifications stop and they cannot be opened. Unpaused when the game closes.",
             Cat.FOCUS,

@@ -42,6 +42,8 @@ class GameBoostService : Service() {
     private val lifecycle = Mutex()
     private var sessionJob: Job? = null
     private var hud: HudOverlay? = null
+    private var floating: FloatingWindow? = null
+    private var floatJob: Job? = null
     private var currentPkg: String? = null
 
     // Live session state, so feature changes made in Game Space apply while the game runs.
@@ -124,9 +126,17 @@ class GameBoostService : Service() {
         notifyActive(label, appliedNow)
 
         sel["hud"]?.let { style -> showHud(style == "compact") }
+        showFloating(pkg, label)
         statsJob = scope.launch { sampleLoop(pkg, label) }
         sessionJob = scope.launch { watch(pkg, label) }
         liveJob = scope.launch { followChanges(pkg, label, sel) }
+        // Turning the floating window on or off in Game Space shows or hides it right away.
+        floatJob = scope.launch {
+            Prefs.floating.collect { on ->
+                if (currentPkg != pkg) return@collect
+                if (on && floating == null) showFloating(pkg, label) else if (!on && floating != null) hideFloating()
+            }
+        }
     }
 
     /** Applies feature changes made in Game Space (Tuning, Light Texture…) to the running game. */
@@ -171,6 +181,19 @@ class GameBoostService : Service() {
         }
     }
 
+    /** The in-game bubble and live panel, when turned on and "Display over other apps" is allowed. */
+    private suspend fun showFloating(pkg: String, label: String) = withContext(Dispatchers.Main) {
+        floating?.hide(); floating = null
+        if (!Prefs.floating.value) return@withContext
+        val f = FloatingWindow(this@GameBoostService, pkg, label)
+        if (f.show()) floating = f
+    }
+
+    private suspend fun hideFloating() = withContext(Dispatchers.Main) {
+        floating?.hide(); floating = null
+        LiveStats.clear()
+    }
+
     private suspend fun showHud(compact: Boolean) = withContext(Dispatchers.Main) {
         val h = HudOverlay(this@GameBoostService, compact)
         if (h.show()) hud = h
@@ -182,9 +205,10 @@ class GameBoostService : Service() {
         while (kotlinx.coroutines.currentCoroutineContext().isActive) {
             val s = mon.sample()
             hud?.let { h -> withContext(Dispatchers.Main) { h.update(s) } }
+            LiveStats.push(s)
             meter?.add(s)
             heatCheck(pkg, label, s.batTemp)
-            delay(if (hud != null) 1000 else 3000)
+            delay(if (hud != null || LiveStats.fast) 1000 else 3000)
         }
     }
 
@@ -286,6 +310,8 @@ class GameBoostService : Service() {
         if (hot) Notifs.cancelHeat(this)
         hot = false
         hideHud()
+        floatJob?.cancel(); floatJob = null
+        hideFloating()
         val undo = Prefs.pendingRevert
         if (undo.isNotEmpty()) {
             val sh = ShellManager.shell()
@@ -319,6 +345,7 @@ class GameBoostService : Service() {
 
     override fun onDestroy() {
         hud?.hide()
+        floating?.hide()
         scope.cancel()
         super.onDestroy()
     }

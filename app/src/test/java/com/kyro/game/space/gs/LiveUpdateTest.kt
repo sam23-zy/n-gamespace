@@ -161,6 +161,27 @@ class LiveUpdateTest {
     }
 
     @Test
+    fun panelLockAndPopupBlockAreUndone() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        sh.packages = listOf("com.game", "com.messenger", "com.notes", "com.recorder").joinToString("\n") { "package:$it uid:10001" }
+        // Messenger draws chat heads from a running service: it is still blocked.
+        sh.services = "  * ServiceRecord{a1 u0 com.messenger/.ChatHeads}\n    isForeground=true\n"
+        sh.ops["com.messenger"] = "SYSTEM_ALERT_WINDOW=allow"
+        sh.ops["com.recorder"] = "SYSTEM_ALERT_WINDOW=allow"
+        sh.ops["com.game"] = "SYSTEM_ALERT_WINDOW=allow"
+        FeatureEngine.apply(ctx, sh, "com.game", mapOf("panel_lock" to "1", "popup_block" to "1"))
+        assertTrue(sh.log.contains("cmd statusbar send-disable-flag statusbar-expansion"))
+        assertEquals("0", sh.settings["secure/notification_bubbles"])
+        val set = sh.log.single { it.startsWith("for p in") && it.contains("SYSTEM_ALERT_WINDOW ignore") }
+        assertEquals("for p in com.messenger com.recorder; do cmd appops set \$p SYSTEM_ALERT_WINDOW ignore; done", set)
+        FeatureEngine.revert(sh, Prefs.pendingRevert)
+        assertTrue(sh.log.contains("cmd statusbar send-disable-flag none"))
+        assertTrue(sh.log.contains("for p in com.messenger com.recorder; do cmd appops set \$p SYSTEM_ALERT_WINDOW allow; done"))
+        assertEquals(null, sh.settings["secure/notification_bubbles"])
+    }
+
+    @Test
     fun softTrimOnlyAsksOtherApps() = runBlocking {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val sh = FakeShell()

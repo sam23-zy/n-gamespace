@@ -22,3 +22,25 @@ object BoostSession {
         _state.value = s
     }
 }
+
+/** Latest device stats of the running session, for the floating window. */
+object LiveStats {
+    private val _stats = MutableStateFlow<com.kyro.game.space.gs.monitor.Stats?>(null)
+    val stats: StateFlow<com.kyro.game.space.gs.monitor.Stats?> = _stats
+    private val _fps = MutableStateFlow<List<Int>>(emptyList())
+    /** The last FPS readings, oldest first. */
+    val fps: StateFlow<List<Int>> = _fps
+
+    /** True while the floating panel is open: stats are then sampled every second. */
+    @Volatile
+    var fast = false
+
+    internal fun push(s: com.kyro.game.space.gs.monitor.Stats) {
+        _stats.value = s
+        s.fps?.let { _fps.value = (_fps.value + it).takeLast(40) }
+    }
+
+    internal fun clear() {
+        _stats.value = null; _fps.value = emptyList(); fast = false
+    }
+}
