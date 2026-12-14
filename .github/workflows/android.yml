@@ -43,24 +43,58 @@ jobs:
         with:
           cache-cleanup: on-success
 
+      # Signing keys must stay the SAME from build to build, otherwise Android refuses to
+      # install a new APK over the old one ("App not installed"). Order of preference:
+      #   1. repo secret DEBUG_KEYSTORE_BASE64 / UPLOAD_KEYSTORE_BASE64 (permanent)
+      #   2. keys kept in the Actions cache from an earlier build
+      #   3. generate new keys once, then keep them in the cache for the next builds
+      # No keystore is ever committed to the repository.
+      - name: Restore Signing Keys
+        id: keys
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            debug.keystore
+            my-upload-key.jks
+          key: nox-signing-keys-v1
+
       - name: Prepare Keystore & Environment
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
         run: |
-          # Prepare debug keystore if not present for CI build
-          if [ ! -f "debug.keystore" ]; then
-            if [ -f "debug.keystore.base64" ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
-            else
-              keytool -genkey -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-            fi
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "Debug key: from secret"
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
+          elif [ -f "debug.keystore" ]; then
+            echo "Debug key: from cache"
+          elif [ -f "debug.keystore.base64" ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          else
+            echo "::warning::No saved debug key found, generating a new one (APK signature changes once)"
+            keytool -genkey -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-          # Prepare release upload keystore if not present so release AAB builds cleanly in CI
-          if [ ! -f "my-upload-key.jks" ]; then
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+          elif [ ! -f "my-upload-key.jks" ]; then
             keytool -genkey -v -keystore my-upload-key.jks -alias upload -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NOX Game Space,O=NOX,C=US"
           fi
+          # Print the certificate fingerprint so a changed signature is easy to spot in the log
+          echo "Debug APK certificate:"
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA256:" || true
           # Ensure .env placeholder exists for buildConfig/secrets plugin
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
             cp .env.example .env
           fi
+
+      - name: Save Signing Keys
+        if: steps.keys.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            debug.keystore
+            my-upload-key.jks
+          key: nox-signing-keys-v1
 
       - name: Ensure Executable Permissions
         run: |
