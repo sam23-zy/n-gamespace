@@ -29,6 +29,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -128,7 +140,7 @@ fun FloatingBubble(onTap: () -> Unit) {
 
 // =============================== PANEL ===============================
 
-private val PANEL_ALPHAS = listOf(0.92f, 0.78f, 0.6f)
+private val PANEL_ALPHAS = listOf(0.94f, 0.86f, 0.7f)
 
 private enum class LiveTab(val title: String, val ids: List<String>) {
     DISPLAY("Display", listOf("refresh", "game_filter", "brightness", "landscape", "hud")),
@@ -139,54 +151,92 @@ private enum class LiveTab(val title: String, val ids: List<String>) {
 }
 
 /**
- * The live panel: game, session time, FPS with a graph, CPU / GPU / RAM rings, temperature, battery,
- * connection, and every feature that can change while the game runs (saved for this game too).
+ * The live panel, "split console" style: a MONITOR wing slides in from one side (left, or the top on
+ * a portrait screen) and a CONTROL wing from the other, so the game stays visible in the middle.
+ * Tap the middle, a wing's tab or ✕ to close.
  */
 @Composable
 fun FloatingPanel(pkg: String, label: String, onClose: () -> Unit) {
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
-    val anim by animateFloatAsState(if (shown) 1f else 0f, tween(220), label = "panel")
+    val anim by animateFloatAsState(if (shown) 1f else 0f, tween(260), label = "panel")
     val k = if (LocalEffects.current) anim else 1f
+    val see by Prefs.panelAlpha.collectAsState()
+    val noTap = remember { MutableInteractionSource() }
     BoxWithConstraints(
-        Modifier.fillMaxSize().background(Color.Black.copy(alpha = .22f * k))
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = .14f * k))
             .clickable(remember { MutableInteractionSource() }, null, onClick = onClose),
-        contentAlignment = Alignment.Center,
     ) {
-        val wide = maxWidth > maxHeight && maxWidth > 560.dp
-        // A card over the game, not a full screen: the game stays visible around it.
-        val w = if (wide) min(maxWidth * 0.84f, 740.dp) else min(maxWidth - 40.dp, 400.dp)
-        val h = if (wide) min(maxHeight - 48.dp, 430.dp) else min(maxHeight * 0.7f, 640.dp)
-        val shape = RoundedCornerShape(24.dp)
-        val see by Prefs.panelAlpha.collectAsState()
-        Column(
-            Modifier.size(w, h)
-                .graphicsLayer { alpha = k; scaleX = 0.94f + 0.06f * k; scaleY = 0.94f + 0.06f * k }
-                .clip(shape)
-                .background(Brush.verticalGradient(listOf(Color(0xFF1A1220).copy(alpha = see), Color(0xFF0B0A11).copy(alpha = see))))
-                .border(1.dp, Brush.linearGradient(listOf(GS.Red.copy(alpha = .8f), GS.Violet.copy(alpha = .5f), Color.White.copy(alpha = .08f))), shape)
-                .clickable(remember { MutableInteractionSource() }, null) {}
-                .padding(14.dp),
-        ) {
-            PanelHeader(pkg, label, onClose)
-            Spacer(Modifier.height(10.dp))
-            if (wide) {
-                Row(Modifier.fillMaxSize()) {
-                    Column(Modifier.weight(0.43f).fillMaxHeight().vScroll()) { StatsColumn() }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(0.57f).fillMaxHeight()) {
-                        LiveFeatures(pkg, ownScroll = true)
-                        Spacer(Modifier.height(8.dp))
-                        Actions(pkg)
-                    }
-                }
-            } else {
-                // Narrow screens: stats and features scroll together, the buttons stay at the bottom.
-                Column(Modifier.weight(1f).fillMaxWidth().vScroll()) {
-                    StatsColumn()
+        val wide = maxWidth > maxHeight
+        if (wide) {
+            val lw = min(maxWidth * 0.36f, 330.dp)
+            val rw = min(maxWidth * 0.42f, 390.dp)
+            Row(
+                Modifier.align(Alignment.CenterStart).fillMaxHeight().graphicsLayer { translationX = -(1f - k) * (lw + 24.dp).toPx() },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    Modifier.width(lw).fillMaxHeight().wing(Edge.LEFT, see).clickable(noTap, null) {}
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
+                        .padding(start = 14.dp, end = 26.dp, top = 12.dp, bottom = 12.dp),
+                ) {
+                    WingTitle("Monitor", GS.Red)
+                    Spacer(Modifier.height(8.dp))
+                    GameHeader(pkg, label)
                     Spacer(Modifier.height(10.dp))
-                    LiveFeatures(pkg, ownScroll = false)
+                    Column(Modifier.weight(1f).vScroll()) { StatsColumn() }
                 }
+                WingTab(Edge.LEFT, onClose)
+            }
+            Row(
+                Modifier.align(Alignment.CenterEnd).fillMaxHeight().graphicsLayer { translationX = (1f - k) * (rw + 24.dp).toPx() },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                WingTab(Edge.RIGHT, onClose)
+                Column(
+                    Modifier.width(rw).fillMaxHeight().wing(Edge.RIGHT, see).clickable(noTap, null) {}
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical))
+                        .padding(start = 26.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        WingTitle("Control", GS.Violet, Modifier.weight(1f))
+                        HeaderButtons(onClose)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LiveFeatures(pkg, ownScroll = true)
+                    Spacer(Modifier.height(8.dp))
+                    Actions(pkg)
+                }
+            }
+        } else {
+            val th = maxHeight * 0.38f
+            val bh = min(maxHeight * 0.44f, 520.dp)
+            Column(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth().heightIn(max = th)
+                    .graphicsLayer { translationY = -(1f - k) * th.toPx() }
+                    .wing(Edge.TOP, see).clickable(noTap, null) {}
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { GameHeader(pkg, label) }
+                    HeaderButtons(onClose)
+                }
+                Spacer(Modifier.height(8.dp))
+                Column(Modifier.weight(1f, fill = false).vScroll()) { StatsColumn() }
+                Grip(onClose)
+            }
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(bh)
+                    .graphicsLayer { translationY = (1f - k) * bh.toPx() }
+                    .wing(Edge.BOTTOM, see).clickable(noTap, null) {}
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 10.dp),
+            ) {
+                Grip(onClose)
+                WingTitle("Control", GS.Violet)
+                Spacer(Modifier.height(6.dp))
+                LiveFeatures(pkg, ownScroll = true)
                 Spacer(Modifier.height(8.dp))
                 Actions(pkg)
             }
@@ -194,9 +244,158 @@ fun FloatingPanel(pkg: String, label: String, onClose: () -> Unit) {
     }
 }
 
+// ---------------- wing look ----------------
+
+private enum class Edge { LEFT, RIGHT, TOP, BOTTOM }
+
+private val CUT_BIG = 34.dp
+private val CUT_SMALL = 16.dp
+
+/** Flush with the screen edge; the side facing the game has both corners cut, a big cut and a small one. */
+private class WingShape(private val edge: Edge) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
+        Outline.Generic(outline(edge, size, with(density) { CUT_BIG.toPx() }, with(density) { CUT_SMALL.toPx() }))
+}
+
+private fun outline(edge: Edge, size: Size, b: Float, s: Float): Path {
+    val w = size.width
+    val h = size.height
+    return Path().apply {
+        when (edge) {
+            Edge.LEFT -> { moveTo(0f, 0f); lineTo(w - b, 0f); lineTo(w, b); lineTo(w, h - s); lineTo(w - s, h); lineTo(0f, h) }
+            Edge.RIGHT -> { moveTo(w, 0f); lineTo(b, 0f); lineTo(0f, b); lineTo(0f, h - s); lineTo(s, h); lineTo(w, h) }
+            Edge.TOP -> { moveTo(0f, 0f); lineTo(w, 0f); lineTo(w, h - s); lineTo(w - s, h); lineTo(b, h); lineTo(0f, h - b) }
+            Edge.BOTTOM -> { moveTo(0f, h); lineTo(0f, b); lineTo(b, 0f); lineTo(w - s, 0f); lineTo(w, s); lineTo(w, h) }
+        }
+        close()
+    }
+}
+
+/** Only the side that faces the game: that is where the neon line runs. */
+private fun innerEdge(edge: Edge, size: Size, b: Float, s: Float): Path {
+    val w = size.width
+    val h = size.height
+    return Path().apply {
+        when (edge) {
+            Edge.LEFT -> { moveTo(w - b, 0f); lineTo(w, b); lineTo(w, h - s); lineTo(w - s, h) }
+            Edge.RIGHT -> { moveTo(b, 0f); lineTo(0f, b); lineTo(0f, h - s); lineTo(s, h) }
+            Edge.TOP -> { moveTo(0f, h - b); lineTo(b, h); lineTo(w - s, h); lineTo(w, h - s) }
+            Edge.BOTTOM -> { moveTo(0f, b); lineTo(b, 0f); lineTo(w - s, 0f); lineTo(w, s) }
+        }
+    }
+}
+
+/**
+ * NOX wing surface: deep gradient that gets lighter toward the game, fine diagonal hairlines, a red
+ * glow at the big cut and a violet one at the far end, and a red-to-violet neon line on the inner side.
+ */
+private fun Modifier.wing(edge: Edge, see: Float): Modifier = this
+    .clip(WingShape(edge))
+    .drawBehind {
+        val deep = Color(0xFF07070C).copy(alpha = see)
+        val lift = Color(0xFF1C1222).copy(alpha = see)
+        val base = when (edge) {
+            Edge.LEFT -> Brush.horizontalGradient(listOf(deep, lift))
+            Edge.RIGHT -> Brush.horizontalGradient(listOf(lift, deep))
+            Edge.TOP -> Brush.verticalGradient(listOf(deep, lift))
+            Edge.BOTTOM -> Brush.verticalGradient(listOf(lift, deep))
+        }
+        drawRect(base)
+        // hairlines
+        val step = 16.dp.toPx()
+        val line = Color.White.copy(alpha = .028f)
+        var x = -size.height
+        while (x < size.width) {
+            drawLine(line, Offset(x, 0f), Offset(x + size.height, size.height), 1f)
+            x += step
+        }
+        // glows: red at the big cut, violet at the other end
+        val (hot, cool) = when (edge) {
+            Edge.LEFT -> Offset(size.width, 0f) to Offset(size.width, size.height)
+            Edge.RIGHT -> Offset(0f, 0f) to Offset(0f, size.height)
+            Edge.TOP -> Offset(0f, size.height) to Offset(size.width, size.height)
+            Edge.BOTTOM -> Offset(0f, 0f) to Offset(size.width, 0f)
+        }
+        val r = size.minDimension * 0.9f
+        drawRect(Brush.radialGradient(listOf(GS.Red.copy(alpha = .20f * see), Color.Transparent), hot, r))
+        drawRect(Brush.radialGradient(listOf(GS.Violet.copy(alpha = .16f * see), Color.Transparent), cool, r))
+        // neon inner edge (a soft wide pass under a sharp one)
+        val b = CUT_BIG.toPx()
+        val s = CUT_SMALL.toPx()
+        val edgePath = innerEdge(edge, size, b, s)
+        val neon = Brush.linearGradient(listOf(GS.Red, GS.RedSoft, GS.Violet), hot, cool)
+        drawPath(edgePath, neon, alpha = .35f, style = Stroke(7.dp.toPx()))
+        drawPath(edgePath, neon, style = Stroke(2.dp.toPx()))
+        // signature: three slashes beside the big cut
+        val sl = 7.dp.toPx()
+        val gap = 6.dp.toPx()
+        for (i in 0 until 3) {
+            val c = GS.Red.copy(alpha = .9f - i * .25f)
+            val o = b + 10.dp.toPx() + i * gap
+            when (edge) {
+                Edge.LEFT -> drawLine(c, Offset(size.width - 6.dp.toPx(), o), Offset(size.width - 6.dp.toPx() - sl, o + sl), 2.dp.toPx(), StrokeCap.Round)
+                Edge.RIGHT -> drawLine(c, Offset(6.dp.toPx(), o), Offset(6.dp.toPx() + sl, o + sl), 2.dp.toPx(), StrokeCap.Round)
+                Edge.TOP -> drawLine(c, Offset(o, size.height - 6.dp.toPx()), Offset(o + sl, size.height - 6.dp.toPx() - sl), 2.dp.toPx(), StrokeCap.Round)
+                Edge.BOTTOM -> drawLine(c, Offset(o, 6.dp.toPx()), Offset(o + sl, 6.dp.toPx() + sl), 2.dp.toPx(), StrokeCap.Round)
+            }
+        }
+    }
+
+/** A small chamfered tab on the inner side of a wing; tapping it folds the panel away. */
 @Composable
-private fun PanelHeader(pkg: String, label: String, onClose: () -> Unit) {
-    val ctx = LocalContext.current
+private fun WingTab(edge: Edge, onClose: () -> Unit) {
+    val shape = GenericShape { size, _ ->
+        val c = size.width * 0.55f
+        if (edge == Edge.LEFT) {
+            moveTo(0f, 0f); lineTo(size.width, c); lineTo(size.width, size.height - c); lineTo(0f, size.height)
+        } else {
+            moveTo(size.width, 0f); lineTo(0f, c); lineTo(0f, size.height - c); lineTo(size.width, size.height)
+        }
+        close()
+    }
+    Box(
+        Modifier.size(18.dp, 64.dp).clip(shape)
+            .background(Brush.verticalGradient(listOf(GS.Red, GS.Violet)))
+            .clickable(onClick = onClose),
+        contentAlignment = Alignment.Center,
+    ) { Text(if (edge == Edge.LEFT) "‹" else "›", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Black) }
+}
+
+/** Grab bar on a portrait wing; tap to fold the panel away. */
+@Composable
+private fun ColumnScope.Grip(onClose: () -> Unit) {
+    Box(
+        Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp).size(64.dp, 18.dp)
+            .clickable(remember { MutableInteractionSource() }, null, onClick = onClose),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(42.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(Brush.horizontalGradient(listOf(GS.Red, GS.Violet))))
+    }
+}
+
+/** Wing heading: three slanted bars and a spaced-out name. */
+@Composable
+private fun WingTitle(text: String, accent: Color, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(22.dp, 12.dp)) {
+            val bw = 4.dp.toPx()
+            for (i in 0 until 3) {
+                val x = i * 7.dp.toPx()
+                val p = Path().apply {
+                    moveTo(x + 3.dp.toPx(), 0f); lineTo(x + 3.dp.toPx() + bw, 0f); lineTo(x + bw, size.height); lineTo(x, size.height); close()
+                }
+                drawPath(p, accent.copy(alpha = 1f - i * .3f))
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(text.uppercase(), color = GS.Text, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(1f, fill = false).width(40.dp).height(1.dp).background(Brush.horizontalGradient(listOf(accent.copy(alpha = .6f), Color.Transparent))))
+    }
+}
+
+@Composable
+private fun GameHeader(pkg: String, label: String) {
     val session by BoostSession.state.collectAsState()
     val active = session as? SessionState.Active
     val since = active?.since ?: System.currentTimeMillis()
@@ -215,24 +414,31 @@ private fun PanelHeader(pkg: String, label: String, onClose: () -> Unit) {
                 Text("%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60), color = GS.Dim, fontSize = 11.sp)
                 active?.let {
                     Spacer(Modifier.width(8.dp))
-                    Text("{0} features on".replace("{0}", "${it.features.count { f -> f.ok }}"), color = GS.Faint, fontSize = 11.sp, maxLines = 1)
+                    Text("{0} features on".replace("{0}", "${it.features.count { f -> f.ok }}"), color = GS.Faint, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
-        // Panel transparency: 92% → 78% → 60%, remembered.
-        val see by Prefs.panelAlpha.collectAsState()
+    }
+}
+
+@Composable
+private fun HeaderButtons(onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val see by Prefs.panelAlpha.collectAsState()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        // Panel transparency: 94% → 86% → 70%, remembered.
         Box(
-            Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f))
+            Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f))
                 .border(1.dp, Color.White.copy(alpha = .14f), CircleShape)
                 .clickable { Prefs.setPanelAlpha(PANEL_ALPHAS[(PANEL_ALPHAS.indexOfFirst { kotlin.math.abs(it - see) < 0.01f } + 1) % PANEL_ALPHAS.size]) },
             contentAlignment = Alignment.Center,
-        ) { Text("◐", color = GS.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
-        Spacer(Modifier.width(8.dp))
+        ) { Text("◐", color = GS.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.width(6.dp))
         RoundIcon(Icons.Filled.Home) {
             ctx.startActivity(Intent(ctx, GameSpaceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             onClose()
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         RoundIcon(Icons.Filled.Close, onClose)
     }
 }
@@ -240,7 +446,7 @@ private fun PanelHeader(pkg: String, label: String, onClose: () -> Unit) {
 @Composable
 private fun RoundIcon(icon: ImageVector, onClick: () -> Unit) {
     Box(
-        Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f))
+        Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .07f))
             .border(1.dp, Color.White.copy(alpha = .14f), CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, tint = GS.Text, modifier = Modifier.size(18.dp)) }
@@ -319,7 +525,7 @@ private fun Spark(values: List<Int>, color: Color, modifier: Modifier) {
 private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     Column(
-        modifier.fillMaxWidth().clip(shape).background(Color.White.copy(alpha = .045f))
+        modifier.fillMaxWidth().clip(shape).background(Color(0xFF0A0910).copy(alpha = .55f))
             .border(1.dp, Color.White.copy(alpha = .08f), shape).padding(10.dp),
         content = content,
     )
@@ -488,7 +694,7 @@ private fun ColumnScope.LiveFeatures(pkg: String, ownScroll: Boolean) {
         }
     }
     Spacer(Modifier.height(6.dp))
-    Text("Changes apply to the running game right away and are saved for this game.", color = GS.Faint, fontSize = 10.sp)
+    Text("Changes apply to the running game right away and are saved for this game.", color = GS.Faint, fontSize = 10.sp, lineHeight = 12.sp)
     Spacer(Modifier.height(4.dp))
     Column(if (ownScroll) Modifier.weight(1f).fillMaxWidth().vScroll() else Modifier.fillMaxWidth()) {
         cur.ids.mapNotNull { Features[it] }.forEach { f ->

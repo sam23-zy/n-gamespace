@@ -45,8 +45,8 @@ object Prefs {
         _floating.value = v; sp.edit { putBoolean("floating", v) }
     }
 
-    /** Opacity of the floating panel's background (0.6 – 0.92). */
-    private val _panelAlpha = MutableStateFlow(0.78f)
+    /** Opacity of the floating panel's background (0.7 – 0.94). */
+    private val _panelAlpha = MutableStateFlow(0.86f)
     val panelAlpha: StateFlow<Float> = _panelAlpha
 
     fun setPanelAlpha(v: Float) {
@@ -73,7 +73,7 @@ object Prefs {
         _lastGame.value = sp.getString("last_game", null)
         _effects.value = sp.getBoolean("effects", true)
         _floating.value = sp.getBoolean("floating", true)
-        _panelAlpha.value = sp.getFloat("panel_alpha", 0.78f)
+        _panelAlpha.value = sp.getFloat("panel_alpha", 0.86f).let { if (it < 0.7f) 0.7f else it }
     }
 
     // ---- games ----
