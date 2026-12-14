@@ -36,13 +36,7 @@ fun GameSpaceInfoDialog(onDismiss: () -> Unit) {
         InfoLine("Floating window", "While you play, tap the bubble for live FPS, CPU, GPU, RAM, temperature and connection, and to change features without leaving the game.")
 
         InfoSection("Tags", GS.Violet)
-        TagLine("EXP", GS.RedSoft, "Experimental. Works on many phones but not all: on some it has no effect or can cause glitches. If the game misbehaves, turn it off. Like every feature, it is undone when the game closes.")
-        TagLine("ROOT", GS.Amber, "Needs Root (su) or Shizuku running as root. Without it the switch stays off.")
-        TagLine("API 29+", GS.Dim, "Needs this Android version or newer (API 29 = Android 10, 31 = Android 12, 33 = Android 13).")
-        TagLine("Android 13+", GS.Violet, "Uses the Android 13 game tools; older phones use a global fallback.")
-        TagLine("LIVE", GS.Green, "The selected game is running now: changes apply to it right away.")
-        TagLine("PER GAME", GS.Dim, "The tool works on the selected game only.")
-        TagLine("NEW", GS.Amber, "Recently added.")
+        TagLegend()
 
         InfoSection("Stamina", GS.Amber)
         InfoLine(null, "You need at least {0} stamina to enter Game Space. Entering is free: stamina is only used when you press PLAY ({0} per game).".replace("{0}", "${Stamina.COST}"))
@@ -75,13 +69,5 @@ private fun InfoLine(title: String?, text: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         if (title != null) Text(title, color = GS.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Text(if (title == null) "• $text" else text, color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
-    }
-}
-
-@Composable
-private fun TagLine(tag: String, color: Color, text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.width(92.dp)) { Pill(tag, color) }
-        Text(text, color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.weight(1f))
     }
 }

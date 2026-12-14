@@ -464,6 +464,7 @@ private fun ColumnScope.StatsColumn() {
             Column {
                 Text("FPS", color = GS.Dim, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Text(s.fps?.toString() ?: "--", color = fc, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 31.sp)
+                s.screenHz?.let { Text("{0} Hz screen".replace("{0}", "$it"), color = GS.Dim, fontSize = 10.sp, maxLines = 1) }
                 Text(
                     if (history.size > 2) "min {0} • avg {1}".replace("{0}", "${history.min()}").replace("{1}", "${history.average().toInt()}") else " ",
                     color = GS.Faint, fontSize = 10.sp, maxLines = 1,
@@ -715,8 +716,7 @@ private fun LiveRow(ctx: Context, pkg: String, f: Feature, sel: Map<String, Stri
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(f.title, color = if (supported) GS.Text else GS.Faint, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (f.root) { Spacer(Modifier.width(5.dp)); Pill("ROOT", GS.Amber) }
-                    if (f.experimental) { Spacer(Modifier.width(5.dp)); Pill("EXP", GS.RedSoft) }
+                    FeatureTags(f, gap = 5.dp)
                 }
                 val status = when {
                     !supported -> if (f.root) "Needs Root" else "Needs Android {0}+".replace("{0}", "${androidVersion(f.minSdk)}")

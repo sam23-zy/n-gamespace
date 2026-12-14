@@ -253,28 +253,30 @@ fun IconBadge(res: Int, size: Dp = 44.dp, tint: Color = GS.Red) {
 
 /** A titled row inside a settings panel. */
 @Composable
-fun SettingRow(title: String, sub: String? = null, badge: String? = null, subColor: Color = GS.Dim, modifier: Modifier = Modifier, wide: Boolean = true, control: @Composable () -> Unit) {
+fun SettingRow(title: String, sub: String? = null, badge: String? = null, subColor: Color = GS.Dim, modifier: Modifier = Modifier, wide: Boolean = true, feature: com.kyro.game.space.gs.feature.Feature? = null, control: @Composable () -> Unit) {
     if (wide) {
         Row(modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(0.42f).padding(end = 10.dp)) { RowTitle(title, sub, badge, subColor) }
+            Column(Modifier.weight(0.42f).padding(end = 10.dp)) { RowTitle(title, sub, badge, subColor, feature) }
             Box(Modifier.weight(0.58f)) { control() }
         }
     } else {
         Column(modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            RowTitle(title, sub, badge, subColor)
+            RowTitle(title, sub, badge, subColor, feature)
             Spacer(Modifier.height(6.dp))
             control()
         }
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun RowTitle(title: String, sub: String?, badge: String?, subColor: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = GS.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+private fun RowTitle(title: String, sub: String?, badge: String?, subColor: Color, feature: com.kyro.game.space.gs.feature.Feature?) {
+    androidx.compose.foundation.layout.FlowRow(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(3.dp)) {
+        Text(title, color = GS.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterVertically))
         if (badge != null) {
-            Spacer(Modifier.width(6.dp)); Pill(badge, GS.Amber)
+            Spacer(Modifier.width(6.dp)); Pill(badge, GS.Amber, Modifier.align(Alignment.CenterVertically))
         }
+        if (feature != null) Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) { FeatureTags(feature) }
     }
     if (sub != null) Text(sub, color = subColor, fontSize = 11.5.sp, lineHeight = 15.sp)
 }

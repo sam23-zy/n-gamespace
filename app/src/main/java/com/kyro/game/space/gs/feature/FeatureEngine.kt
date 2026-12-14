@@ -44,6 +44,14 @@ class Tx(private val sh: Shell, private val base: List<String> = emptyList()) {
         } else failures++
     }
 
+    /** Like [setting], but only when the phone already has this key (vendor keys such as Xiaomi's). */
+    suspend fun settingIfPresent(ns: String, key: String, value: String): Boolean {
+        val old = sh.exec("settings get $ns $key").out.lines().lastOrNull()?.trim().orEmpty()
+        if (old.isEmpty() || old == "null") return false
+        setting(ns, key, value)
+        return true
+    }
+
     suspend fun prop(key: String, value: String) {
         val old = sh.exec("getprop $key").out.trim()
         val r = sh.exec("setprop $key ${shq(value)}")
@@ -178,9 +186,10 @@ object FeatureEngine {
             "lw_texture", "fps_target" -> return applyIntervention(tx, sh, id, pkg, sel)
             "refresh" -> {
                 val hz = minOf(v.toFloat(), maxRefresh(ctx)).let { if (it < 30f) v.toFloat() else it }
-                tx.setting("system", "peak_refresh_rate", "%.1f".format(java.util.Locale.US, hz))
-                tx.setting("system", "min_refresh_rate", "%.1f".format(java.util.Locale.US, hz))
-                return "${hz.toInt()}Hz"
+                lockRefresh(tx, hz)
+                kotlinx.coroutines.delay(1200)
+                val now = currentRefresh(ctx)
+                return if (now != null && kotlin.math.abs(now - hz) > 3f) "${hz.toInt()}Hz set, phone shows ${now.toInt()}Hz" else "${hz.toInt()}Hz"
             }
             "msaa" -> tx.prop("debug.egl.force_msaa", "true")
             "gpu_driver" -> if (v == "angle") routeAngle(tx, pkg)
@@ -473,8 +482,7 @@ object FeatureEngine {
         if (undoById.containsKey(HEAT)) return@withLock false
         undoById.remove("thermal")?.asReversed()?.forEach { sh.exec(it) }
         val tx = Tx(sh, undoById.values.flatten())
-        tx.setting("system", "peak_refresh_rate", "60.0")
-        tx.setting("system", "min_refresh_rate", "60.0")
+        lockRefresh(tx, 60f)
         undoById[HEAT] = tx.undo.toList()
         Prefs.pendingRevert = undoById.values.flatten()
         true
@@ -492,6 +500,27 @@ object FeatureEngine {
         }
         Prefs.pendingRevert = undoById.values.flatten()
         true
+    }
+
+    /**
+     * Holds the screen at [hz]. Android's own keys work on most phones; Xiaomi/Redmi/POCO and Samsung keep
+     * their own refresh setting that overrides them, so those keys are set too, but only where they exist.
+     */
+    private suspend fun lockRefresh(tx: Tx, hz: Float) {
+        val f = "%.1f".format(java.util.Locale.US, hz)
+        tx.setting("system", "peak_refresh_rate", f)
+        tx.setting("system", "min_refresh_rate", f)
+        val i = hz.toInt().toString()
+        tx.settingIfPresent("secure", "user_refresh_rate", i) // Xiaomi
+        tx.settingIfPresent("secure", "miui_refresh_rate", i) // Xiaomi
+        if (hz <= 60.5f) tx.settingIfPresent("secure", "refresh_rate_mode", "0") // Samsung: 0 = standard 60 Hz
+    }
+
+    /** Refresh rate the screen is running at right now. */
+    fun currentRefresh(ctx: Context): Float? = try {
+        ctx.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(android.view.Display.DEFAULT_DISPLAY).refreshRate
+    } catch (_: Throwable) {
+        null
     }
 
     private suspend fun routeAngle(tx: Tx, pkg: String) {

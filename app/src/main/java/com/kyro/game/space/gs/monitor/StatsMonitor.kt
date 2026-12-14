@@ -35,16 +35,24 @@ data class Stats(
     val chargeWatts: Float? = null,
     /** True when the phone does not let us read GPU load (checked for a few seconds with a core). */
     val gpuHidden: Boolean = false,
+    /** Refresh rate the screen runs at right now (Hz). */
+    val screenHz: Int? = null,
 ) {
-    /** Rough performance index: current CPU clock vs max, reduced when hot. */
-    val perfIndex: Int?
-        get() {
-            val cur = cpuMhz ?: return null
-            val max = cpuMaxMhz ?: return null
-            val t = cpuTemp ?: batTemp
-            val thermal = if (t <= 40f) 1f else (1f - (t - 40f) * 0.025f).coerceAtLeast(0.5f)
-            return (100f * cur / max * thermal * 1.35f).toInt().coerceIn(1, 150)
-        }
+    /**
+     * Game readiness score 0–100, from what slows a game down right now: heat (40 %), free RAM (25 %),
+     * CPU load (20 %) and battery level (15 %). 100 = cool, free and ready; under 50 = expect drops.
+     */
+    val score: Int
+        get() = scoreOf(cpuTemp ?: batTemp, ramPct, cpu, battery, charging)
+}
+
+internal fun scoreOf(temp: Float, ramPct: Int, cpu: Int?, battery: Int, charging: Boolean): Int {
+    fun lin(v: Float, good: Float, bad: Float) = ((bad - v) / (bad - good)).coerceIn(0f, 1f)
+    val heat = if (temp <= 0f) 1f else lin(temp, 36f, 48f)
+    val ram = lin(ramPct.toFloat(), 60f, 95f)
+    val load = cpu?.let { lin(it.toFloat(), 50f, 100f) } ?: 1f
+    val bat = if (charging) 1f else lin(battery.toFloat(), 30f, 5f)
+    return Math.round(100f * (0.40f * heat + 0.25f * ram + 0.20f * load + 0.15f * bat)).coerceIn(0, 100)
 }
 
 /** Collects live device stats. One shell round-trip per sample keeps the overhead tiny. */
@@ -185,6 +193,12 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
             remainingMin = remaining,
             chargeWatts = watts,
             gpuHidden = gpu == null && gpuMisses >= 3,
+            screenHz = try {
+                ctx.getSystemService(android.hardware.display.DisplayManager::class.java)
+                    .getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate?.let { Math.round(it) }
+            } catch (_: Throwable) {
+                null
+            },
         ).also { last = it }
     }
 
@@ -208,25 +222,66 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
         null
     }
 
-    /** FPS of the focused app from SurfaceFlinger frame timestamps (`--latency`), for ROMs where code 1013 does not work. */
+    /**
+     * FPS of the focused app from SurfaceFlinger frame timestamps (`--latency`), for ROMs where code 1013
+     * does not work. The game draws into the "SurfaceView[…](BLAST)" layer: the plain "SurfaceView[…]" one is
+     * only a container and never has frames, so every layer of the game is tried until one has frames.
+     */
     private suspend fun latencyFps(): Int? {
         val pkg = focus() ?: ctx.packageName
-        if (layer == null || layerPkg != pkg || layerAge++ > 10) {
-            layerAge = 0; layerPkg = pkg
-            val list = ShellManager.exec("dumpsys SurfaceFlinger --list", 4_000).out.lines().map { it.trim() }.filter { it.contains(pkg) }
-            layer = list.firstOrNull { it.startsWith("SurfaceView") && !it.contains("Background") }
-                ?: list.firstOrNull { it.contains("BLAST") && !it.startsWith("Bounds") }
-                ?: list.firstOrNull { !it.startsWith("Bounds") }
+        if (layerPkg != pkg || layerAge++ > 15) {
+            layerAge = 0; layerPkg = pkg; layer = null
+            val list = ShellManager.exec("dumpsys SurfaceFlinger --list", 4_000).out.lines().map { it.trim() }
+                .filter { it.contains(pkg) && !it.startsWith("Bounds") && !it.startsWith("Background") && !it.startsWith("Input") }
+            layers = rankLayers(list)
         }
-        val l = layer ?: return null
-        val now = System.nanoTime()
+        layer?.let { l -> framesOf(l)?.let { return it }; layer = null }
+        // Find the layer that actually receives frames (at most 4 tries per sample).
+        for (l in layers.take(4)) {
+            val f = framesOf(l) ?: continue
+            layer = l
+            layers = listOf(l) + (layers - l)
+            return f
+        }
+        return null
+    }
+
+    private var layers: List<String> = emptyList()
+
+    /** Frames presented in the last second by [l], or null when the layer has no frame timestamps. */
+    private suspend fun framesOf(l: String): Int? {
         val r = ShellManager.exec("dumpsys SurfaceFlinger --latency '${l.replace("'", "'\\''")}'", 4_000)
+        val now = System.nanoTime()
         val ts = r.out.lines().drop(1).mapNotNull { line ->
             line.trim().split(Regex("\\s+")).getOrNull(1)?.toLongOrNull()?.takeIf { it in 1 until Long.MAX_VALUE }
-        }
-        if (ts.isEmpty()) { layer = null; return null }
-        return ts.count { it > now - 1_000_000_000L && it <= now + 50_000_000L }.coerceIn(0, 240)
+        }.sorted()
+        if (ts.size < 2) return null
+        return fpsFromTimestamps(ts, now)
     }
+
+    companion object {
+        /** Orders the game's layers so the one that draws frames comes first. */
+        internal fun rankLayers(list: List<String>): List<String> = list.sortedBy {
+            when {
+                it.startsWith("SurfaceView") && it.contains("BLAST") -> 0
+                it.contains("BLAST") -> 1
+                it.startsWith("SurfaceView") -> 2
+                else -> 3
+            }
+        }
+
+        /**
+         * FPS from sorted present timestamps (ns). SurfaceFlinger keeps only the last ~128 frames, which is
+         * less than one second at 144 Hz: then the rate is measured over the frames it has.
+         */
+        internal fun fpsFromTimestamps(ts: List<Long>, now: Long): Int {
+            val newest = ts.last()
+            if (now - newest > 1_500_000_000L) return 0 // nothing drawn for 1.5 s (paused / menu)
+            val recent = ts.filter { it > now - 1_000_000_000L }
+            if (recent.size >= 2 && ts.first() <= now - 1_000_000_000L) return recent.size.coerceIn(0, 240)
+            val span = (newest - ts.first()).coerceAtLeast(1)
+            return ((ts.size - 1) * 1e9 / span).let { Math.round(it).toInt() }.coerceIn(0, 240)
+        }
 
     private val cpuMax: Int? by lazy {
         try {
@@ -252,7 +307,6 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
         null
     }
 
-    companion object {
         private const val SEP = "echo '#--#'"
         private val GPU_FILES = listOf(
             "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage", "/sys/kernel/gpu/gpu_busy", "/sys/class/misc/mali0/device/utilization",

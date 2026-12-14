@@ -177,6 +177,29 @@ object Features {
         Feature("lt_steps", "Hard distance steps", "Near-to-far detail changes become stepped (nearest mip).", Cat.TEXTURE, minSdk = 29),
     )
 
+    /**
+     * Works only on some phones: the phone maker's ROM, screen, GPU driver or the game itself decides
+     * whether Android's setting is honoured. On other phones the switch turns on but nothing changes.
+     */
+    val SOME_PHONES = setOf(
+        "refresh", "saturation", "color_mode", "lw_texture", "fps_target", "msaa", "gpu_driver", "game_filter", "skiavk",
+        "game_mode", "perf_mode", "thermal", "low_latency", "headsup_off", "panel_lock", "touch",
+        "light_texture", "lt_sharp", "lt_steps",
+        "cpu_gov", "gpu_boost", "top_app", "affinity", "priority", "io_boost",
+    )
+
+    /** Makes the CPU/GPU or screen work harder, so the phone gets warmer and uses more battery. */
+    val HEAT = setOf(
+        "refresh", "msaa", "game_mode", "perf_mode", "thermal", "saver_off", "brightness",
+        "cpu_gov", "gpu_boost", "top_app", "affinity", "priority",
+    )
+
     private val byId = all.associateBy { it.id }
     operator fun get(id: String): Feature? = byId[id]
 }
+
+/** See [Features.SOME_PHONES]. */
+val Feature.somePhones: Boolean get() = id in Features.SOME_PHONES
+
+/** See [Features.HEAT]. */
+val Feature.heat: Boolean get() = id in Features.HEAT

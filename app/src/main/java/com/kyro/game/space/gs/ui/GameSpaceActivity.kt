@@ -41,6 +41,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -187,6 +188,8 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
     var adbOpen by remember { mutableStateOf(false) }
     var exitAsk by remember { mutableStateOf(false) }
     var infoOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
+    var firstVisit by remember { mutableStateOf(!Prefs.firstVisitSeen) }
     // Back (and the power button) ask before leaving Game Space. The Light Texture page handles its own back.
     androidx.activity.compose.BackHandler(enabled = !textureOpen && taskOpen == null) { exitAsk = true }
     // Every time Game Space comes back, re-validate the core; if none answers, ask for it again.
@@ -250,7 +253,7 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
     Box(Modifier.fillMaxSize()) {
         SpaceBackground()
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
-            Rail(page, onPage = { page = it }, onPower = { exitAsk = true }, onInfo = { infoOpen = true }, active = session is SessionState.Active)
+            Rail(page, onPage = { page = it }, onPower = { exitAsk = true }, onInfo = { infoOpen = true }, onSettings = { settingsOpen = true }, active = session is SessionState.Active)
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
                 val compact = maxHeight < 360.dp
                 AnimatedContent(page, transitionSpec = {
@@ -336,6 +339,8 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
     if (adbOpen) AdbDialog { adbOpen = false }
     if (staminaOpen) StaminaDialog { staminaOpen = false }
     if (infoOpen) GameSpaceInfoDialog { infoOpen = false }
+    if (settingsOpen) GameSpaceSettingsDialog { settingsOpen = false }
+    if (firstVisit && !coreAsk) FirstVisitDialog { firstVisit = false }
     if (exitAsk) GlassDialog({ exitAsk = false }, "Exit Game Space?") {
         val act = session as? SessionState.Active
         Text(
@@ -371,7 +376,7 @@ private fun CoreAskDialog(core: com.kyro.game.space.gs.shell.CoreStatus, onAdb: 
 }
 
 @Composable
-private fun Rail(page: Page, onPage: (Page) -> Unit, onPower: () -> Unit, onInfo: () -> Unit, active: Boolean) {
+private fun Rail(page: Page, onPage: (Page) -> Unit, onPower: () -> Unit, onInfo: () -> Unit, onSettings: () -> Unit, active: Boolean) {
     Column(
         Modifier.fillMaxHeight().width(74.dp)
             .background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = .5f), Color.Black.copy(alpha = .18f))))
@@ -409,6 +414,17 @@ private fun Rail(page: Page, onPage: (Page) -> Unit, onPower: () -> Unit, onInfo
                     }
                     Spacer(Modifier.width(10.dp))
                 }
+            }
+            // Quick shortcut under Tuning: floating window, tags and safety notes.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(10.dp))
+                Box(
+                    Modifier.size(width = 50.dp, height = 36.dp).clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(12.dp))
+                        .clickable(onClick = onSettings),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Filled.Settings, "Settings", tint = GS.Dim, modifier = Modifier.size(19.dp)) }
+                Spacer(Modifier.width(10.dp))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -505,7 +521,7 @@ private fun GamesPage(
                             s.ping < 120 -> GS.Amber
                             else -> GS.Red
                         })
-                        StripStat("Score", s.perfIndex?.let { "$it%" } ?: "--", GS.Violet)
+                        StripStat("Score", "${s.score}/100", if (s.score >= 75) GS.Green else if (s.score >= 50) GS.Amber else GS.Red)
                         StripStat("Battery", "${s.battery}%", if (s.battery <= 15) GS.Red else GS.Green, last = true)
                     }
                     Spacer(Modifier.width(10.dp))

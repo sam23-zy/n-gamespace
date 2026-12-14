@@ -143,7 +143,7 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                 PanelTitle(R.drawable.gs_ic_nav_tune, "Graphics", GS.Violet)
                 val wide = boxW > 760.dp || !twoCol
                 SettingRow(
-                    "Refresh rate", if (maxHz < 143) "${maxHz.toInt()} Hz max on this phone" else null, wide = wide,
+                    "Refresh rate", if (maxHz < 143) "${maxHz.toInt()} Hz max on this phone" else null, wide = wide, feature = Features["refresh"],
                 ) {
                     val opts = listOf("off" to "Auto", "60" to "60", "90" to "90", "120" to "120", "144" to "144")
                     Segmented(opts, sel["refresh"] ?: "off", disabled = opts.map { it.first }.filter { it != "off" && it.toFloat() > maxHz + 1 }.toSet(), accent = GS.Violet) {
@@ -152,7 +152,7 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                 }
                 Divider()
                 var sat by remember(sel["saturation"]) { mutableFloatStateOf(sel["saturation"]?.toFloatOrNull() ?: 1f) }
-                SettingRow("Color saturation", "%.1fx".format(sat), subColor = GS.Violet, wide = wide) {
+                SettingRow("Color saturation", "%.1fx".format(sat), subColor = GS.Violet, wide = wide, feature = Features["saturation"]) {
                     Column {
                         RedSlider(sat, { sat = it }, 0.8f..2.0f, steps = 11, onDone = {
                             set("saturation", if (kotlin.math.abs(sat - 1f) < 0.05f) null else "%.1f".format(java.util.Locale.US, sat))
@@ -163,7 +163,7 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                     }
                 }
                 Divider()
-                SettingRow("Color mode", "Depends on your screen", wide = wide) {
+                SettingRow("Color mode", "Depends on your screen", wide = wide, feature = Features["color_mode"]) {
                     Segmented(listOf("off" to "Auto", "0" to "Natural", "1" to "Vivid", "2" to "Contrast"), sel["color_mode"] ?: "off", accent = GS.Violet) {
                         set("color_mode", it.takeIf { v -> v != "off" })
                     }
@@ -172,7 +172,7 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                 var res by remember(sel["lw_texture"]) { mutableFloatStateOf(sel["lw_texture"]?.toFloatOrNull() ?: 1f) }
                 SettingRow(
                     "Game resolution", "${(res * 100).toInt()}% · ${if (res >= 0.99f) "Native" else if (sdk >= 33) "Downscaled" else "Global"}",
-                    badge = if (sdk >= 33) "Android 13+" else "Global", subColor = GS.Violet, wide = wide,
+                    badge = if (sdk >= 33) "Android 13+" else "Global", subColor = GS.Violet, wide = wide, feature = Features["lw_texture"],
                 ) {
                     Column {
                         RedSlider(res, { res = it }, 0.5f..1f, steps = 9, onDone = {
@@ -184,26 +184,26 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                     }
                 }
                 Divider()
-                SettingRow("FPS limit", if (sdk < 33) "Android 13+ only" else null, wide = wide) {
+                SettingRow("FPS limit", if (sdk < 33) "Android 13+ only" else null, wide = wide, feature = Features["fps_target"]) {
                     Segmented(listOf("30" to "30", "60" to "60", "90" to "90", "120" to "120", "max" to "Max"), sel["fps_target"] ?: "max", enabled = sdk >= 33, accent = GS.Violet) {
                         set("fps_target", it.takeIf { v -> v != "max" })
                     }
                 }
                 Divider()
-                SettingRow("Anti-aliasing 4x MSAA", "Applies after the game restarts", wide = true) {
+                SettingRow("Anti-aliasing 4x MSAA", "Applies after the game restarts", wide = true, feature = Features["msaa"]) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                         NeonSwitch(sel.containsKey("msaa")) { set("msaa", if (it) "1" else null) }
                     }
                 }
                 Divider()
-                SettingRow("Graphics driver", if (sdk < 29) "Android 10+ only" else null, wide = wide) {
+                SettingRow("Graphics driver", if (sdk < 29) "Android 10+ only" else null, wide = wide, feature = Features["gpu_driver"]) {
                     Segmented(
                         listOf("default" to "Default", "game" to "Game Driver", "angle" to "ANGLE"), sel["gpu_driver"] ?: "default", enabled = sdk >= 29,
                         subLabels = mapOf("default" to "System", "game" to "Updatable", "angle" to "Vulkan"),
                      accent = GS.Violet) { set("gpu_driver", it.takeIf { v -> v != "default" }) }
                 }
                 Divider()
-                SettingRow("Brightness lock", null, wide = wide) {
+                SettingRow("Brightness lock", null, wide = wide, feature = Features["brightness"]) {
                     Segmented(listOf("off" to "Auto", "128" to "50%", "192" to "75%", "255" to "100%"), sel["brightness"] ?: "off", accent = GS.Violet) {
                         set("brightness", it.takeIf { v -> v != "off" })
                     }
@@ -215,13 +215,13 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
             }
             val performance: @Composable ColumnScope.() -> Unit = {
                 PanelTitle(R.drawable.gs_ic_nav_perf, "Performance", GS.RedSoft)
-                SettingRow("Game Mode", if (sdk < 31) "Android 12+ only" else null, wide = false) {
+                SettingRow("Game Mode", if (sdk < 31) "Android 12+ only" else null, wide = false, feature = Features["game_mode"]) {
                     Segmented(listOf("standard" to "Standard", "performance" to "Boost", "battery" to "Saver"), sel["game_mode"] ?: "standard", enabled = sdk >= 31) {
                         set("game_mode", it.takeIf { v -> v != "standard" })
                     }
                 }
                 Divider()
-                SettingRow("System animation", null, wide = false) {
+                SettingRow("System animation", null, wide = false, feature = Features["anim"]) {
                     Segmented(listOf("1" to "Normal", "0.5" to "Fast", "0" to "Off"), sel["anim"] ?: "1") {
                         set("anim", it.takeIf { v -> v != "1" })
                     }
@@ -285,17 +285,10 @@ fun FeatureSwitch(f: Feature, sel: Map<String, String>, core: CoreStatus, set: (
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(f.title, color = if (supported) GS.Text else GS.Faint, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    if (f.root) {
-                        Spacer(Modifier.width(6.dp)); Pill("ROOT", GS.Amber)
-                    }
-                    if (f.experimental) {
-                        Spacer(Modifier.width(6.dp)); Pill("EXP", GS.RedSoft)
-                    }
-                    if (Build.VERSION.SDK_INT < f.minSdk) {
-                        Spacer(Modifier.width(6.dp)); Pill("API ${f.minSdk}+", GS.Dim)
-                    }
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(f.title, color = if (supported) GS.Text else GS.Faint, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterVertically))
+                    Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) { FeatureTags(f) }
                 }
                 Text(f.desc, color = GS.Dim, fontSize = 11.sp, lineHeight = 14.sp)
             }
@@ -378,7 +371,7 @@ private fun ToolsSection(selected: String?, core: CoreStatus, onTool: (String) -
 
 /** Global switch for the in-game floating window (all games), with the overlay permission it needs. */
 @Composable
-private fun FloatingSwitch() {
+internal fun FloatingSwitch() {
     val ctx = LocalContext.current
     val on by Prefs.floating.collectAsState()
     var allowed by remember { mutableStateOf(com.kyro.game.space.gs.core.AppPerms.overlay(ctx)) }
@@ -395,7 +388,7 @@ private fun FloatingSwitch() {
                     Spacer(Modifier.width(6.dp)); Pill("ALL GAMES", GS.Dim)
                 }
                 Text(
-                    "A small bubble over the game. Tap it for live FPS, CPU, GPU, RAM, temperature and connection, and to change features without leaving the game.",
+                    "A small bubble over the game. Tap it for live FPS, CPU, GPU, RAM, temperature and connection, and to change features without leaving the game. Third-party app: use it at your own risk.",
                     color = GS.Dim, fontSize = 11.sp, lineHeight = 14.sp,
                 )
             }

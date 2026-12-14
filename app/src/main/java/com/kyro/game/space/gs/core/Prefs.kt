@@ -157,6 +157,11 @@ object Prefs {
         get() = sp.getInt("adb_port", 0)
         set(v) = sp.edit { putInt("adb_port", v) }
 
+    /** The "Before you play" notice was confirmed. */
+    var firstVisitSeen: Boolean
+        get() = sp.getBoolean("first_visit_seen", false)
+        set(v) = sp.edit { putBoolean("first_visit_seen", v) }
+
     var textureTipSeen: Boolean
         get() = sp.getBoolean("texture_tip", false)
         set(v) = sp.edit { putBoolean("texture_tip", v) }
