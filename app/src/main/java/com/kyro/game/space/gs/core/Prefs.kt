@@ -53,6 +53,15 @@ object Prefs {
         _panelAlpha.value = v; sp.edit { putFloat("panel_alpha", v) }
     }
 
+    /** Feature tags the user turned off in Game Space settings (SOME PHONES, HEAT, EXP, ROOT, API). */
+    private val _hiddenTags = MutableStateFlow<Set<String>>(emptySet())
+    val hiddenTags: StateFlow<Set<String>> = _hiddenTags
+
+    fun setTagShown(tag: String, shown: Boolean) {
+        val v = if (shown) _hiddenTags.value - tag else _hiddenTags.value + tag
+        _hiddenTags.value = v; sp.edit { putStringSet("hidden_tags", v) }
+    }
+
     /** Apps last chosen for App blocker of [pkg], kept when the blocker is switched off. */
     fun lastBlocked(pkg: String): String? = sp.getString("app_block_last_$pkg", null)
     fun setLastBlocked(pkg: String, list: String?) = sp.edit { putString("app_block_last_$pkg", list) }
@@ -73,6 +82,7 @@ object Prefs {
         _lastGame.value = sp.getString("last_game", null)
         _effects.value = sp.getBoolean("effects", true)
         _floating.value = sp.getBoolean("floating", true)
+        _hiddenTags.value = sp.getStringSet("hidden_tags", emptySet())?.toSet() ?: emptySet()
         _panelAlpha.value = sp.getFloat("panel_alpha", 0.86f).let { if (it < 0.7f) 0.7f else it }
     }
 

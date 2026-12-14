@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,36 +32,65 @@ import com.kyro.game.space.gs.feature.somePhones
 /** Orange used for the HEAT tag. */
 val HeatColor = Color(0xFFFF7A45)
 
+/** Tags a feature can carry. Each one can be hidden in Game Space settings. */
+const val TAG_SOME = "SOME PHONES"
+const val TAG_HEAT = "HEAT"
+const val TAG_EXP = "EXP"
+const val TAG_ROOT = "ROOT"
+const val TAG_API = "API"
+
 /** Every tag a feature can carry, in one place, so Tuning, the floating window and the legend agree. */
 @Composable
 fun FeatureTags(f: Feature, gap: Dp = 6.dp) {
-    if (f.root) { Spacer(Modifier.width(gap)); Pill("ROOT", GS.Amber) }
-    if (f.experimental) { Spacer(Modifier.width(gap)); Pill("EXP", GS.RedSoft) }
-    if (f.somePhones) { Spacer(Modifier.width(gap)); Pill("SOME PHONES", GS.Cyan) }
-    if (f.heat) { Spacer(Modifier.width(gap)); Pill("HEAT", HeatColor) }
-    if (Build.VERSION.SDK_INT < f.minSdk) { Spacer(Modifier.width(gap)); Pill("API ${f.minSdk}+", GS.Dim) }
+    val hidden by Prefs.hiddenTags.collectAsState()
+    if (f.root && TAG_ROOT !in hidden) { Spacer(Modifier.width(gap)); Pill("ROOT", GS.Amber) }
+    if (f.experimental && TAG_EXP !in hidden) { Spacer(Modifier.width(gap)); Pill("EXP", GS.RedSoft) }
+    if (f.somePhones && TAG_SOME !in hidden) { Spacer(Modifier.width(gap)); Pill("SOME PHONES", GS.Cyan) }
+    if (f.heat && TAG_HEAT !in hidden) { Spacer(Modifier.width(gap)); Pill("HEAT", HeatColor) }
+    if (Build.VERSION.SDK_INT < f.minSdk && TAG_API !in hidden) { Spacer(Modifier.width(gap)); Pill("API ${f.minSdk}+", GS.Dim) }
 }
 
-/** What every tag means. Shown in Game Space settings and in About Game Space. */
+/**
+ * What every tag means. With [switches], the feature tags get an on/off switch: off hides that tag on
+ * every feature (Tuning and the floating window); the meaning stays here.
+ */
 @Composable
-fun TagLegend() {
-    TagLine("SOME PHONES", GS.Cyan, "Works only on some phones. The phone maker's system, the screen, the graphics driver or the game decides whether it is used: on other phones the switch turns on but nothing changes. Check the result in the floating window (for example FPS and screen Hz).")
-    TagLine("HEAT", HeatColor, "Makes the CPU, GPU or screen work harder. The phone gets warmer and uses more battery. Turn it on only when the game really needs it.")
-    TagLine("EXP", GS.RedSoft, "Experimental. Works on many phones but not all: on some it has no effect or can cause glitches. If the game misbehaves, turn it off. Like every feature, it is undone when the game closes.")
-    TagLine("ROOT", GS.Amber, "Needs Root (su) or Shizuku running as root. Without it the switch stays off.")
-    TagLine("API 29+", GS.Dim, "Needs this Android version or newer (API 29 = Android 10, 31 = Android 12, 33 = Android 13).")
-    TagLine("Android 13+", GS.Violet, "Uses the Android 13 game tools; older phones use a global fallback.")
-    TagLine("LIVE", GS.Green, "The selected game is running now: changes apply to it right away.")
-    TagLine("PER GAME", GS.Dim, "The tool works on the selected game only.")
-    TagLine("ALL GAMES", GS.Dim, "One setting shared by every game.")
-    TagLine("NEW", GS.Amber, "Recently added.")
+fun TagLegend(switches: Boolean = false) {
+    val hidden by Prefs.hiddenTags.collectAsState()
+    @Composable
+    fun line(key: String?, tag: String, color: Color, text: String) =
+        TagLine(tag, color, text, if (switches && key != null) key !in hidden else null) { Prefs.setTagShown(key ?: return@TagLine, it) }
+    if (switches) {
+        val all = listOf(TAG_SOME, TAG_HEAT, TAG_EXP, TAG_ROOT, TAG_API)
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Show tags on features", color = GS.Text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("Turn a tag off to hide it in Tuning and the floating window.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            NeonSwitch(all.any { it !in hidden }) { on -> all.forEach { t -> Prefs.setTagShown(t, on) } }
+        }
+    }
+    line(TAG_SOME, "SOME PHONES", GS.Cyan, "Works only on some phones. The phone maker's system, the screen, the graphics driver or the game decides whether it is used: on other phones the switch turns on but nothing changes. Check the result in the floating window (for example FPS and screen Hz).")
+    line(TAG_HEAT, "HEAT", HeatColor, "Makes the CPU, GPU or screen work harder. The phone gets warmer and uses more battery. Turn it on only when the game really needs it.")
+    line(TAG_EXP, "EXP", GS.RedSoft, "Experimental. Works on many phones but not all: on some it has no effect or can cause glitches. If the game misbehaves, turn it off. Like every feature, it is undone when the game closes.")
+    line(TAG_ROOT, "ROOT", GS.Amber, "Needs Root (su) or Shizuku running as root. Without it the switch stays off.")
+    line(TAG_API, "API 29+", GS.Dim, "Needs this Android version or newer (API 29 = Android 10, 31 = Android 12, 33 = Android 13).")
+    line(null, "Android 13+", GS.Violet, "Uses the Android 13 game tools; older phones use a global fallback.")
+    line(null, "LIVE", GS.Green, "The selected game is running now: changes apply to it right away.")
+    line(null, "PER GAME", GS.Dim, "The tool works on the selected game only.")
+    line(null, "ALL GAMES", GS.Dim, "One setting shared by every game.")
+    line(null, "NEW", GS.Amber, "Recently added.")
 }
 
 @Composable
-fun TagLine(tag: String, color: Color, text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.width(104.dp)) { Pill(tag, color) }
-        Text(text, color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.weight(1f))
+fun TagLine(tag: String, color: Color, text: String, shown: Boolean? = null, onShown: (Boolean) -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(104.dp)) { Pill(tag, if (shown == false) GS.Faint else color) }
+        Text(text, color = if (shown == false) GS.Faint else GS.Dim, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.weight(1f))
+        if (shown != null) {
+            Spacer(Modifier.width(10.dp))
+            NeonSwitch(shown, onChange = onShown)
+        }
     }
 }
 
@@ -112,7 +143,7 @@ fun GameSpaceSettingsDialog(onDismiss: () -> Unit) {
         FloatingSwitch()
         Spacer(Modifier.height(10.dp))
         Text("TAGS", color = GS.Violet, fontSize = 11.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
-        TagLegend()
+        TagLegend(switches = true)
         Spacer(Modifier.height(10.dp))
         Text("SCORE", color = GS.Violet, fontSize = 11.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
         Text(

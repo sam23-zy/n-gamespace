@@ -711,6 +711,8 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Show tags on features || Tampilkan tanda pada fitur || Tunjukkan tanda pada ciri || Ipakita ang mga tag sa mga feature
+Turn a tag off to hide it in Tuning and the floating window. || Matikan tanda untuk menyembunyikannya di Tuning dan floating window. || Matikan tanda untuk menyembunyikannya dalam Tuning dan tetingkap terapung. || I-off ang tag para itago ito sa Tuning at sa floating window.
 SOME PHONES || HP TERTENTU || TELEFON TERTENTU || ILANG PHONE
 HEAT || PANAS || PANAS || INIT
 {0} Hz screen || Layar {0} Hz || Skrin {0} Hz || Screen {0} Hz
