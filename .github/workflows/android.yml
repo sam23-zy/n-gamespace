@@ -45,7 +45,7 @@ jobs:
 
       # Signing keys must stay the SAME from build to build, otherwise Android refuses to
       # install a new APK over the old one ("App not installed"). Order of preference:
-      #   1. the owner's NOX key from repo secrets NOX_KEYSTORE_BASE64 (or NGAMESPACE) + NOX_KEYSTORE_PASSWORD
+      #   1. the owner's NOX key from repo secrets NOX_KEYSTORE_BASE64 (or NGAMESPACE) + NOX_KEYSTORE_PASSWORD (or NOXGAMESPACE)
       #      (optional NOX_KEY_PASSWORD, NOX_KEY_ALIAS): signs BOTH the APK and the AAB
       #   2. repo secret DEBUG_KEYSTORE_BASE64 / UPLOAD_KEYSTORE_BASE64
       #   3. keys kept in the Actions cache from an earlier build
@@ -64,7 +64,7 @@ jobs:
         id: prep
         env:
           NOX_KEYSTORE_BASE64: ${{ secrets.NOX_KEYSTORE_BASE64 || secrets.NGAMESPACE }}
-          NOX_KEYSTORE_PASSWORD: ${{ secrets.NOX_KEYSTORE_PASSWORD }}
+          NOX_KEYSTORE_PASSWORD: ${{ secrets.NOX_KEYSTORE_PASSWORD || secrets.NOXGAMESPACE }}
           NOX_KEY_PASSWORD: ${{ secrets.NOX_KEY_PASSWORD }}
           NOX_KEY_ALIAS: ${{ secrets.NOX_KEY_ALIAS }}
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
@@ -98,6 +98,8 @@ jobs:
             done
             rm -f "$NOX"
             echo "nox=true" >> "$GITHUB_OUTPUT"
+            FP=$(keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey 2>/dev/null | grep -m1 "SHA256:" | sed 's/.*SHA256: //')
+            echo "::notice::APK and AAB signed with the NOX key (SHA-256 $FP)"
           elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
             echo "Debug key: from secret"
             echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
