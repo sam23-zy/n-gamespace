@@ -45,10 +45,12 @@ jobs:
 
       # Signing keys must stay the SAME from build to build, otherwise Android refuses to
       # install a new APK over the old one ("App not installed"). Order of preference:
-      #   1. repo secret DEBUG_KEYSTORE_BASE64 / UPLOAD_KEYSTORE_BASE64 (permanent)
-      #   2. keys kept in the Actions cache from an earlier build
-      #   3. generate new keys once, then keep them in the cache for the next builds
-      # No keystore is ever committed to the repository.
+      #   1. the owner's NOX key from repo secrets NOX_KEYSTORE_BASE64 + NOX_KEYSTORE_PASSWORD
+      #      (optional NOX_KEY_PASSWORD, NOX_KEY_ALIAS): signs BOTH the APK and the AAB
+      #   2. repo secret DEBUG_KEYSTORE_BASE64 / UPLOAD_KEYSTORE_BASE64
+      #   3. keys kept in the Actions cache from an earlier build
+      #   4. generate new keys once, then keep them in the cache for the next builds
+      # No keystore is ever committed to the repository (it is public).
       - name: Restore Signing Keys
         id: keys
         uses: actions/cache/restore@v4
@@ -59,11 +61,36 @@ jobs:
           key: nox-signing-keys-v1
 
       - name: Prepare Keystore & Environment
+        id: prep
         env:
+          NOX_KEYSTORE_BASE64: ${{ secrets.NOX_KEYSTORE_BASE64 }}
+          NOX_KEYSTORE_PASSWORD: ${{ secrets.NOX_KEYSTORE_PASSWORD }}
+          NOX_KEY_PASSWORD: ${{ secrets.NOX_KEY_PASSWORD }}
+          NOX_KEY_ALIAS: ${{ secrets.NOX_KEY_ALIAS }}
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+          USE_NOX=0
+          if [ -n "$NOX_KEYSTORE_BASE64" ] && [ -n "$NOX_KEYSTORE_PASSWORD" ]; then
+            USE_NOX=1
+            echo "Signing key: NOX key from secrets (APK + AAB)"
+            NOX="$RUNNER_TEMP/nox.jks"
+            echo "$NOX_KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$NOX"
+            SP="$NOX_KEYSTORE_PASSWORD"; KP="${NOX_KEY_PASSWORD:-$NOX_KEYSTORE_PASSWORD}"
+            ALIAS="$NOX_KEY_ALIAS"
+            [ -z "$ALIAS" ] && ALIAS=$(keytool -list -keystore "$NOX" -storepass "$SP" 2>/dev/null | grep -i 'PrivateKeyEntry' | head -n 1 | cut -d, -f1)
+            # The build files expect fixed aliases/passwords, so the same key is copied under those
+            # names. The certificate (what Android checks) stays exactly the owner's.
+            for pair in "debug.keystore:androiddebugkey" "my-upload-key.jks:upload"; do
+              f="${pair%%:*}"; a="${pair##*:}"
+              rm -f "$f"; cp "$NOX" "$f"
+              keytool -changealias -alias "$ALIAS" -destalias "$a" -keystore "$f" -storepass "$SP" -keypass "$KP"
+              keytool -keypasswd -alias "$a" -keypass "$KP" -new android -keystore "$f" -storepass "$SP"
+              keytool -storepasswd -new android -keystore "$f" -storepass "$SP"
+            done
+            rm -f "$NOX"
+            echo "nox=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
             echo "Debug key: from secret"
             echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > debug.keystore
           elif [ -f "debug.keystore" ]; then
@@ -74,21 +101,26 @@ jobs:
             echo "::warning::No saved debug key found, generating a new one (APK signature changes once)"
             keytool -genkey -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-          if [ -n "$UPLOAD_KEYSTORE_BASE64" ]; then
+          if [ "$USE_NOX" = 1 ]; then
+            : # NOX key already in place
+          elif [ -n "$UPLOAD_KEYSTORE_BASE64" ]; then
             echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
           elif [ ! -f "my-upload-key.jks" ]; then
             keytool -genkey -v -keystore my-upload-key.jks -alias upload -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NOX Game Space,O=NOX,C=US"
           fi
           # Print the certificate fingerprint so a changed signature is easy to spot in the log
-          echo "Debug APK certificate:"
+          echo "APK certificate:"
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA256:" || true
+          echo "AAB certificate:"
+          keytool -list -v -keystore my-upload-key.jks -storepass android -alias upload | grep -E "SHA256:" || true
           # Ensure .env placeholder exists for buildConfig/secrets plugin
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
             cp .env.example .env
           fi
 
       - name: Save Signing Keys
-        if: steps.keys.outputs.cache-hit != 'true'
+        # The owner's key is never put in the cache.
+        if: steps.keys.outputs.cache-hit != 'true' && steps.prep.outputs.nox != 'true'
         uses: actions/cache/save@v4
         with:
           path: |
@@ -109,8 +141,8 @@ jobs:
 
       - name: Build Release App Bundle (AAB)
         env:
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'android' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'android' }}
+          STORE_PASSWORD: ${{ steps.prep.outputs.nox == 'true' && 'android' || secrets.STORE_PASSWORD || 'android' }}
+          KEY_PASSWORD: ${{ steps.prep.outputs.nox == 'true' && 'android' || secrets.KEY_PASSWORD || 'android' }}
         run: ./gradlew bundleRelease --no-configuration-cache --no-parallel -Dkotlin.compiler.execution.strategy=daemon -Pkotlin.compiler.execution.strategy=daemon
 
       - name: Prune Old Artifacts
