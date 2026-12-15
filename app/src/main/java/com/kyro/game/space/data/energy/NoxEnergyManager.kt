@@ -63,6 +63,10 @@ object NoxEnergyManager {
 
     private var isLoaded = false
 
+    /** True when this process found no saved vault and started a new one (first run or app data cleared). */
+    var createdFresh = false
+        private set
+
     fun init(context: Context) {
         if (isLoaded) return
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -71,6 +75,7 @@ object NoxEnergyManager {
         val isInit = prefs.getBoolean(KEY_INITIALIZED, false)
         if (!isInit) {
             // First time initialization: grant initial 60 energy
+            createdFresh = true
             saveSecureEnergy(context, INITIAL_ENERGY, 1, deviceId)
             prefs.edit().putBoolean(KEY_INITIALIZED, true).apply()
             setMemoryEnergy(INITIAL_ENERGY)
@@ -130,7 +135,22 @@ object NoxEnergyManager {
         return getMemoryEnergy()
     }
 
+    /**
+     * Puts back a balance saved outside the app data (Game Space's stamina backup), after the app data was
+     * cleared or the app reinstalled. Refused while tampered or out of range.
+     */
+    fun restoreEnergy(context: Context, value: Int): Boolean {
+        init(context)
+        if (_isTampered.value || value !in 0..MAX_ENERGY) return false
+        val deviceId = getDeviceFingerprint(context)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        setMemoryEnergy(value)
+        saveSecureEnergy(context, value, prefs.getInt(KEY_NONCE, 0) + 1, deviceId)
+        return true
+    }
+
     fun resetForTesting() {
+        createdFresh = false
         isLoaded = false
         memoryA = 0
         memoryB = 0

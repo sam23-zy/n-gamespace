@@ -56,9 +56,10 @@ fun StaminaDialog(onDismiss: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         if (locked) {
             GlassCard(Modifier.fillMaxWidth(), corner = 14.dp, accent = GS.Red) {
-                Text("Stamina is locked", color = GS.Red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(if (stamina.locked == Stamina.LOCK_SYNC) "Checking stamina" else "Stamina is locked", color = GS.Red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text(
-                    if (stamina.locked == Stamina.LOCK_TAMPER) "Its saved data was changed outside the app, so it can no longer be used."
+                    if (stamina.locked == Stamina.LOCK_SYNC) "Checking your saved stamina… This takes a moment."
+                    else if (stamina.locked == Stamina.LOCK_TAMPER) "Its saved data was changed outside the app, so it can no longer be used."
                     else "A hooking tool (Xposed, LSPosed, Frida…) or a debugger is attached to NOX. Remove it and reopen the app.",
                     color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
                 )

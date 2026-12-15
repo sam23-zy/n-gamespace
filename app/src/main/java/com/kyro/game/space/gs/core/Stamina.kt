@@ -9,6 +9,7 @@ import com.kyro.game.space.BuildConfig
 import com.kyro.game.space.data.energy.NoxEnergyManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import java.io.File
 import java.security.MessageDigest
 
@@ -45,6 +46,36 @@ object Stamina {
 
     const val LOCK_TAMPER = "tamper"
     const val LOCK_HOOK = "hook"
+    /** Waiting a moment for the stamina backup to be checked (see [StaminaMirror]). */
+    const val LOCK_SYNC = "sync"
+
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    private var syncJob: kotlinx.coroutines.Job? = null
+    private var lastMirrored: Pair<Int, Boolean>? = null
+
+    /** Called by [StaminaMirror] once the backup holds [s]. */
+    internal fun mirrored(s: StaminaInfo) {
+        lastMirrored = s.value to (s.nextInMs > 0)
+    }
+
+    private fun coreReady() = try {
+        com.kyro.game.space.gs.shell.ShellManager.status.value.anyGranted
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Checks / updates the stamina backup through the core, in the background. */
+    fun requestSync() {
+        val ctx = app ?: return
+        if (syncJob?.isActive == true) return
+        syncJob = scope.launch {
+            val sh = com.kyro.game.space.gs.shell.ShellManager.shell() ?: return@launch
+            try {
+                StaminaMirror.sync(ctx, sh)
+            } catch (_: Throwable) {
+            }
+        }
+    }
 
     private var app: Context? = null
 
@@ -83,7 +114,10 @@ object Stamina {
         val next = if (counting) REGEN_MS - progress else 0
         val periodsLeft = (MAX - shown + REGEN_AMOUNT - 1) / REGEN_AMOUNT
         val full = if (counting) next + (periodsLeft - 1) * REGEN_MS else 0
-        return StaminaInfo(shown, MAX, next, full, lock).also { _state.value = it }
+        val info = StaminaInfo(shown, MAX, next, full, lock)
+        // Keep the backup outside the app data up to date when the balance or the countdown state changes.
+        if (lock == null && StaminaMirror.checked(ctx) && lastMirrored != (shown to (next > 0)) && coreReady()) requestSync()
+        return info.also { _state.value = it }
     }
 
     @Synchronized
@@ -115,6 +149,11 @@ object Stamina {
 
     private fun lockReason(ctx: Context): String? {
         if (NoxEnergyManager.isTampered.value || NoxEnergyManager.getEnergy(ctx) < 0) return LOCK_TAMPER
+        // Right after the app data was cleared (or on the first run) the backup is checked before stamina
+        // can be used. Without a core nothing can be played anyway, so this only waits while it is checked.
+        if (!StaminaMirror.checked(ctx) && coreReady()) {
+            requestSync(); return LOCK_SYNC
+        }
         val t = SystemClock.elapsedRealtime()
         if (hookCheckedAt == 0L || t - hookCheckedAt > 30_000) {
             hookFound = Integrity.hooked()
