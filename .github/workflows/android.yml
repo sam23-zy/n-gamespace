@@ -45,7 +45,7 @@ jobs:
 
       # Signing keys must stay the SAME from build to build, otherwise Android refuses to
       # install a new APK over the old one ("App not installed"). Order of preference:
-      #   1. the owner's NOX key from repo secrets NOX_KEYSTORE_BASE64 + NOX_KEYSTORE_PASSWORD
+      #   1. the owner's NOX key from repo secrets NOX_KEYSTORE_BASE64 (or NGAMESPACE) + NOX_KEYSTORE_PASSWORD
       #      (optional NOX_KEY_PASSWORD, NOX_KEY_ALIAS): signs BOTH the APK and the AAB
       #   2. repo secret DEBUG_KEYSTORE_BASE64 / UPLOAD_KEYSTORE_BASE64
       #   3. keys kept in the Actions cache from an earlier build
@@ -63,7 +63,7 @@ jobs:
       - name: Prepare Keystore & Environment
         id: prep
         env:
-          NOX_KEYSTORE_BASE64: ${{ secrets.NOX_KEYSTORE_BASE64 }}
+          NOX_KEYSTORE_BASE64: ${{ secrets.NOX_KEYSTORE_BASE64 || secrets.NGAMESPACE }}
           NOX_KEYSTORE_PASSWORD: ${{ secrets.NOX_KEYSTORE_PASSWORD }}
           NOX_KEY_PASSWORD: ${{ secrets.NOX_KEY_PASSWORD }}
           NOX_KEY_ALIAS: ${{ secrets.NOX_KEY_ALIAS }}
@@ -71,12 +71,20 @@ jobs:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
         run: |
           USE_NOX=0
+          if [ -n "$NOX_KEYSTORE_BASE64" ] && [ -z "$NOX_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::The NOX keystore secret is set but NOX_KEYSTORE_PASSWORD is missing: using the cached key instead"
+          fi
           if [ -n "$NOX_KEYSTORE_BASE64" ] && [ -n "$NOX_KEYSTORE_PASSWORD" ]; then
             USE_NOX=1
             echo "Signing key: NOX key from secrets (APK + AAB)"
             NOX="$RUNNER_TEMP/nox.jks"
-            echo "$NOX_KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$NOX"
+            if ! echo "$NOX_KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$NOX" 2>/dev/null; then
+              echo "::error::The NOX keystore secret is not valid base64. Paste the whole content of NOX_KEYSTORE_BASE64.txt."; exit 1
+            fi
             SP="$NOX_KEYSTORE_PASSWORD"; KP="${NOX_KEY_PASSWORD:-$NOX_KEYSTORE_PASSWORD}"
+            if ! keytool -list -keystore "$NOX" -storepass "$SP" > /dev/null 2>&1; then
+              echo "::error::The NOX keystore could not be opened: wrong NOX_KEYSTORE_PASSWORD or the keystore secret is not complete."; exit 1
+            fi
             ALIAS="$NOX_KEY_ALIAS"
             [ -z "$ALIAS" ] && ALIAS=$(keytool -list -keystore "$NOX" -storepass "$SP" 2>/dev/null | grep -i 'PrivateKeyEntry' | head -n 1 | cut -d, -f1)
             # The build files expect fixed aliases/passwords, so the same key is copied under those
