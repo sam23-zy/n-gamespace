@@ -30,6 +30,14 @@ data class SessionRecord(
     val heatEvents: Int,
     /** The game's feature settings during the session (featureId -> value), to use them again later. */
     val features: Map<String, String> = emptyMap(),
+    /** FPS of the slowest 1 % of samples (null for old sessions or without FPS). */
+    val fpsLow: Int? = null,
+    /** Share of samples within 10 % of the usual (median) FPS, 0–100. */
+    val fpsStable: Int? = null,
+    /** FPS over the session, about 60 points. */
+    val fpsSeries: List<Int> = emptyList(),
+    /** Battery temperature over the session, same points as [fpsSeries]. */
+    val tempSeries: List<Float> = emptyList(),
 ) {
     val batteryUsed: Int get() = batStart - batEnd
 
@@ -39,6 +47,9 @@ data class SessionRecord(
         .put("b0", batStart).put("b1", batEnd).put("chg", charging)
         .put("ping", avgPing ?: -1).put("data", dataBytes).put("heat", heatEvents)
         .put("feat", JSONObject(features))
+        .put("fl", fpsLow ?: -1).put("fs", fpsStable ?: -1)
+        .put("fser", fpsSeries.joinToString(","))
+        .put("tser", tempSeries.joinToString(",") { "%.1f".format(java.util.Locale.US, it) })
 
     companion object {
         fun fromJson(o: JSONObject) = SessionRecord(
@@ -54,6 +65,10 @@ data class SessionRecord(
             dataBytes = o.optLong("data", -1),
             heatEvents = o.optInt("heat"),
             features = o.optJSONObject("feat")?.let { f -> f.keys().asSequence().associateWith { f.getString(it) } } ?: emptyMap(),
+            fpsLow = o.optInt("fl", -1).takeIf { it >= 0 },
+            fpsStable = o.optInt("fs", -1).takeIf { it >= 0 },
+            fpsSeries = o.optString("fser").split(',').mapNotNull { it.trim().toIntOrNull() },
+            tempSeries = o.optString("tser").split(',').mapNotNull { it.trim().toFloatOrNull() },
         )
     }
 }

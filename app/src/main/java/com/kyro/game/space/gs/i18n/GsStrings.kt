@@ -711,6 +711,32 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Each session keeps FPS (average, 1% low, stability and a chart), temperature, battery, ping, data used and the features that were on. || Setiap sesi menyimpan FPS (rata-rata, 1% low, stabilitas dan grafik), suhu, baterai, ping, data terpakai dan fitur yang aktif. || Setiap sesi menyimpan FPS (purata, 1% low, kestabilan dan carta), suhu, bateri, ping, data digunakan dan ciri yang aktif. || Itinatabi ng bawat session ang FPS (average, 1% low, stability at chart), temperatura, baterya, ping, nagamit na data at ang mga feature na naka-on.
+1% low is the FPS of the slowest moments. Stability is how much of the time the game stayed within 10% of its usual FPS. || 1% low adalah FPS saat game paling lambat. Stabilitas adalah seberapa sering game bertahan dalam 10% dari FPS biasanya. || 1% low ialah FPS ketika permainan paling perlahan. Kestabilan ialah berapa kerap permainan kekal dalam 10% daripada FPS biasanya. || Ang 1% low ay ang FPS sa pinakamabagal na sandali. Ang stability ay kung gaano kadalas nanatili ang laro sa loob ng 10% ng karaniwang FPS nito.
+1% low || 1% low || 1% low || 1% low
+Stability || Stabilitas || Kestabilan || Stability
+FPS range || Rentang FPS || Julat FPS || Saklaw ng FPS
+max {0} FPS • {1}–{2}°C || maks {0} FPS • {1}–{2}°C || maks {0} FPS • {1}–{2}°C || max {0} FPS • {1}–{2}°C
+1% low {0} • stability {1} || 1% low {0} • stabilitas {1} || 1% low {0} • kestabilan {1} || 1% low {0} • stability {1}
+PRESET || PRESET || PRATETAP || PRESET
+Cool || Dingin || Sejuk || Malamig
+Max FPS || FPS Maks || FPS Maks || Max FPS
+Least heat, 60 Hz || Paling dingin, 60 Hz || Paling sejuk, 60 Hz || Pinakamaliit na init, 60 Hz
+Smooth and warm || Lancar, agak hangat || Lancar, agak panas || Smooth at medyo mainit
+Highest Hz, more heat || Hz tertinggi, lebih panas || Hz tertinggi, lebih panas || Pinakamataas na Hz, mas mainit
+Longest battery || Baterai paling awet || Bateri paling tahan || Pinakamatagal na baterya
+⇄ Code || ⇄ Kode || ⇄ Kod || ⇄ Code
+{0} preset on • {1} || Preset {0} aktif • {1} || Pratetap {0} aktif • {1} || Naka-on ang preset na {0} • {1}
+Profile code || Kode profil || Kod profil || Profile code
+The features of {0} as a short code. Send it to a friend or keep it to use on another phone. App blocker is not included. || Fitur {0} dalam bentuk kode pendek. Kirim ke teman atau simpan untuk dipakai di HP lain. Pemblokir aplikasi tidak ikut. || Ciri {0} dalam bentuk kod pendek. Hantar kepada rakan atau simpan untuk digunakan pada telefon lain. Penyekat aplikasi tidak disertakan. || Ang mga feature ng {0} bilang maikling code. Ipadala sa kaibigan o itabi para magamit sa ibang phone. Hindi kasama ang App blocker.
+SHARE || BAGIKAN || KONGSI || IBAHAGI
+Code copied || Kode disalin || Kod disalin || Nakopya ang code
+Use a code || Pakai kode || Guna kod || Gumamit ng code
+Paste a code: its features replace the features of {0}. || Tempel kode: fiturnya menggantikan fitur {0}. || Tampal kod: cirinya menggantikan ciri {0}. || I-paste ang code: papalitan ng mga feature nito ang mga feature ng {0}.
+PASTE || TEMPEL || TAMPAL || I-PASTE
+USE CODE || PAKAI KODE || GUNA KOD || GAMITIN ANG CODE
+This is not a NOX profile code || Ini bukan kode profil NOX || Ini bukan kod profil NOX || Hindi ito NOX profile code
+{0} features set for {1} || {0} fitur diatur untuk {1} || {0} ciri ditetapkan untuk {1} || {0} feature ang na-set para sa {1}
 Show tags on features || Tampilkan tanda pada fitur || Tunjukkan tanda pada ciri || Ipakita ang mga tag sa mga feature
 Turn a tag off to hide it in Tuning and the floating window. || Matikan tanda untuk menyembunyikannya di Tuning dan floating window. || Matikan tanda untuk menyembunyikannya dalam Tuning dan tetingkap terapung. || I-off ang tag para itago ito sa Tuning at sa floating window.
 SOME PHONES || HP TERTENTU || TELEFON TERTENTU || ILANG PHONE
@@ -827,7 +853,6 @@ ALL SESSIONS || SEMUA SESI || SEMUA SESI || LAHAT NG SESSION
 How sessions work || Cara kerja sesi || Cara sesi berfungsi || Paano gumagana ang session
 A session starts when you press PLAY in Game Space and ends when the game is closed or you press DISABLE ALL. || Sesi dimulai saat kamu menekan MAIN di Game Space dan berakhir saat game ditutup atau kamu menekan MATIKAN SEMUA. || Sesi bermula apabila anda menekan MAIN dalam Game Space dan tamat apabila permainan ditutup atau anda menekan MATIKAN SEMUA. || Nagsisimula ang session pagpindot mo ng LARO sa Game Space at natatapos kapag isinara ang laro o pinindot mo ang I-OFF LAHAT.
 Only sessions of {0} minutes or more are saved. Shorter sessions are not counted. || Hanya sesi {0} menit atau lebih yang disimpan. Sesi yang lebih singkat tidak dihitung. || Hanya sesi {0} minit atau lebih yang disimpan. Sesi yang lebih pendek tidak dikira. || Ang mga session na {0} minuto o higit pa lang ang naka-save. Hindi binibilang ang mas maiikli.
-Each session keeps FPS, temperature, battery, ping, data used and the features that were on. || Setiap sesi menyimpan FPS, suhu, baterai, ping, data terpakai dan fitur yang aktif. || Setiap sesi menyimpan FPS, suhu, bateri, ping, data digunakan dan ciri yang aktif. || Iniingatan ng bawat session ang FPS, temperatura, baterya, ping, nagamit na data at ang mga feature na naka-on.
 USE AGAIN turns those features back on for that game. || PAKAI LAGI menyalakan kembali fitur tersebut untuk game itu. || GUNA SEMULA mengaktifkan semula ciri tersebut untuk permainan itu. || Ibinabalik ng GAMITIN ULIT ang mga feature na iyon para sa larong iyon.
 The last {0} sessions are kept, on this phone only. || {0} sesi terakhir disimpan, hanya di HP ini. || {0} sesi terakhir disimpan, hanya dalam telefon ini. || Iniingatan ang huling {0} session, sa phone na ito lang.
 No sessions yet || Belum ada sesi || Belum ada sesi || Wala pang session

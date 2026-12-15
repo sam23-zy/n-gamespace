@@ -176,6 +176,63 @@ private fun ReportGrid(r: SessionRecord) {
             MetricBox("Data used", SessionLog.fmtBytes(r.dataBytes), Modifier.weight(1f), color = GS.Cyan)
             MetricBox("Time", SessionLog.fmtDuration(r.durationMs), Modifier.weight(1f))
         }
+        if (r.fpsLow != null || r.fpsStable != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MetricBox("1% low", r.fpsLow?.toString() ?: "—", Modifier.weight(1f), color = fpsColor(r.fpsLow))
+            MetricBox("Stability", r.fpsStable?.let { "$it%" } ?: "—", Modifier.weight(1f), color = stableColor(r.fpsStable))
+            MetricBox("FPS range", if (r.fpsSeries.any { it > 0 }) "${r.fpsSeries.filter { it > 0 }.min()}–${r.fpsSeries.max()}" else "—", Modifier.weight(1f))
+        }
+        FpsChart(r)
+    }
+}
+
+private fun stableColor(v: Int?) = when {
+    v == null -> GS.Dim
+    v >= 85 -> GS.Green
+    v >= 65 -> GS.Amber
+    else -> GS.Red
+}
+
+/** FPS (green line) and battery temperature (amber line) over the whole session. */
+@Composable
+internal fun FpsChart(r: SessionRecord, height: androidx.compose.ui.unit.Dp = 90.dp) {
+    val fps = r.fpsSeries
+    if (fps.count { it > 0 } < 3) return
+    val temps = r.tempSeries
+    val maxFps = (fps.max().coerceAtLeast(30) / 30 + 1) * 30
+    val tMin = (temps.filter { it > 0f }.minOrNull() ?: 30f).let { kotlin.math.floor(it - 1f) }
+    val tMax = (temps.maxOrNull() ?: 45f).let { kotlin.math.ceil(it + 1f) }.coerceAtLeast(tMin + 4f)
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("FPS", color = GS.Green, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(10.dp))
+            Text("Temp", color = GS.Amber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Text("max {0} FPS • {1}–{2}°C".replace("{0}", "$maxFps").replace("{1}", "%.0f".format(Locale.US, tMin)).replace("{2}", "%.0f".format(Locale.US, tMax)), color = GS.Faint, fontSize = 9.sp)
+        }
+        Spacer(Modifier.height(4.dp))
+        androidx.compose.foundation.Canvas(
+            Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = .03f)),
+        ) {
+            val w = size.width
+            val h = size.height
+            for (g in 1..2) drawLine(Color.White.copy(alpha = .06f), androidx.compose.ui.geometry.Offset(0f, h * g / 3), androidx.compose.ui.geometry.Offset(w, h * g / 3), 1f)
+            fun line(values: List<Float>, lo: Float, hi: Float, color: Color, fill: Boolean) {
+                if (values.size < 2) return
+                val path = androidx.compose.ui.graphics.Path()
+                values.forEachIndexed { i, v ->
+                    val x = w * i / (values.size - 1)
+                    val y = h - h * ((v - lo) / (hi - lo)).coerceIn(0f, 1f)
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                if (fill) {
+                    val area = androidx.compose.ui.graphics.Path().apply { addPath(path); lineTo(w, h); lineTo(0f, h); close() }
+                    drawPath(area, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(color.copy(alpha = .28f), Color.Transparent)))
+                }
+                drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+            line(temps.map { if (it <= 0f) tMin else it }, tMin, tMax, GS.Amber.copy(alpha = .85f), false)
+            line(fps.map { it.toFloat() }, 0f, maxFps.toFloat(), GS.Green, true)
+        }
     }
 }
 
@@ -188,7 +245,8 @@ private fun SessionInfo() {
         listOf(
             "A session starts when you press PLAY in Game Space and ends when the game is closed or you press DISABLE ALL.",
             "Only sessions of {0} minutes or more are saved. Shorter sessions are not counted.".replace("{0}", "${SessionLog.MIN_MINUTES}"),
-            "Each session keeps FPS, temperature, battery, ping, data used and the features that were on.",
+            "Each session keeps FPS (average, 1% low, stability and a chart), temperature, battery, ping, data used and the features that were on.",
+            "1% low is the FPS of the slowest moments. Stability is how much of the time the game stayed within 10% of its usual FPS.",
             "USE AGAIN turns those features back on for that game.",
             "The last {0} sessions are kept, on this phone only.".replace("{0}", "${SessionLog.MAX}"),
         ).forEach { Text("• $it", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 2.dp)) }
@@ -262,6 +320,14 @@ internal fun SessionsDialog(pkg: String?, onPick: (String?) -> Unit, onDismiss: 
                     Text(pct(r), color = GS.Text, fontSize = 11.sp)
                     Text(r.avgPing?.let { "$it ms" } ?: "—", color = GS.Dim, fontSize = 11.sp)
                     Text(SessionLog.fmtBytes(r.dataBytes), color = GS.Cyan, fontSize = 11.sp)
+                }
+                if (r.fpsLow != null) Text(
+                    "1% low {0} • stability {1}".replace("{0}", "${r.fpsLow}").replace("{1}", r.fpsStable?.let { "$it%" } ?: "—"),
+                    color = GS.Dim, fontSize = 10.sp,
+                )
+                if (r.fpsSeries.count { it > 0 } >= 3) {
+                    Spacer(Modifier.height(6.dp))
+                    FpsChart(r, 60.dp)
                 }
                 if (r.features.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))

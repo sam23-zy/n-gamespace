@@ -135,6 +135,8 @@ fun TunePage(games: List<String>, selected: String?, onSelect: (String) -> Unit,
                 Text("${sel.size} features on • saved for this game, applied when you press PLAY", color = GS.Faint, fontSize = 11.sp)
             }
         }
+        Spacer(Modifier.height(8.dp))
+        PresetBar(pkg)
         Spacer(Modifier.height(10.dp))
         BoxWithConstraints(Modifier.weight(1f)) {
             val twoCol = maxWidth > 620.dp
