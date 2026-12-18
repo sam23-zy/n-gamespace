@@ -21,13 +21,14 @@ val NOX_PRIVACY_POLICY_TEXT = """
 PRIVACY POLICY
 Application: NOX - Game Space
 Package Name: ${BuildConfig.APPLICATION_ID}
-Last Updated: November 2026
+Last Updated: December 2026
 
 1. INTRODUCTION
 NOX - Game Space ("we", "our", or "the Application") respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how information is handled when you use our mobile application.
 
 2. INFORMATION COLLECTION AND USE
 - We do NOT collect, store on external servers, share, or sell any personally identifiable information (such as your name, email address, phone number, or contacts).
+- The Application itself does not send your data to our servers. The only data that leaves your device is collected by Google AdMob for advertising, as described in section 4.
 - You are not required to create an account or sign in to use the Application.
 - All user preferences and application settings are saved locally on your device only.
 
@@ -35,8 +36,14 @@ NOX - Game Space ("we", "our", or "the Application") respects your privacy and i
 The Application may request standard Android permissions (such as usage access, overlay display, network access, and notifications) strictly to enable core user-requested features and display status alerts. No data accessed through these permissions is transmitted outside your device.
 
 4. THIRD-PARTY SERVICES & ADVERTISING
-- The Application uses Google AdMob to display advertisements.
-- Third-party advertising partners may automatically collect non-personal device identifiers (such as the Android Advertising ID) and basic diagnostic data to provide and improve ad services in accordance with their own privacy policies.
+- The Application uses Google AdMob (Google Mobile Ads SDK) to display advertisements, including optional rewarded ads.
+- To show ads, measure them and prevent fraud, the Google Mobile Ads SDK automatically collects and shares with Google:
+  * Device or other identifiers (such as the Android Advertising ID);
+  * Approximate location (derived from your IP address);
+  * App interactions with ads (such as ad views and taps);
+  * Diagnostics and crash data related to ad performance.
+- This data is encrypted in transit and is used for advertising, analytics, and fraud prevention, security and compliance, in accordance with Google's privacy policy.
+- In regions where consent is required, you are asked for ad consent and can change it any time from Settings > Ad privacy options. You can also reset or delete your Advertising ID in your device's Google settings.
 - Google Privacy & Terms: https://policies.google.com/technologies/ads
 
 5. DATA RETENTION & DELETION
