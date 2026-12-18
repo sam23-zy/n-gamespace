@@ -1,7 +1,9 @@
-• New Game Space: a full-screen console to launch and monitor your games — live FPS, temperature, battery and a score.
-• Added an animated NOX intro.
-• One-tap presets per game and shareable profile codes.
-• In-game floating monitor and a session report.
-• LibADB can stay connected after Wireless debugging is off; pick exactly which core to use.
-• Watch a short ad for extra stamina.
-• Refreshed design, smaller app size, bug fixes and stability improvements.
+NOX has been completely redesigned.
+
+• All-new Game Space: a full-screen console to add and launch your games with one tap.
+• Live FPS, temperature, battery and performance score while you play.
+• Movable in-game floating monitor (HUD).
+• One-tap boost presets per game and shareable profile codes.
+• A post-game report with FPS, stability and temperature.
+• New animated intro and a cleaner, faster interface.
+• More boost options, smaller size, bug fixes and stability improvements.
