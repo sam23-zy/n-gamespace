@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaDataSource
 import android.media.MediaPlayer
@@ -104,10 +105,12 @@ fun NoxIntro(onReveal: () -> Unit, onDone: () -> Unit) {
     }
 
     // Secure window while the intro is on screen: no screenshots or screen recordings of it.
+    // Also take audio focus so background music ducks while the intro plays, then give it back.
     DisposableEffect(Unit) {
         val w = ctx.findActivity()?.window
         w?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { w?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE); release() }
+        val focus = if (introMuted(ctx)) null else grabFocus(ctx)
+        onDispose { w?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE); dropFocus(ctx, focus); release() }
     }
     // Leaving the app during the intro skips it.
     val owner = LocalLifecycleOwner.current
@@ -193,11 +196,30 @@ fun NoxIntro(onReveal: () -> Unit, onDone: () -> Unit) {
     }
 }
 
-/** Silent when the user turned the sound off, the phone is on silent/vibrate, or music is playing. */
+/** Silent only when the user turned the sound off, or the phone is on silent/vibrate. */
 private fun introMuted(ctx: Context): Boolean {
     if (!Prefs.introSound) return true
     val am = ctx.getSystemService(AudioManager::class.java) ?: return true
-    return am.ringerMode != AudioManager.RINGER_MODE_NORMAL || am.isMusicActive
+    return am.ringerMode != AudioManager.RINGER_MODE_NORMAL
+}
+
+private val introFocus = AudioAttributes.Builder()
+    .setUsage(AudioAttributes.USAGE_MEDIA)
+    .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
+    .build()
+
+/** Briefly take audio focus so any background music ducks while the intro plays, then give it back. */
+private fun grabFocus(ctx: Context): AudioFocusRequest? {
+    val am = ctx.getSystemService(AudioManager::class.java) ?: return null
+    val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        .setAudioAttributes(introFocus).build()
+    runCatching { am.requestAudioFocus(req) }
+    return req
+}
+
+fun dropFocus(ctx: Context, req: AudioFocusRequest?) {
+    if (req == null) return
+    runCatching { ctx.getSystemService(AudioManager::class.java)?.abandonAudioFocusRequest(req) }
 }
 
 private fun startPlayer(
@@ -205,7 +227,8 @@ private fun startPlayer(
     onStart: () -> Unit, onEnd: () -> Unit,
 ): MediaPlayer? = runCatching {
     MediaPlayer().apply {
-        setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        // Play the intro's own sound through the media stream so it is clearly audible.
+        setAudioAttributes(introFocus)
         setSurface(Surface(st))
         setDataSource(MemorySource(data))
         if (introMuted(ctx)) setVolume(0f, 0f)

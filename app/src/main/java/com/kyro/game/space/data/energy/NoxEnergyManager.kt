@@ -28,7 +28,7 @@ object NoxEnergyManager {
 
     const val INITIAL_ENERGY = 60
     const val MAX_ENERGY = 120
-    const val AD_REWARD_ENERGY = 40
+    const val AD_REWARD_ENERGY = 60
     const val PENALTY_ENERGY = -120
 
     // Feature Energy Costs

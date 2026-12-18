@@ -50,11 +50,11 @@ class ExampleRobolectricTest {
     // Initial energy must be 60 (one game run)
     assertEquals(60, com.kyro.game.space.data.energy.NoxEnergyManager.getEnergy(context))
 
-    // Watch ad gives +40 (60 + 40 = 100)
+    // Watch ad gives +60 (60 + 60 = 120)
     val afterAd1 = com.kyro.game.space.data.energy.NoxEnergyManager.addEnergyFromAd(context)
-    assertEquals(100, afterAd1)
+    assertEquals(120, afterAd1)
 
-    // Watch ad again capped at 120 (100 + 40 = 140 -> 120)
+    // Watch ad again capped at 120 (120 + 60 = 180 -> 120)
     val afterAd2 = com.kyro.game.space.data.energy.NoxEnergyManager.addEnergyFromAd(context)
     assertEquals(120, afterAd2)
 
