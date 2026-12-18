@@ -498,10 +498,10 @@ private fun SettingsScreen() {
                 GlassCard(Modifier.fillMaxWidth().appear(2), corner = 20.dp) {
                     SectionTitle("Preferred core", trailing = "active: ${core.active?.label ?: "none"}", accent = GS.Violet)
                     Segmented(listOf("auto" to "Auto", "shizuku" to "Shizuku", "root" to "Root", "adb" to "LibADB"), backend, accent = GS.Violet) {
-                        backend = it; Prefs.backend = it; ShellManager.onCoreChanged()
+                        backend = it; ShellManager.setBackend(it)
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text("Auto uses Root › Shizuku › LibADB, whichever is granted.", color = GS.Dim, fontSize = 11.sp)
+                    Text("Auto uses Root › Shizuku › LibADB, whichever is granted. Pick a specific core and only that one is used — if it is not granted, Game Space stays locked (no fallback). The choice is yours.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
                 }
                 GlassCard(Modifier.fillMaxWidth().appear(3), corner = 20.dp) {
                     SectionTitle("Session", accent = GS.Amber)
@@ -557,10 +557,10 @@ private fun SettingsScreen() {
                 GlassCard(Modifier.fillMaxWidth().appear(2), corner = 20.dp) {
                     SectionTitle("Preferred core", trailing = "active: ${core.active?.label ?: "none"}", accent = GS.Violet)
                     Segmented(listOf("auto" to "Auto", "shizuku" to "Shizuku", "root" to "Root", "adb" to "LibADB"), backend, accent = GS.Violet) {
-                        backend = it; Prefs.backend = it; ShellManager.onCoreChanged()
+                        backend = it; ShellManager.setBackend(it)
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text("Auto uses Root › Shizuku › LibADB, whichever is granted.", color = GS.Dim, fontSize = 11.sp)
+                    Text("Auto uses Root › Shizuku › LibADB, whichever is granted. Pick a specific core and only that one is used — if it is not granted, Game Space stays locked (no fallback). The choice is yours.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
                 }
                 GlassCard(Modifier.fillMaxWidth().appear(3), corner = 20.dp) {
                     SectionTitle("Session", accent = GS.Amber)

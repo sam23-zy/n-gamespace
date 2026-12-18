@@ -34,12 +34,30 @@ data class CoreStatus(
     val active: Backend? = null,
     val checking: Boolean = false,
     val activeIsRoot: Boolean = false,
+    /** The core the user picked in settings, or null for Auto. Only this one is used when set. */
+    val selected: Backend? = null,
 ) {
     val shizukuReady get() = shizukuRunning && shizukuGranted
+    val adbReady get() = adbSerial != null && adbBundled
     val adbConnected get() = adbSerial != null
-    /** The gate: at least one core permission must be granted before Game Space can run. */
-    val anyGranted get() = shizukuReady || rootGranted || adbConnected
-    val hasRoot get() = rootGranted || (shizukuReady && shizukuUid == 0)
+    /** True for a single backend, ignoring the user's choice. */
+    fun grantedOf(b: Backend) = when (b) {
+        Backend.ROOT -> rootGranted
+        Backend.SHIZUKU -> shizukuReady
+        Backend.ADB -> adbReady
+    }
+    /**
+     * The gate: a core must be ready before Game Space can run.
+     * When the user has picked a specific core, ONLY that core counts — if it is not ready the app
+     * stays "no permission" even if another core is granted. The choice is the user's.
+     */
+    val anyGranted get() = selected?.let { grantedOf(it) } ?: (shizukuReady || rootGranted || adbReady)
+    val hasRoot get() = when (selected) {
+        Backend.ROOT -> rootGranted
+        Backend.SHIZUKU -> shizukuReady && shizukuUid == 0
+        Backend.ADB -> false
+        null -> rootGranted || (shizukuReady && shizukuUid == 0)
+    }
 }
 
 object ShellManager {
@@ -57,7 +75,7 @@ object ShellManager {
 
     fun init(ctx: Context) {
         app = ctx.applicationContext
-        _status.update { it.copy(adbBundled = AdbManager.binary(app) != null) }
+        _status.update { it.copy(adbBundled = AdbManager.binary(app) != null, selected = selectedBackend()) }
         try {
             Shizuku.addBinderReceivedListenerSticky { refreshShizuku(); if (_status.value.shizukuReady) onCoreChanged() }
             Shizuku.addBinderDeadListener { refreshShizuku(); dropShell(Backend.SHIZUKU) }
@@ -217,24 +235,31 @@ object ShellManager {
         }
     }
 
-    private fun granted(b: Backend): Boolean {
-        val s = _status.value
-        return when (b) {
-            Backend.ROOT -> s.rootGranted
-            Backend.SHIZUKU -> s.shizukuReady
-            Backend.ADB -> s.adbConnected && s.adbBundled
-        }
+    private fun granted(b: Backend): Boolean = _status.value.grantedOf(b)
+
+    /** The core the user picked, or null for Auto. */
+    fun selectedBackend(): Backend? = when (Prefs.backend) {
+        "root" -> Backend.ROOT
+        "shizuku" -> Backend.SHIZUKU
+        "adb" -> Backend.ADB
+        else -> null
     }
 
+    /** Change the chosen core. A specific choice is strict: only that core is used from then on. */
+    fun setBackend(v: String) {
+        Prefs.backend = v
+        _status.update { it.copy(selected = selectedBackend()) }
+        onCoreChanged()
+    }
+
+    /**
+     * Which backends the active shell may use, in order.
+     * Auto: whichever is granted (Root › Shizuku › LibADB). A specific choice: only that one.
+     */
     private fun order(): List<Backend> {
+        val sel = selectedBackend()
         val all = listOf(Backend.ROOT, Backend.SHIZUKU, Backend.ADB)
-        val pref = when (Prefs.backend) {
-            "root" -> Backend.ROOT
-            "shizuku" -> Backend.SHIZUKU
-            "adb" -> Backend.ADB
-            else -> null
-        }
-        return (listOfNotNull(pref) + all).distinct().filter { granted(it) }
+        return if (sel != null) listOf(sel).filter { granted(it) } else all.filter { granted(it) }
     }
 
     /** Returns a live shell for the best granted backend (preferred one first), reopening it if it died. */
