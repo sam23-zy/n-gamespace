@@ -167,6 +167,21 @@ object Prefs {
         get() = sp.getInt("adb_port", 0)
         set(v) = sp.edit { putInt("adb_port", v) }
 
+    /** Plant a persistent LibADB daemon so it keeps working after wireless debugging is turned off. */
+    var adbDaemon: Boolean
+        get() = sp.getBoolean("adb_daemon", true)
+        set(v) = sp.edit { putBoolean("adb_daemon", v) }
+
+    /** Shared secret the daemon requires, so no other app can use its shell access. Kept across restarts. */
+    var adbDaemonToken: String
+        get() = sp.getString("adb_daemon_token", "") ?: ""
+        set(v) = sp.edit { putString("adb_daemon_token", v) }
+
+    /** The localhost port the daemon listens on. Kept so the app can reconnect without re-pairing. */
+    var adbDaemonPort: Int
+        get() = sp.getInt("adb_daemon_port", 0)
+        set(v) = sp.edit { putInt("adb_daemon_port", v) }
+
     /** The "Before you play" notice was confirmed. */
     var firstVisitSeen: Boolean
         get() = sp.getBoolean("first_visit_seen", false)

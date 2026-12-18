@@ -36,9 +36,12 @@ data class CoreStatus(
     val activeIsRoot: Boolean = false,
     /** The core the user picked in settings, or null for Auto. Only this one is used when set. */
     val selected: Backend? = null,
+    /** A planted LibADB daemon is reachable: LibADB works even with wireless debugging off. */
+    val adbDaemonUp: Boolean = false,
 ) {
     val shizukuReady get() = shizukuRunning && shizukuGranted
-    val adbReady get() = adbSerial != null && adbBundled
+    // LibADB is ready either through a live daemon (no debugging needed) or a bundled-adb connection.
+    val adbReady get() = adbDaemonUp || (adbSerial != null && adbBundled)
     val adbConnected get() = adbSerial != null
     /** True for a single backend, ignoring the user's choice. */
     fun grantedOf(b: Backend) = when (b) {
@@ -88,7 +91,9 @@ object ShellManager {
                 val ok = RootShell.test()
                 _status.update { it.copy(rootGranted = ok) }
             }
-            if (Prefs.adbPaired && _status.value.adbBundled) connectAdb(silent = true)
+            // A daemon planted earlier may still be alive (even with wireless debugging now off).
+            if (Prefs.adbPaired) probeDaemon()
+            if (Prefs.adbPaired && _status.value.adbBundled && !_status.value.adbDaemonUp) connectAdb(silent = true)
             onCoreChanged()
         }
     }
@@ -148,7 +153,9 @@ object ShellManager {
                     lock.withLock { shell?.close(); shell = null }
                     val st = _status.value
                     if (st.adbConnected) _status.update { it.copy(adbSerial = null) }
-                    if (st.adbBundled && Prefs.adbPaired && !st.adbBusy) {
+                    // A planted daemon may still be alive even if the adb connection dropped.
+                    if (Prefs.adbPaired && !st.adbBusy) probeDaemon()
+                    if (st.adbBundled && Prefs.adbPaired && !st.adbBusy && !_status.value.adbDaemonUp) {
                         val serial = AdbManager.autoConnect(app, Prefs.adbLastPort)
                         serial?.substringAfterLast(':')?.toIntOrNull()?.let { Prefs.adbLastPort = it }
                         _status.update { it.copy(adbSerial = serial) }
@@ -228,9 +235,11 @@ object ShellManager {
 
     fun disconnectAdb() {
         scope.launch {
+            // Stop the daemon too: the user is turning LibADB off on purpose.
+            runCatching { com.kyro.game.space.gs.shell.daemon.DaemonManager.stop() }
             _status.value.adbSerial?.let { AdbManager.run(app, 10, "disconnect", it) }
             dropShell(Backend.ADB)
-            _status.update { it.copy(adbSerial = null, adbMessage = "Disconnected") }
+            _status.update { it.copy(adbSerial = null, adbDaemonUp = false, adbMessage = "Disconnected") }
             onCoreChanged()
         }
     }
@@ -272,7 +281,7 @@ object ShellManager {
             val s = when (b) {
                 Backend.ROOT -> RootShell.open()
                 Backend.SHIZUKU -> ShizukuShell.open()
-                Backend.ADB -> _status.value.adbSerial?.let { AdbManager.openShell(app, it) }
+                Backend.ADB -> openAdbShell()
             }
             if (s != null) {
                 shell = s
@@ -282,6 +291,34 @@ object ShellManager {
         }
         _status.update { it.copy(active = null, activeIsRoot = false) }
         null
+    }
+
+    /**
+     * Opens the LibADB shell. Prefers a planted daemon (works even with wireless debugging off);
+     * otherwise opens a raw `adb shell` and, if enabled, plants the daemon for next time.
+     */
+    private suspend fun openAdbShell(): Shell? {
+        com.kyro.game.space.gs.shell.daemon.DaemonManager.connectExisting()?.let {
+            _status.update { s -> s.copy(adbDaemonUp = true) }
+            return it
+        }
+        val serial = _status.value.adbSerial ?: return null
+        val raw = AdbManager.openShell(app, serial) ?: return null
+        if (Prefs.adbDaemon) {
+            com.kyro.game.space.gs.shell.daemon.DaemonManager.ensure(app, raw)?.let { d ->
+                raw.close() // the daemon is detached and keeps running without this adb shell
+                _status.update { s -> s.copy(adbDaemonUp = true) }
+                return d
+            }
+        }
+        return raw
+    }
+
+    /** Checks for an already-running daemon so LibADB can be ready before any ADB connection. */
+    private suspend fun probeDaemon() {
+        if (!Prefs.adbDaemon) return
+        val up = com.kyro.game.space.gs.shell.daemon.DaemonManager.pingExisting()
+        _status.update { it.copy(adbDaemonUp = up) }
     }
 
     suspend fun exec(cmd: String, timeoutMs: Long = 15_000): ShellResult =

@@ -621,7 +621,7 @@ private fun PermRow(title: String, desc: String, ok: Boolean, onAllow: () -> Uni
 }
 
 @Composable
-private fun ToggleRow(title: String, desc: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, desc: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, color = GS.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)

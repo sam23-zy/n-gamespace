@@ -216,7 +216,18 @@ fun AdbDialog(onDismiss: () -> Unit) {
             color = GS.Dim, fontSize = 12.sp, lineHeight = 17.sp,
         )
         Spacer(Modifier.height(10.dp))
-        StatusLine(core.adbConnected, core.adbMessage ?: if (core.adbConnected) "Connected ${core.adbSerial}" else "Not connected", warn = core.adbBusy)
+        StatusLine(core.adbConnected || core.adbDaemonUp, core.adbMessage ?: if (core.adbConnected) "Connected ${core.adbSerial}" else if (core.adbDaemonUp) "Daemon running" else "Not connected", warn = core.adbBusy)
+        if (core.adbDaemonUp) {
+            Spacer(Modifier.height(6.dp))
+            Text("Daemon running — LibADB keeps working even if Wireless debugging is off, until you restart the phone.", color = GS.Green, fontSize = 11.sp, lineHeight = 15.sp)
+        }
+        Spacer(Modifier.height(10.dp))
+        var daemon by remember { mutableStateOf(Prefs.adbDaemon) }
+        ToggleRow(
+            "Keep LibADB running (daemon)",
+            "After one connection, plant a small background service so LibADB stays connected even with Wireless debugging off (until the phone restarts). Turn off to use a plain adb connection.",
+            daemon,
+        ) { daemon = it; Prefs.adbDaemon = it }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.hScroll()) {
             SmallButton("PAIR VIA NOTIFICATION") {
