@@ -1,0 +1,9 @@
+What's new in 1.0.3
+
+• New animated NOX intro when you open Game Space, now with sound.
+• LibADB can keep working after you turn Wireless debugging off — until you restart your phone.
+• Pick your core (Shizuku, Root or LibADB): your choice is now used exactly, with no silent fallback.
+• Watch an ad for +60 stamina (one full run).
+• Live, clearer performance score and feature tags.
+• A confirm dialog before the app closes.
+• Smaller download size, plus fixes and polish.

@@ -108,6 +108,12 @@ object MainTabs {
 
 @Composable
 fun MainScreen(tab: Int, onTab: (Int) -> Unit) {
+    val ctx = LocalContext.current
+    var exitAsk by remember { mutableStateOf(false) }
+    // Back on a side tab returns Home; back on Home asks before leaving the app.
+    androidx.activity.compose.BackHandler(enabled = true) {
+        if (tab != MainTabs.TAB_HOME) onTab(MainTabs.TAB_HOME) else exitAsk = true
+    }
     Box(Modifier.fillMaxSize()) {
         SpaceBackground()
         Box(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -128,6 +134,31 @@ fun MainScreen(tab: Int, onTab: (Int) -> Unit) {
             BottomBar(tab, onTab, Modifier.align(Alignment.BottomCenter))
         }
         ResolutionConfirmHost()
+        if (exitAsk) ExitAppDialog(onStay = { exitAsk = false }, onExit = {
+            exitAsk = false
+            ctx.findActivity()?.let { if (Build.VERSION.SDK_INT >= 21) it.finishAndRemoveTask() else it.finish() }
+        })
+    }
+}
+
+/** Asked when the user presses Back on Home, so the app is not closed by accident. */
+@Composable
+private fun ExitAppDialog(onStay: () -> Unit, onExit: () -> Unit) {
+    val session by BoostSession.state.collectAsState()
+    GlassDialog(onStay, "Close NOX - Game Space?") {
+        val active = session as? SessionState.Active
+        Text(
+            if (active != null)
+                "${active.label} is still boosted. Its tweaks stay active and are restored when the game is closed or you tap DISABLE ALL in the notification. Closing NOX does not stop the boost."
+            else "Your games and settings are saved. You can open NOX again any time.",
+            color = GS.Dim, fontSize = 13.sp, lineHeight = 18.sp,
+        )
+        Spacer(Modifier.height(16.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            SmallButton("STAY", primary = false, onClick = onStay)
+            Spacer(Modifier.width(8.dp))
+            SmallButton("CLOSE", onClick = onExit)
+        }
     }
 }
 

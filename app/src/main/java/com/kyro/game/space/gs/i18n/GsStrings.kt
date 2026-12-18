@@ -711,6 +711,9 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+STAY || TETAP || KEKAL || MANATILI
+Close NOX - Game Space? || Tutup NOX - Game Space? || Tutup NOX - Game Space? || Isara ang NOX - Game Space?
+Your games and settings are saved. You can open NOX again any time. || Game dan pengaturan Anda tersimpan. Anda bisa membuka NOX lagi kapan saja. || Permainan dan tetapan anda disimpan. Anda boleh buka NOX semula bila-bila masa. || Nakasave ang iyong mga laro at setting. Maaari mong buksan muli ang NOX anumang oras.
 TAP TO SKIP || KETUK UNTUK LEWATI || KETIK UNTUK LANGKAU || I-TAP PARA LAKTAWAN
 INTRO || INTRO || INTRO || INTRO
 Intro animation || Animasi intro || Animasi intro || Animasyon ng intro

@@ -13,8 +13,8 @@ android {
     applicationId = "com.nox.gamespace"
     minSdk = 28
     targetSdk = 36
-    versionCode = 6
-    versionName = "1.0.2"
+    versionCode = 7
+    versionName = "1.0.3"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // Key for the protected intro animation: made by CI from the owner's signing key (never in the
