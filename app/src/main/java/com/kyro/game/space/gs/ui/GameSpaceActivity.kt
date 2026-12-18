@@ -86,6 +86,11 @@ import kotlinx.coroutines.delay
 /** The core of the app: a horizontal console with a side rail (Games, Performance, Battery, Tuning, Light Texture). */
 class GameSpaceActivity : ComponentActivity() {
     private val autoRun = mutableStateOf<String?>(null)
+    /** NOX intro: 0 playing, 1 Game Space appearing, 2 done. */
+    private val intro = mutableStateOf(2)
+
+    private fun wantsIntro(i: Intent?) =
+        i?.getBooleanExtra(EXTRA_INTRO, false) == true && i.getStringExtra(EXTRA_RUN) == null && Prefs.introOn
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,21 +106,36 @@ class GameSpaceActivity : ComponentActivity() {
             return
         }
         autoRun.value = intent?.getStringExtra(EXTRA_RUN)
+        if (savedInstanceState == null && wantsIntro(intent)) intro.value = 0
         setContent {
             val fx by Prefs.effects.collectAsState()
+            val phase by intro
+            // Game Space grows in from behind the intro as it leaves.
+            val shown by androidx.compose.animation.core.animateFloatAsState(
+                if (phase >= 1) 1f else 0f, androidx.compose.animation.core.tween(650, delayMillis = 80), label = "reveal",
+            )
             GameSpaceTheme {
                 CompositionLocalProvider(LocalEffects provides fx) {
+                  Box(Modifier.fillMaxSize().background(Color.Black)) {
+                   Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown; val sc = .94f + .06f * shown; scaleX = sc; scaleY = sc }) {
                     GameSpaceRoot(
+                        ready = phase == 2,
                         startPage = Page.entries.firstOrNull { it.name == intent?.getStringExtra(EXTRA_PAGE) } ?: Page.GAMES,
                         startTexture = intent?.getStringExtra(EXTRA_PAGE) == "TEXTURE",
                         startTask = intent?.getStringExtra(EXTRA_PAGE)?.removePrefix("TASK:")?.takeIf { intent?.getStringExtra(EXTRA_PAGE)?.startsWith("TASK:") == true },
                         autoRun = autoRun.value, onAutoRunHandled = { autoRun.value = null },
                         onExit = { finish() },
-                        onHome = { startActivity(Intent(this, com.kyro.game.space.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) },
+                        onHome = { startActivity(Intent(this@GameSpaceActivity, com.kyro.game.space.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) },
                         onAddGames = {
-                            startActivity(Intent(this, com.kyro.game.space.MainActivity::class.java).putExtra(MainTabs.EXTRA_TAB, MainTabs.TAB_APPS).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                            startActivity(Intent(this@GameSpaceActivity, com.kyro.game.space.MainActivity::class.java).putExtra(MainTabs.EXTRA_TAB, MainTabs.TAB_APPS).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
                         },
                     )
+                   }
+                   if (phase < 2) com.kyro.game.space.gs.fx.NoxIntro(
+                       onReveal = { if (intro.value == 0) intro.value = 1 },
+                       onDone = { intro.value = 2 },
+                   )
+                  }
                 }
             }
         }
@@ -124,6 +144,7 @@ class GameSpaceActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(EXTRA_RUN)?.let { autoRun.value = it }
+        if (wantsIntro(intent) && intro.value == 2) intro.value = 0
     }
 
     override fun onResume() {
@@ -135,6 +156,8 @@ class GameSpaceActivity : ComponentActivity() {
     companion object {
         const val EXTRA_RUN = "run_pkg"
         const val EXTRA_PAGE = "page"
+        /** Set when Game Space is opened from Home: plays the NOX intro. */
+        const val EXTRA_INTRO = "intro"
     }
 }
 
@@ -170,7 +193,7 @@ class History {
 }
 
 @Composable
-private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: String?, autoRun: String?, onAutoRunHandled: () -> Unit, onExit: () -> Unit, onHome: () -> Unit, onAddGames: () -> Unit) {
+private fun GameSpaceRoot(ready: Boolean, startPage: Page, startTexture: Boolean, startTask: String?, autoRun: String?, onAutoRunHandled: () -> Unit, onExit: () -> Unit, onHome: () -> Unit, onAddGames: () -> Unit) {
     val ctx = LocalContext.current
     val games by Prefs.games.collectAsState()
     val core by ShellManager.status.collectAsState()
@@ -335,12 +358,12 @@ private fun GameSpaceRoot(startPage: Page, startTexture: Boolean, startTask: Str
             }
         }
     }
-    if (coreAsk && !adbOpen) CoreAskDialog(core, onAdb = { adbOpen = true }, onDismiss = { coreAsk = false })
+    if (ready && coreAsk && !adbOpen) CoreAskDialog(core, onAdb = { adbOpen = true }, onDismiss = { coreAsk = false })
     if (adbOpen) AdbDialog { adbOpen = false }
     if (staminaOpen) StaminaDialog { staminaOpen = false }
     if (infoOpen) GameSpaceInfoDialog { infoOpen = false }
     if (settingsOpen) GameSpaceSettingsDialog { settingsOpen = false }
-    if (firstVisit && !coreAsk) FirstVisitDialog { firstVisit = false }
+    if (ready && firstVisit && !coreAsk) FirstVisitDialog { firstVisit = false }
     if (exitAsk) GlassDialog({ exitAsk = false }, "Exit Game Space?") {
         val act = session as? SessionState.Active
         Text(

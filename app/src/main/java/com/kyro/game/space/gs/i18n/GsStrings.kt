@@ -711,6 +711,12 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+TAP TO SKIP || KETUK UNTUK LEWATI || KETIK UNTUK LANGKAU || I-TAP PARA LAKTAWAN
+INTRO || INTRO || INTRO || INTRO
+Intro animation || Animasi intro || Animasi intro || Animasyon ng intro
+Plays the NOX intro when you open Game Space from Home. Tap the intro to skip it. || Memutar intro NOX saat Anda membuka Game Space dari Beranda. Ketuk intro untuk melewatinya. || Memainkan intro NOX apabila anda membuka Game Space dari Laman Utama. Ketik intro untuk melangkaunya. || Pinapatugtog ang NOX intro kapag binuksan mo ang Game Space mula sa Home. I-tap ang intro para laktawan ito.
+Intro sound || Suara intro || Bunyi intro || Tunog ng intro
+Always silent when the phone is on silent or vibrate, or music is playing. || Selalu tanpa suara saat ponsel dalam mode senyap atau getar, atau musik sedang diputar. || Sentiasa senyap apabila telefon dalam mod senyap atau getar, atau muzik sedang dimainkan. || Laging tahimik kapag naka-silent o vibrate ang phone, o may tumutugtog na musika.
 Checking stamina || Memeriksa stamina || Menyemak stamina || Sinusuri ang stamina
 Checking your saved stamina… This takes a moment. || Memeriksa stamina yang tersimpan… Tunggu sebentar. || Menyemak stamina yang disimpan… Tunggu sebentar. || Sinusuri ang naka-save mong stamina… Sandali lang.
 Each session keeps FPS (average, 1% low, stability and a chart), temperature, battery, ping, data used and the features that were on. || Setiap sesi menyimpan FPS (rata-rata, 1% low, stabilitas dan grafik), suhu, baterai, ping, data terpakai dan fitur yang aktif. || Setiap sesi menyimpan FPS (purata, 1% low, kestabilan dan carta), suhu, bateri, ping, data digunakan dan ciri yang aktif. || Itinatabi ng bawat session ang FPS (average, 1% low, stability at chart), temperatura, baterya, ping, nagamit na data at ang mga feature na naka-on.

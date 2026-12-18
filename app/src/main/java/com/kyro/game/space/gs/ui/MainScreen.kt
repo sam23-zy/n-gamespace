@@ -194,7 +194,9 @@ private fun HomeScreen(onAddGames: () -> Unit) {
             showStamina = true
             return ctx.toast("You need at least {0} stamina to enter Game Space".replace("{0}", "${Stamina.COST}"))
         }
-        ctx.startActivity(Intent(ctx, GameSpaceActivity::class.java).apply { run?.let { putExtra(GameSpaceActivity.EXTRA_RUN, it) } })
+        ctx.startActivity(Intent(ctx, GameSpaceActivity::class.java).apply {
+            if (run != null) putExtra(GameSpaceActivity.EXTRA_RUN, run) else putExtra(GameSpaceActivity.EXTRA_INTRO, true)
+        })
     }
 
     var coreOpen by rememberSaveable { mutableStateOf(false) }

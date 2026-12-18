@@ -172,6 +172,16 @@ object Prefs {
         get() = sp.getBoolean("first_visit_seen", false)
         set(v) = sp.edit { putBoolean("first_visit_seen", v) }
 
+    /** The NOX intro animation when Game Space is opened from Home. */
+    var introOn: Boolean
+        get() = sp.getBoolean("intro_on", true)
+        set(v) = sp.edit { putBoolean("intro_on", v) }
+
+    /** The intro's sound (it is always silent when the phone is on silent or vibrate, or music is playing). */
+    var introSound: Boolean
+        get() = sp.getBoolean("intro_sound", true)
+        set(v) = sp.edit { putBoolean("intro_sound", v) }
+
     var textureTipSeen: Boolean
         get() = sp.getBoolean("texture_tip", false)
         set(v) = sp.edit { putBoolean("texture_tip", v) }

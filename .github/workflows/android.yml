@@ -85,6 +85,14 @@ jobs:
             if ! keytool -list -keystore "$NOX" -storepass "$SP" > /dev/null 2>&1; then
               echo "::error::The NOX keystore could not be opened: wrong NOX_KEYSTORE_PASSWORD or the keystore secret is not complete."; exit 1
             fi
+            # Key for the protected intro animation, derived from the private key. Masked in the log.
+            FX=$(java .github/scripts/FxKey.java "$NOX" "$SP" "$KP" 2>/dev/null || true)
+            if [ ${#FX} -eq 64 ]; then
+              echo "::add-mask::$FX"
+              echo "NOX_FX_KEY=$FX" >> "$GITHUB_ENV"
+            else
+              echo "::warning::Could not make the intro animation key: the intro will be skipped in this build"
+            fi
             ALIAS="$NOX_KEY_ALIAS"
             [ -z "$ALIAS" ] && ALIAS=$(keytool -list -keystore "$NOX" -storepass "$SP" 2>/dev/null | grep -i 'PrivateKeyEntry' | head -n 1 | cut -d, -f1)
             # The build files expect fixed aliases/passwords, so the same key is copied under those

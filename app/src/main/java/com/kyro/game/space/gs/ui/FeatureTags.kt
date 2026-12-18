@@ -16,6 +16,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -123,6 +126,23 @@ private fun Note(color: Color, title: String, text: String) {
     }
 }
 
+@Composable
+private fun IntroSwitches() {
+    var on by remember { mutableStateOf(Prefs.introOn) }
+    var sound by remember { mutableStateOf(Prefs.introSound) }
+    @Composable
+    fun row(title: String, text: String, value: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) =
+        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, color = if (enabled) GS.Text else GS.Faint, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(text, color = if (enabled) GS.Dim else GS.Faint, fontSize = 11.sp, lineHeight = 15.sp)
+            }
+            NeonSwitch(value, onChange = { if (enabled) onChange(it) })
+        }
+    row("Intro animation", "Plays the NOX intro when you open Game Space from Home. Tap the intro to skip it.", on, true) { on = it; Prefs.introOn = it }
+    row("Intro sound", "Always silent when the phone is on silent or vibrate, or music is playing.", sound && on, on) { sound = it; Prefs.introSound = it }
+}
+
 /** Shown the first time Game Space opens. It must be confirmed with the button. */
 @Composable
 fun FirstVisitDialog(onDone: () -> Unit) {
@@ -141,6 +161,9 @@ fun GameSpaceSettingsDialog(onDismiss: () -> Unit) {
     GlassDialog(onDismiss, "Game Space settings") {
         Text("FLOATING WINDOW", color = GS.Violet, fontSize = 11.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
         FloatingSwitch()
+        Spacer(Modifier.height(10.dp))
+        Text("INTRO", color = GS.Violet, fontSize = 11.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
+        IntroSwitches()
         Spacer(Modifier.height(10.dp))
         Text("TAGS", color = GS.Violet, fontSize = 11.sp, letterSpacing = 2.5.sp, fontWeight = FontWeight.Bold)
         TagLegend(switches = true)
