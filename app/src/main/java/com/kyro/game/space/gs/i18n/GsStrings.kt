@@ -711,6 +711,10 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Checking the LibADB daemon… || Memeriksa daemon LibADB… || Menyemak daemon LibADB… || Sinusuri ang LibADB daemon…
+Trying the existing pairing… || Mencoba pairing yang sudah ada… || Mencuba pairing sedia ada… || Sinusubukan ang dating pairing…
+Paired before. Turn on Wireless debugging, then tap CONNECT. || Sudah pernah pairing. Nyalakan Wireless debugging, lalu ketuk CONNECT. || Pernah pairing. Hidupkan Wireless debugging, kemudian ketik CONNECT. || Naka-pair na dati. I-on ang Wireless debugging, tapos i-tap ang CONNECT.
+Daemon running || Daemon berjalan || Daemon sedang berjalan || Tumatakbo ang daemon
 Record game sessions || Rekam sesi game || Rekod sesi permainan || I-record ang mga game session
 Save a Session report (FPS, temperature, battery, data used) after each game. || Simpan Laporan sesi (FPS, suhu, baterai, data terpakai) setelah setiap game. || Simpan Laporan sesi (FPS, suhu, bateri, data digunakan) selepas setiap permainan. || Mag-save ng Session report (FPS, temperatura, baterya, nagamit na data) pagkatapos ng bawat laro.
 Recording is off — new sessions are not saved. Turn it on in Settings › Session. || Perekaman mati — sesi baru tidak disimpan. Nyalakan di Pengaturan › Sesi. || Rakaman dimatikan — sesi baharu tidak disimpan. Hidupkan dalam Tetapan › Sesi. || Naka-off ang pag-record — hindi sine-save ang mga bagong session. I-on ito sa Settings › Session.

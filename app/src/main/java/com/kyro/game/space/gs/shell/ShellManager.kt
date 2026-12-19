@@ -92,7 +92,7 @@ object ShellManager {
                 _status.update { it.copy(rootGranted = ok) }
             }
             // A daemon planted earlier may still be alive (even with wireless debugging now off).
-            if (Prefs.adbPaired) probeDaemon()
+            if (Prefs.adbPaired || Prefs.adbDaemonToken.isNotEmpty()) probeDaemon()
             if (Prefs.adbPaired && _status.value.adbBundled && !_status.value.adbDaemonUp) connectAdb(silent = true)
             onCoreChanged()
         }
@@ -154,7 +154,7 @@ object ShellManager {
                     val st = _status.value
                     if (st.adbConnected) _status.update { it.copy(adbSerial = null) }
                     // A planted daemon may still be alive even if the adb connection dropped.
-                    if (Prefs.adbPaired && !st.adbBusy) probeDaemon()
+                    if ((Prefs.adbPaired || Prefs.adbDaemonToken.isNotEmpty()) && !st.adbBusy) probeDaemon()
                     if (st.adbBundled && Prefs.adbPaired && !st.adbBusy && !_status.value.adbDaemonUp) {
                         val serial = AdbManager.autoConnect(app, Prefs.adbLastPort)
                         serial?.substringAfterLast(':')?.toIntOrNull()?.let { Prefs.adbLastPort = it }
@@ -318,7 +318,57 @@ object ShellManager {
     private suspend fun probeDaemon() {
         if (!Prefs.adbDaemon) return
         val up = com.kyro.game.space.gs.shell.daemon.DaemonManager.pingExisting()
+        if (up) Prefs.adbPaired = true
         _status.update { it.copy(adbDaemonUp = up) }
+    }
+
+    private val adbAuto = AtomicBoolean(false)
+
+    /**
+     * LibADB setup in this order: (1) a daemon planted earlier that still answers, (2) the existing
+     * pairing (this app's adb key, already in Paired devices), (3) a new pairing — [onNeedPairing] is
+     * called only when the app has no pairing history. Nothing happens when LibADB already works.
+     */
+    fun autoAdb(onNeedPairing: () -> Unit) {
+        if (!::app.isInitialized) return
+        val st0 = _status.value
+        if (!st0.adbBundled || st0.adbConnected || st0.adbDaemonUp || st0.adbBusy) return
+        if (!adbAuto.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                // 1. The daemon planted earlier (it keeps running until the phone restarts).
+                if (Prefs.adbDaemon && Prefs.adbDaemonToken.isNotEmpty()) {
+                    _status.update { it.copy(adbBusy = true, adbMessage = "Checking the LibADB daemon…") }
+                    if (com.kyro.game.space.gs.shell.daemon.DaemonManager.pingExisting()) {
+                        Prefs.adbPaired = true
+                        _status.update { it.copy(adbBusy = false, adbDaemonUp = true, adbMessage = "Daemon running") }
+                        onCoreChanged()
+                        return@launch
+                    }
+                }
+                // 2. The existing pairing: connect with this app's key (works when it is still in Paired devices).
+                _status.update { it.copy(adbBusy = true, adbMessage = "Trying the existing pairing…") }
+                val serial = AdbManager.autoConnect(app, Prefs.adbLastPort)
+                if (serial != null) {
+                    Prefs.adbPaired = true
+                    serial.substringAfterLast(':').toIntOrNull()?.let { Prefs.adbLastPort = it }
+                    _status.update { it.copy(adbBusy = false, adbSerial = serial, adbMessage = "Connected $serial") }
+                    onCoreChanged()
+                    return@launch
+                }
+                // 3. A new pairing, only when this app has never paired.
+                if (Prefs.adbPaired) {
+                    _status.update { it.copy(adbBusy = false, adbMessage = "Paired before. Turn on Wireless debugging, then tap CONNECT.") }
+                } else {
+                    _status.update { it.copy(adbBusy = false, adbMessage = null) }
+                    kotlinx.coroutines.withContext(Dispatchers.Main) { onNeedPairing() }
+                }
+            } catch (_: Throwable) {
+                _status.update { it.copy(adbBusy = false) }
+            } finally {
+                adbAuto.set(false)
+            }
+        }
     }
 
     suspend fun exec(cmd: String, timeoutMs: Long = 15_000): ShellResult =

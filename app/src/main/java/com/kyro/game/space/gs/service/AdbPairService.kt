@@ -157,19 +157,20 @@ class AdbPairService : Service() {
         }
 
         /**
-         * LibADB with no pairing history: start looking for the pairing code on its own.
-         * Without notification permission the code cannot be typed in the notification, so a toast says so.
+         * LibADB setup: first the running daemon, then the existing pairing; only with no pairing
+         * history does it start looking for the pairing code. Without notification permission the
+         * code cannot be typed in the notification, so a toast says so.
          */
         fun autoStart(ctx: Context) {
-            val st = ShellManager.status.value
-            if (Prefs.adbPaired || !st.adbBundled || st.adbConnected || st.adbDaemonUp || running) return
-            if (!com.kyro.game.space.gs.core.AppPerms.notifications(ctx)) {
-                android.widget.Toast.makeText(
-                    ctx, tr("Turn on notifications for NOX so it can find the pairing code automatically"), android.widget.Toast.LENGTH_LONG,
-                ).show()
-                return
+            val app = ctx.applicationContext
+            ShellManager.autoAdb {
+                if (running) return@autoAdb
+                if (!com.kyro.game.space.gs.core.AppPerms.notifications(app)) {
+                    android.widget.Toast.makeText(
+                        app, tr("Turn on notifications for NOX so it can find the pairing code automatically"), android.widget.Toast.LENGTH_LONG,
+                    ).show()
+                } else runCatching { start(app) }
             }
-            runCatching { start(ctx) }
         }
     }
 }
