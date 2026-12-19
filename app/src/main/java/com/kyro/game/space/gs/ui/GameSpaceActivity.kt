@@ -364,6 +364,16 @@ private fun GameSpaceRoot(ready: Boolean, startPage: Page, startTexture: Boolean
     if (infoOpen) GameSpaceInfoDialog { infoOpen = false }
     if (settingsOpen) GameSpaceSettingsDialog { settingsOpen = false }
     if (ready && firstVisit && !coreAsk) FirstVisitDialog { firstVisit = false }
+    // Rating: Google Play's own review card, once, after Game Space has been opened and no dialog is up.
+    // Play itself never shows it to someone who already reviewed the app.
+    val calm = ready && !firstVisit && !coreAsk && !adbOpen && !staminaOpen && !infoOpen && !settingsOpen && !exitAsk
+    LaunchedEffect(calm) {
+        if (!calm || Prefs.rated || Prefs.ratePromptShown) return@LaunchedEffect
+        delay(4000)
+        val act = ctx.findActivity() ?: return@LaunchedEffect
+        Prefs.ratePromptShown = true
+        com.kyro.game.space.util.GooglePlayManager.launchInAppReview(act, quiet = true)
+    }
     if (exitAsk) GlassDialog({ exitAsk = false }, "Exit Game Space?") {
         val act = session as? SessionState.Active
         Text(

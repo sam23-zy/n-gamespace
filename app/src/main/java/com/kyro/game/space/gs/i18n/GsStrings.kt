@@ -711,6 +711,14 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Record game sessions || Rekam sesi game || Rekod sesi permainan || I-record ang mga game session
+Save a Session report (FPS, temperature, battery, data used) after each game. || Simpan Laporan sesi (FPS, suhu, baterai, data terpakai) setelah setiap game. || Simpan Laporan sesi (FPS, suhu, bateri, data digunakan) selepas setiap permainan. || Mag-save ng Session report (FPS, temperatura, baterya, nagamit na data) pagkatapos ng bawat laro.
+Recording is off — new sessions are not saved. Turn it on in Settings › Session. || Perekaman mati — sesi baru tidak disimpan. Nyalakan di Pengaturan › Sesi. || Rakaman dimatikan — sesi baharu tidak disimpan. Hidupkan dalam Tetapan › Sesi. || Naka-off ang pag-record — hindi sine-save ang mga bagong session. I-on ito sa Settings › Session.
+A new version of NOX - Game Space is available on Google Play. Tap to update. || Versi baru NOX - Game Space tersedia di Google Play. Ketuk untuk memperbarui. || Versi baharu NOX - Game Space tersedia di Google Play. Ketik untuk mengemas kini. || May bagong bersyon ng NOX - Game Space sa Google Play. I-tap para mag-update.
+Downloading the update… {0}% || Mengunduh pembaruan… {0}% || Memuat turun kemas kini… {0}% || Dina-download ang update… {0}%
+Update downloaded. Tap to restart and install. || Pembaruan terunduh. Ketuk untuk memulai ulang dan memasang. || Kemas kini dimuat turun. Ketik untuk mula semula dan memasang. || Na-download na ang update. I-tap para mag-restart at mag-install.
+Turn on notifications for NOX so it can find the pairing code automatically || Nyalakan notifikasi untuk NOX agar kode pairing bisa dicari otomatis || Hidupkan pemberitahuan untuk NOX supaya kod pairing boleh dicari secara automatik || I-on ang notifications para sa NOX para awtomatiko nitong mahanap ang pairing code
+What each page of Game Space does || Fungsi setiap halaman Game Space || Fungsi setiap halaman Game Space || Ano ang ginagawa ng bawat page ng Game Space
 STAY || TETAP || KEKAL || MANATILI
 Close NOX - Game Space? || Tutup NOX - Game Space? || Tutup NOX - Game Space? || Isara ang NOX - Game Space?
 Your games and settings are saved. You can open NOX again any time. || Game dan pengaturan Anda tersimpan. Anda bisa membuka NOX lagi kapan saja. || Permainan dan tetapan anda disimpan. Anda boleh buka NOX semula bila-bila masa. || Nakasave ang iyong mga laro at setting. Maaari mong buksan muli ang NOX anumang oras.

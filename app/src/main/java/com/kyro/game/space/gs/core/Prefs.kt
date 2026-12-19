@@ -83,6 +83,7 @@ object Prefs {
         _effects.value = sp.getBoolean("effects", true)
         _floating.value = sp.getBoolean("floating", true)
         _hiddenTags.value = sp.getStringSet("hidden_tags", emptySet())?.toSet() ?: emptySet()
+        _recordSessions.value = sp.getBoolean("record_sessions", true)
         _panelAlpha.value = sp.getFloat("panel_alpha", 0.86f).let { if (it < 0.7f) 0.7f else it }
     }
 
@@ -196,6 +197,24 @@ object Prefs {
     var introSound: Boolean
         get() = sp.getBoolean("intro_sound", true)
         set(v) = sp.edit { putBoolean("intro_sound", v) }
+
+    /** Save a report (FPS, temperature, battery, data) for each game session. */
+    private val _recordSessions = MutableStateFlow(true)
+    val recordSessions: StateFlow<Boolean> = _recordSessions
+
+    fun setRecordSessions(v: Boolean) {
+        _recordSessions.value = v; sp.edit { putBoolean("record_sessions", v) }
+    }
+
+    /** The one-time rating prompt (shown after Game Space is opened) was already shown. */
+    var ratePromptShown: Boolean
+        get() = sp.getBoolean("rate_prompt_shown", false)
+        set(v) = sp.edit { putBoolean("rate_prompt_shown", v) }
+
+    /** The user already chose to rate the app (from Settings or the prompt). */
+    var rated: Boolean
+        get() = sp.getBoolean("rated", false)
+        set(v) = sp.edit { putBoolean("rated", v) }
 
     var textureTipSeen: Boolean
         get() = sp.getBoolean("texture_tip", false)

@@ -1,0 +1,6 @@
+• The animated intro now plays in the Google Play version.
+• New setting to turn session recording on or off.
+• A simple notice on Home when an update is available.
+• LibADB starts looking for the pairing code automatically on first setup.
+• "About Game Space" is now also in Settings.
+• Bug fixes and stability improvements.

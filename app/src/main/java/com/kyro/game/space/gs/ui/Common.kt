@@ -207,6 +207,8 @@ fun AdbDialog(onDismiss: () -> Unit) {
     var connPort by remember { mutableStateOf("") }
     var log by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    // No pairing history yet: start looking for the pairing code right away.
+    LaunchedEffect(Unit) { AdbPairService.autoStart(ctx) }
 
     GlassDialog(onDismiss, "LibADB • Wireless debugging") {
         Text(

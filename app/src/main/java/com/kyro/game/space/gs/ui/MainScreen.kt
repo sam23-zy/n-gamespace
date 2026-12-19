@@ -486,10 +486,12 @@ private fun SettingsScreen() {
     val scope = rememberCoroutineScope()
     val core by ShellManager.status.collectAsState()
     val fx by Prefs.effects.collectAsState()
+    val record by Prefs.recordSessions.collectAsState()
     var backend by remember { mutableStateOf(Prefs.backend) }
     var autoBg by remember { mutableStateOf(Prefs.autoStopBackground) }
     var console by remember { mutableStateOf(false) }
     var privacy by remember { mutableStateOf(false) }
+    var gsInfo by remember { mutableStateOf(false) }
     var adb by remember { mutableStateOf(false) }
 
     // Re-check permission status every time the user comes back from a system settings page.
@@ -530,6 +532,7 @@ private fun SettingsScreen() {
                     SectionTitle("Preferred core", trailing = "active: ${core.active?.label ?: "none"}", accent = GS.Violet)
                     Segmented(listOf("auto" to "Auto", "shizuku" to "Shizuku", "root" to "Root", "adb" to "LibADB"), backend, accent = GS.Violet) {
                         backend = it; ShellManager.setBackend(it)
+                        if (it == "adb") com.kyro.game.space.gs.service.AdbPairService.autoStart(ctx)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("Auto uses Root › Shizuku › LibADB, whichever is granted. Pick a specific core and only that one is used — if it is not granted, Game Space stays locked (no fallback). The choice is yours.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
@@ -539,6 +542,7 @@ private fun SettingsScreen() {
                     ToggleRow("Auto-off when game is in background", "Turns features off after 30s outside the game (default: only when the game is closed).", autoBg) {
                         autoBg = it; Prefs.autoStopBackground = it
                     }
+                    ToggleRow("Record game sessions", "Save a Session report (FPS, temperature, battery, data used) after each game.", record) { Prefs.setRecordSessions(it) }
                     ToggleRow("Visual effects", "Animated background, glow and sparks. Turn off on low-end devices.", fx) { Prefs.setEffects(it) }
                 }
                 LanguageCard(Modifier.fillMaxWidth().appear(3))
@@ -571,6 +575,7 @@ private fun SettingsScreen() {
                         color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
                     )
                     Spacer(Modifier.height(4.dp))
+                    SettingAction("About Game Space", "What each page of Game Space does") { gsInfo = true }
                     SettingAction("Privacy policy", "How NOX - Game Space handles your data") { privacy = true }
                 }
                 }
@@ -589,6 +594,7 @@ private fun SettingsScreen() {
                     SectionTitle("Preferred core", trailing = "active: ${core.active?.label ?: "none"}", accent = GS.Violet)
                     Segmented(listOf("auto" to "Auto", "shizuku" to "Shizuku", "root" to "Root", "adb" to "LibADB"), backend, accent = GS.Violet) {
                         backend = it; ShellManager.setBackend(it)
+                        if (it == "adb") com.kyro.game.space.gs.service.AdbPairService.autoStart(ctx)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("Auto uses Root › Shizuku › LibADB, whichever is granted. Pick a specific core and only that one is used — if it is not granted, Game Space stays locked (no fallback). The choice is yours.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
@@ -598,6 +604,7 @@ private fun SettingsScreen() {
                     ToggleRow("Auto-off when game is in background", "Turns features off after 30s outside the game (default: only when the game is closed).", autoBg) {
                         autoBg = it; Prefs.autoStopBackground = it
                     }
+                    ToggleRow("Record game sessions", "Save a Session report (FPS, temperature, battery, data used) after each game.", record) { Prefs.setRecordSessions(it) }
                     ToggleRow("Visual effects", "Animated background, glow and sparks. Turn off on low-end devices.", fx) { Prefs.setEffects(it) }
                 }
                 LanguageCard(Modifier.fillMaxWidth().appear(3))
@@ -628,6 +635,7 @@ private fun SettingsScreen() {
                         color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp,
                     )
                     Spacer(Modifier.height(4.dp))
+                    SettingAction("About Game Space", "What each page of Game Space does") { gsInfo = true }
                     SettingAction("Privacy policy", "How NOX - Game Space handles your data") { privacy = true }
                 }
             }
@@ -635,6 +643,7 @@ private fun SettingsScreen() {
         Spacer(Modifier.height(90.dp))
     }
     if (privacy) PrivacyDialog { privacy = false }
+    if (gsInfo) GameSpaceInfoDialog { gsInfo = false }
     if (console) ConsoleDialog { console = false }
     if (adb) AdbDialog { adb = false }
 }

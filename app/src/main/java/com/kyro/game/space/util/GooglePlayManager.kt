@@ -242,11 +242,22 @@ object GooglePlayManager {
 
     /**
      * Prompts for Google Play In-App Review with fallback to opening Play Store review page.
+     * [quiet]: the automatic one-time prompt — no store fallback and no toast (Play may show nothing).
      */
     fun launchInAppReview(
         activity: Activity,
+        quiet: Boolean = false,
         onComplete: (() -> Unit)? = null
     ) {
+        if (quiet) {
+            runCatching {
+                val manager = ReviewManagerFactory.create(activity)
+                manager.requestReviewFlow().addOnCompleteListener { task ->
+                    if (task.isSuccessful && !activity.isFinishing) runCatching { manager.launchReviewFlow(activity, task.result) }
+                }
+            }
+            return
+        }
         try {
             val manager = ReviewManagerFactory.create(activity)
             val request = manager.requestReviewFlow()

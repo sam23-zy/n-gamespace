@@ -44,6 +44,7 @@ class AdbPairService : Service() {
             }
             ACTION_STOP -> stop()
             else -> {
+                running = true
                 fg(build("Searching for pairing service…", "Open Developer options › Wireless debugging › Pair device with pairing code", searching = true))
                 startDiscovery()
             }
@@ -136,6 +137,7 @@ class AdbPairService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         scope.cancel()
         super.onDestroy()
     }
@@ -145,8 +147,29 @@ class AdbPairService : Service() {
         private const val ACTION_STOP = "com.kyro.game.space.gs.PAIR_STOP"
         private const val KEY_CODE = "code"
 
+        /** True while the pairing search (notification) is running. */
+        @Volatile
+        var running = false
+            private set
+
         fun start(ctx: Context) {
             ContextCompat.startForegroundService(ctx, Intent(ctx, AdbPairService::class.java))
+        }
+
+        /**
+         * LibADB with no pairing history: start looking for the pairing code on its own.
+         * Without notification permission the code cannot be typed in the notification, so a toast says so.
+         */
+        fun autoStart(ctx: Context) {
+            val st = ShellManager.status.value
+            if (Prefs.adbPaired || !st.adbBundled || st.adbConnected || st.adbDaemonUp || running) return
+            if (!com.kyro.game.space.gs.core.AppPerms.notifications(ctx)) {
+                android.widget.Toast.makeText(
+                    ctx, tr("Turn on notifications for NOX so it can find the pairing code automatically"), android.widget.Toast.LENGTH_LONG,
+                ).show()
+                return
+            }
+            runCatching { start(ctx) }
         }
     }
 }

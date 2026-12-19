@@ -13,17 +13,10 @@ android {
     applicationId = "com.nox.gamespace"
     minSdk = 28
     targetSdk = 36
-    versionCode = 7
-    versionName = "1.0.3"
+    versionCode = 8
+    versionName = "1.0.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    // Key for the protected intro animation: made by CI from the owner's signing key (never in the
-    // repo). Builds without it simply skip the intro. Masked so it is not stored as plain text.
-    val fxKey = providers.environmentVariable("NOX_FX_KEY").orNull?.trim().orEmpty()
-    val fxMasked = if (Regex("[0-9a-fA-F]{64}").matches(fxKey)) {
-      fxKey.chunked(2).mapIndexed { i, h -> "%02x".format(h.toInt(16) xor ((0x5A + i * 29) and 0xFF)) }.joinToString("")
-    } else ""
-    buildConfigField("String", "NOX_FX", "\"$fxMasked\"")
     androidResources.localeFilters.addAll(listOf("en", "in", "id", "ms", "fil", "tl"))
     ndk {
       abiFilters.addAll(listOf("arm64-v8a"))

@@ -124,9 +124,14 @@ fun SessionReportCard(modifier: Modifier) {
     val records by SessionLog.records.collectAsState()
     var open by remember { mutableStateOf(false) }
     var openGame by remember { mutableStateOf<String?>(null) }
+    val recording by Prefs.recordSessions.collectAsState()
     val last = records.firstOrNull()
     GlassCard(modifier, corner = 20.dp, accent = GS.Green) {
         SectionTitle("Session report", accent = GS.Green, trailing = last?.let { whenText(it.start) })
+        if (!recording) {
+            Text("Recording is off — new sessions are not saved. Turn it on in Settings › Session.", color = GS.Amber, fontSize = 11.sp, lineHeight = 15.sp)
+            Spacer(Modifier.height(8.dp))
+        }
         if (last == null) {
             Text("Play a game from Game Space and its report shows up here: FPS, temperature, battery and data used.", color = GS.Dim, fontSize = 11.sp, lineHeight = 15.sp)
         } else {

@@ -47,6 +47,7 @@ private fun startPlayUpdate(ctx: android.content.Context, state: AppUpdateState.
 }
 
 private fun rateApp(ctx: android.content.Context) {
+    com.kyro.game.space.gs.core.Prefs.rated = true
     val act = ctx.findActivity()
     if (act != null) GooglePlayManager.launchInAppReview(act) else GooglePlayManager.openPlayStore(ctx)
 }
@@ -96,7 +97,7 @@ fun GooglePlayCard(modifier: Modifier) {
     }
 }
 
-/** Home banner, shown only while an update is available, downloading or ready to install. */
+/** Home: a simple text notice, shown only while an update is available, downloading or ready. Tap it to update. */
 @Composable
 fun UpdateBanner(modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
@@ -105,34 +106,27 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         if (GooglePlayManager.updateState.value is AppUpdateState.Idle) GooglePlayManager.checkForUpdate(ctx)
     }
-    val show = state is AppUpdateState.Available || state is AppUpdateState.Downloading || state is AppUpdateState.Downloaded
-    // Nothing is emitted when there is no update, so Home keeps its usual spacing.
-    if (!show) return
-    Column(modifier.appear(0)) {
-        GlassCard(Modifier.fillMaxWidth(), corner = 20.dp, accent = GS.Amber, highlight = true) {
-            PlayRow(
-                icon = Icons.Filled.Refresh,
-                tint = GS.Amber,
-                title = when (state) {
-                    AppUpdateState.Downloaded -> "Update ready"
-                    is AppUpdateState.Downloading -> "Downloading update"
-                    else -> "Update available"
-                },
-                sub = when (val s = state) {
-                    AppUpdateState.Downloaded -> "Restart to finish installing"
-                    is AppUpdateState.Downloading -> "${progress(s)}%"
-                    is AppUpdateState.Available -> "A new version (build ${s.availableVersionCode}) is ready on Google Play"
-                    else -> ""
-                },
-            ) {
-                when (val s = state) {
-                    is AppUpdateState.Available -> SmallButton("UPDATE") { startPlayUpdate(ctx, s) }
-                    AppUpdateState.Downloaded -> SmallButton("RESTART") { GooglePlayManager.completeUpdate() }
-                    else -> {}
-                }
+    val text = when (val s = state) {
+        is AppUpdateState.Available -> "A new version of NOX - Game Space is available on Google Play. Tap to update."
+        is AppUpdateState.Downloading -> "Downloading the update… {0}%".replace("{0}", "${progress(s)}")
+        AppUpdateState.Downloaded -> "Update downloaded. Tap to restart and install."
+        // Nothing is emitted when there is no update, so Home keeps its usual spacing.
+        else -> return
+    }
+    GlassCard(
+        modifier.appear(0), corner = 20.dp, accent = GS.Amber,
+        padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+        onClick = {
+            when (val s = state) {
+                is AppUpdateState.Available -> startPlayUpdate(ctx, s)
+                AppUpdateState.Downloaded -> GooglePlayManager.completeUpdate()
+                else -> {}
             }
-            (state as? AppUpdateState.Downloading)?.let { ProgressLine(progress(it) / 100f) }
-        }
+        },
+    ) {
+        Text("UPDATE", color = GS.Amber, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+        Spacer(Modifier.height(2.dp))
+        Text(text, color = GS.Text, fontSize = 12.sp, lineHeight = 16.sp)
     }
 }
 

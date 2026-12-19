@@ -118,7 +118,8 @@ class GameBoostService : Service() {
         val result = FeatureEngine.apply(this, sh, pkg, sel)
         currentPkg = pkg
         currentLabel = label
-        meter = withContext(Dispatchers.IO) { runCatching { SessionMeter(this@GameBoostService, pkg) }.getOrNull() }
+        meter = if (!Prefs.recordSessions.value) null
+        else withContext(Dispatchers.IO) { runCatching { SessionMeter(this@GameBoostService, pkg) }.getOrNull() }
         undoById = LinkedHashMap(result.undoById)
         appliedNow = result.applied
         sessionSince = System.currentTimeMillis()
