@@ -203,13 +203,17 @@ class GameBoostService : Service() {
     /** Samples the device every second while the HUD is shown, every 3 s otherwise. */
     private suspend fun sampleLoop(pkg: String, label: String) {
         val mon = StatsMonitor(this) { currentPkg }
-        while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-            val s = mon.sample()
-            hud?.let { h -> withContext(Dispatchers.Main) { h.update(s) } }
-            LiveStats.push(s)
-            meter?.add(s)
-            heatCheck(pkg, label, s.batTemp)
-            delay(if (hud != null || LiveStats.fast) 1000 else 3000)
+        try {
+            while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+                val s = mon.sample()
+                hud?.let { h -> withContext(Dispatchers.Main) { h.update(s) } }
+                LiveStats.push(s)
+                meter?.add(s)
+                heatCheck(pkg, label, s.batTemp)
+                delay(if (hud != null || LiveStats.fast) 1000 else 3000)
+            }
+        } finally {
+            withContext(kotlinx.coroutines.NonCancellable) { mon.close() }
         }
     }
 

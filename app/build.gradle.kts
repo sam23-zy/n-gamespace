@@ -13,8 +13,8 @@ android {
     applicationId = "com.nox.gamespace"
     minSdk = 28
     targetSdk = 36
-    versionCode = 9
-    versionName = "1.0.5"
+    versionCode = 10
+    versionName = "1.0.6"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     androidResources.localeFilters.addAll(listOf("en", "in", "id", "ms", "fil", "tl"))
@@ -159,3 +159,4 @@ dependencies {
 
   "ksp"(libs.androidx.room.compiler)
 }
+

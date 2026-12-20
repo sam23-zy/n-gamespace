@@ -130,7 +130,7 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
                     lastFrames = frames; lastFramesT = now
                 } else {
                     if (!sfBroken && tick > 1) sfBroken = true
-                    fps = latencyFps()
+                    fps = fallbackFps()
                 }
                 // 1: /proc/stat
                 parts.getOrNull(1)?.trim()?.split(Regex("\\s+"))?.drop(1)?.mapNotNull { it.toLongOrNull() }?.let { v ->
@@ -222,6 +222,102 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
         null
     }
 
+    private var latencyMiss = 0
+
+    /**
+     * When the page-flip counter does not work: frame timestamps of the game's layer first, then
+     * SurfaceFlinger TimeStats. Some phones (Android 15/16 builds among them) leave `--latency` empty;
+     * after a few empty answers it is only retried now and then, so each sample stays cheap.
+     */
+    private suspend fun fallbackFps(): Int? {
+        if (latencyMiss < 4 || tick % 30 == 0) {
+            latencyFps()?.let { latencyMiss = 0; return it }
+            latencyMiss++
+        }
+        return timeStatsFps()
+    }
+
+    private var tsOn = false
+    private var tsLayer: String? = null
+    private var tsLast = -1L
+    private var tsLastT = 0L
+
+    /**
+     * FPS from SurfaceFlinger TimeStats: the frame count of the game's layer, read every sample; the
+     * difference over time is the frame rate. Only for a game session (never for NOX's own screens).
+     * Turned off again by [close].
+     */
+    private suspend fun timeStatsFps(): Int? {
+        val pkg = focus() ?: return null
+        if (!tsOn) {
+            ShellManager.exec("dumpsys SurfaceFlinger --timestats -enable", 4_000)
+            tsOn = true
+        }
+        val r = ShellManager.exec("dumpsys SurfaceFlinger --timestats -dump -maxlayers 12", 4_000)
+        val now = System.nanoTime()
+        val (name, n) = timeStatsFrames(r.out, pkg) ?: run { tsLast = -1; return null }
+        var fps: Int? = null
+        if (tsLast >= 0 && name == tsLayer && n >= tsLast) {
+            val dt = (now - tsLastT) / 1e9
+            if (dt > 0.2) fps = Math.round((n - tsLast) / dt).toInt().coerceIn(0, 240)
+        }
+        tsLayer = name; tsLast = n; tsLastT = now
+        return fps
+    }
+
+    /** One FPS source tried by [diagnose]: its result (null = no reading) and why. */
+    data class FpsProbe(val source: String, val fps: Int?, val note: String)
+
+    /**
+     * Tries every FPS source on the focused app (NOX itself when nothing is focused) for about 3 s,
+     * for the FPS check in Settings. Something must be moving on screen meanwhile.
+     */
+    suspend fun diagnose(): List<FpsProbe> = withContext(Dispatchers.IO) {
+        fun counter(s: String) = Regex("Parcel\\(\\s*([0-9a-fA-F]{8})[\\s')]").find(s)?.groupValues?.get(1)?.toLongOrNull(16)
+        val out = ArrayList<FpsProbe>()
+        val a = ShellManager.exec("service call SurfaceFlinger 1013", 4_000); val t0 = System.nanoTime()
+        kotlinx.coroutines.delay(1_500)
+        val b = ShellManager.exec("service call SurfaceFlinger 1013", 4_000); val t1 = System.nanoTime()
+        val ca = counter(a.out); val cb = counter(b.out)
+        out += FpsProbe(
+            "Page-flip counter",
+            if (ca != null && cb != null && cb > ca) Math.round((cb - ca) / ((t1 - t0) / 1e9)).toInt() else null,
+            when {
+                a.out.contains("Error", true) -> "Not supported on this phone"
+                ca == null || ca == 0L -> "No answer"
+                cb == ca -> "The counter does not move"
+                else -> "Working"
+            },
+        )
+        layerPkg = null
+        val lat = latencyFps()
+        out += FpsProbe(
+            "Frame timestamps", lat?.takeIf { it > 0 },
+            when {
+                layers.isEmpty() -> "No layer found"
+                lat == null -> "The layer has no frame times"
+                lat == 0 -> "Nothing drawn"
+                else -> "Working"
+            },
+        )
+        timeStatsFps()
+        kotlinx.coroutines.delay(1_500)
+        val ts = timeStatsFps()
+        close()
+        out += FpsProbe("TimeStats", ts?.takeIf { it > 0 }, if (tsLayer == null) "No data" else if (ts == null || ts == 0) "Nothing drawn" else "Working")
+        out
+    }
+
+    /** Puts SurfaceFlinger back as it was (TimeStats off) when sampling ends. */
+    suspend fun close() {
+        if (!tsOn) return
+        tsOn = false
+        try {
+            ShellManager.exec("dumpsys SurfaceFlinger --timestats -disable", 4_000)
+        } catch (_: Throwable) {
+        }
+    }
+
     /**
      * FPS of the focused app from SurfaceFlinger frame timestamps (`--latency`), for ROMs where code 1013
      * does not work. The game draws into the "SurfaceView[…](BLAST)" layer: the plain "SurfaceView[…]" one is
@@ -260,6 +356,30 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
     }
 
     companion object {
+        /**
+         * The layer of [pkg] with the most frames in a `--timestats -dump`, and that frame count. Each layer can
+         * be listed once per refresh-rate bucket, so its counts are added up.
+         */
+        internal fun timeStatsFrames(out: String, pkg: String): Pair<String, Long>? {
+            val sums = LinkedHashMap<String, Long>()
+            var name: String? = null
+            var mine = false
+            for (raw in out.lineSequence()) {
+                val line = raw.trim()
+                when {
+                    line.startsWith("layerName =") -> {
+                        name = line.substringAfter('=').trim()
+                        mine = name.contains(pkg)
+                    }
+                    line.startsWith("packageName =") -> if (name != null && line.substringAfter('=').trim() == pkg) mine = true
+                    line.startsWith("displayRefreshRate") || line.startsWith("renderRate") -> name = null
+                    line.startsWith("totalFrames =") && name != null && mine ->
+                        line.substringAfter('=').trim().toLongOrNull()?.let { sums[name!!] = (sums[name!!] ?: 0L) + it }
+                }
+            }
+            return sums.maxByOrNull { it.value }?.toPair()
+        }
+
         /** Orders the game's layers so the one that draws frames comes first. */
         internal fun rankLayers(list: List<String>): List<String> = list.sortedBy {
             when {

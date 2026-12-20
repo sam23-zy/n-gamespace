@@ -711,6 +711,24 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+FPS reader check || Cek pembacaan FPS || Semak bacaan FPS || Suriin ang pagbasa ng FPS
+See which way of reading FPS works on this phone || Lihat cara membaca FPS yang berfungsi di HP ini || Lihat cara membaca FPS yang berfungsi pada telefon ini || Tingnan kung aling paraan ng pagbasa ng FPS ang gumagana sa phone na ito
+Tries each way of reading FPS on this phone. The first one that works is used in game. || Mencoba setiap cara membaca FPS di HP ini. Cara pertama yang berfungsi dipakai saat bermain. || Mencuba setiap cara membaca FPS pada telefon ini. Cara pertama yang berfungsi digunakan semasa bermain. || Sinusubukan ang bawat paraan ng pagbasa ng FPS sa phone na ito. Ang unang gumagana ang gagamitin sa laro.
+Checking… || Memeriksa… || Menyemak… || Sinusuri…
+Page-flip counter || Penghitung page-flip || Pembilang page-flip || Page-flip counter
+Frame timestamps || Waktu frame || Masa bingkai || Oras ng frame
+TimeStats || TimeStats || TimeStats || TimeStats
+Not supported on this phone || Tidak didukung di HP ini || Tidak disokong pada telefon ini || Hindi suportado sa phone na ito
+No answer || Tidak ada jawaban || Tiada jawapan || Walang sagot
+The counter does not move || Penghitung tidak bergerak || Pembilang tidak bergerak || Hindi gumagalaw ang counter
+Working || Berfungsi || Berfungsi || Gumagana
+No layer found || Layer tidak ditemukan || Lapisan tidak dijumpai || Walang nahanap na layer
+The layer has no frame times || Layer tidak punya waktu frame || Lapisan tiada masa bingkai || Walang oras ng frame ang layer
+Nothing drawn || Tidak ada yang digambar || Tiada yang dilukis || Walang iginuhit
+No data || Tidak ada data || Tiada data || Walang data
+FPS can be read on this phone. || FPS bisa dibaca di HP ini. || FPS boleh dibaca pada telefon ini. || Nababasa ang FPS sa phone na ito.
+This phone does not share frame data with apps, so FPS shows —. Other stats still work. || HP ini tidak membagikan data frame ke aplikasi, jadi FPS tampil —. Statistik lain tetap berfungsi. || Telefon ini tidak berkongsi data bingkai dengan aplikasi, jadi FPS dipaparkan —. Statistik lain masih berfungsi. || Hindi ibinabahagi ng phone na ito ang frame data sa mga app, kaya — ang FPS. Gumagana pa rin ang ibang stats.
+AGAIN || ULANGI || ULANG || ULIT
 Checking the LibADB daemon… || Memeriksa daemon LibADB… || Menyemak daemon LibADB… || Sinusuri ang LibADB daemon…
 Trying the existing pairing… || Mencoba pairing yang sudah ada… || Mencuba pairing sedia ada… || Sinusubukan ang dating pairing…
 Paired before. Turn on Wireless debugging, then tap CONNECT. || Sudah pernah pairing. Nyalakan Wireless debugging, lalu ketuk CONNECT. || Pernah pairing. Hidupkan Wireless debugging, kemudian ketik CONNECT. || Naka-pair na dati. I-on ang Wireless debugging, tapos i-tap ang CONNECT.

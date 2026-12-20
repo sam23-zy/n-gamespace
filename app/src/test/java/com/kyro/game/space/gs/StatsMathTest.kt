@@ -52,4 +52,32 @@ class StatsMathTest {
         val mid = scoreOf(41f, 75, 70, 50, false)
         assertTrue("got $mid", mid in 45..75)
     }
+
+    @Test
+    fun timeStatsFrames_picks_the_games_busiest_layer() {
+        val dump = """
+            SurfaceFlinger TimeStats:
+            statsStart = 100
+            totalFrames = 99999
+            displayRefreshRate = 120 fps
+            renderRate = 60 fps
+            layerName = com.other.app/com.other.Main#12
+            packageName = com.other.app
+            totalFrames = 5000
+            layerName = com.game/com.game.Main#20
+            packageName = com.game
+            totalFrames = 30
+            layerName = SurfaceView[com.game/com.game.Main]@0(BLAST)#21
+            packageName = com.game
+            totalFrames = 1200
+            averageFPS = 59.900
+            displayRefreshRate = 120 fps
+            renderRate = 120 fps
+            layerName = SurfaceView[com.game/com.game.Main]@0(BLAST)#21
+            packageName = com.game
+            totalFrames = 300
+        """.trimIndent()
+        assertEquals("SurfaceView[com.game/com.game.Main]@0(BLAST)#21" to 1500L, StatsMonitor.timeStatsFrames(dump, "com.game"))
+        assertEquals(null, StatsMonitor.timeStatsFrames(dump, "com.missing"))
+    }
 }

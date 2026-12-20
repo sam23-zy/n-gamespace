@@ -1,0 +1,3 @@
+• FPS is now read on more phones, including newer Android versions, for the floating panel and the session report.
+• New "FPS reader check" in Settings shows which way of reading FPS works on your phone.
+• Bug fixes and stability improvements.
