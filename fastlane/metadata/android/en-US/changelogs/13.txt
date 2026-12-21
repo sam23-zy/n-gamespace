@@ -1,0 +1,3 @@
+• FPS now works on Android 17 and on phones that lock the older ways of reading it (such as recent Xiaomi phones).
+• FPS reader check also tests the new frame timeline source.
+• Bug fixes and stability improvements.

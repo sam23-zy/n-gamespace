@@ -222,24 +222,65 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
         null
     }
 
-    private var latencyMiss = 0
+    /** A fallback FPS source and how often in a row it gave nothing. */
+    private class Src(val name: String, val run: suspend () -> Int?) { var miss = 0 }
+
+    private val sources = listOf(
+        Src("timeline") { timelineFps() },   // Android 12+ FrameTimeline: works where the others are locked (Android 17)
+        Src("latency") { latencyFps() },
+        Src("timestats") { timeStatsFps() },
+    )
+    private var current: Src? = null
 
     /**
-     * When the page-flip counter does not work: frame timestamps of the game's layer first, then
-     * SurfaceFlinger TimeStats. Some phones (Android 15/16 builds among them) leave `--latency` empty;
-     * after a few empty answers it is only retried now and then, so each sample stays cheap.
+     * When the page-flip counter does not work. The SurfaceFlinger FPS listener first (exact, cheap),
+     * then the first source that answers is kept; one that keeps failing is only retried now and then,
+     * so each sample stays cheap.
      */
     private suspend fun fallbackFps(): Int? {
-        // The SurfaceFlinger FPS listener (Android 12+) once it has answered: it is exact and cheap.
         if (flState != FL_DEAD) {
             val f = listenerFps()
             if (flState == FL_OK) return f
         }
-        if (latencyMiss < 4 || tick % 30 == 0) {
-            latencyFps()?.let { latencyMiss = 0; return it }
-            latencyMiss++
+        current?.let { s ->
+            val f = s.run()
+            if (f != null) { s.miss = 0; return f }
+            if (++s.miss < 10) return null
+            current = null
         }
-        return timeStatsFps()
+        for (s in sources) {
+            if (s.miss >= 4 && tick % 30 != 0) continue
+            val f = s.run()
+            if (f != null) { s.miss = 0; current = s; return f }
+            s.miss++
+        }
+        return null
+    }
+
+    private var tlPkg: String? = null
+    private var tlPids: Set<Int> = emptySet()
+    private var tlAge = 0
+    private var tlLastToken = -1L
+
+    /**
+     * FPS from SurfaceFlinger's FrameTimeline (`--frametimeline -all`): the frames of the game's
+     * process (by pid) that were really presented, over the last ~128 display frames.
+     */
+    private suspend fun timelineFps(): Int? {
+        val pkg = focus() ?: ctx.packageName
+        if (tlPkg != pkg || tlAge++ > 20 || tlPids.isEmpty()) {
+            tlAge = 0; tlPkg = pkg; tlLastToken = -1
+            tlPids = ShellManager.exec("pidof $pkg", 3_000).out.trim().split(Regex("\\s+")).mapNotNull { it.toIntOrNull() }.toSet()
+            if (pkg == ctx.packageName) tlPids = tlPids + android.os.Process.myPid()
+        }
+        val r = ShellManager.exec(
+            "dumpsys SurfaceFlinger --frametimeline -all 2>/dev/null | grep -E '^ *(Layer - |Token|Owner Pid|Present State|Actual)'", 5_000,
+        )
+        val res = timelineFrames(r.out, tlPids, pkg) ?: return null
+        // Nothing new since the last sample: the game drew nothing (paused, menu) or the screen is idle.
+        val fps = if (res.second == tlLastToken) 0 else res.first
+        tlLastToken = res.second
+        return fps
     }
 
     private var flPkg: String? = null
@@ -343,6 +384,17 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
                 else -> "Working"
             },
         )
+        timelineFps()
+        kotlinx.coroutines.delay(300)
+        val tl = timelineFps()
+        out += FpsProbe(
+            "Frame timeline", tl?.takeIf { it > 0 },
+            when {
+                tl == null -> "No data"
+                tl == 0 -> "Nothing drawn"
+                else -> "Working"
+            },
+        )
         timeStatsFps()
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             listenerFps(taskId)
@@ -421,8 +473,8 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
         val pkg = focus() ?: ctx.packageName
         if (layerPkg != pkg || layerAge++ > 15) {
             layerAge = 0; layerPkg = pkg; layer = null
-            val list = ShellManager.exec("dumpsys SurfaceFlinger --list", 4_000).out.lines().map { it.trim() }
-                .filter { it.contains(pkg) && !it.startsWith("Bounds") && !it.startsWith("Background") && !it.startsWith("Input") }
+            val list = ShellManager.exec("dumpsys SurfaceFlinger --list", 4_000).out.lines().map { layerName(it.trim()) }
+                .filter { it.contains(pkg) && !it.startsWith("Bounds") && !it.startsWith("Background") && !it.startsWith("Input") && !it.contains("ActivityRecord") }
             layers = rankLayers(list)
         }
         layer?.let { l -> framesOf(l)?.let { return it }; layer = null }
@@ -484,8 +536,58 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
                 it.startsWith("SurfaceView") && it.contains("BLAST") -> 0
                 it.contains("BLAST") -> 1
                 it.startsWith("SurfaceView") -> 2
+                it.startsWith("VRI-") -> 2
                 else -> 3
             }
+        }
+
+        /**
+         * A layer name from `dumpsys SurfaceFlinger --list`. Newer Android (17) prints
+         * `RequestedLayerState{4f6a144 com.app/com.app.Main#89759 parentId=89750}`: the name is the part
+         * ending in `#id`.
+         */
+        internal fun layerName(line: String): String {
+            if (!line.startsWith("RequestedLayerState{")) return line
+            val body = line.removePrefix("RequestedLayerState{").removeSuffix("}")
+            val m = Regex("^(?:[0-9a-f]{5,8} )?(.*?#\\d+)(?: |$)").find(body) ?: return body
+            return m.groupValues[1]
+        }
+
+        /**
+         * FPS of [pids] (or of layers named after [pkg]) from a filtered `--frametimeline -all` dump,
+         * and the newest frame token seen for them. The layer with the most presented frames wins.
+         * Times in the dump share one base, in ms.
+         */
+        internal fun timelineFrames(out: String, pids: Set<Int>, pkg: String): Pair<Int, Long>? {
+            class F(val layer: String) { var pid = -1; var token = -1L; var presented = false }
+            val byLayer = HashMap<String, MutableList<Double>>()
+            var newest = -1L
+            var cur: F? = null
+            for (raw in out.lineSequence()) {
+                val line = raw.trim()
+                when {
+                    line.startsWith("Layer - ") -> cur = F(line.removePrefix("Layer - "))
+                    cur == null -> {}
+                    line.startsWith("Token") -> cur.token = line.substringAfter(':').trim().toLongOrNull() ?: -1
+                    line.startsWith("Owner Pid") -> cur.pid = line.substringAfter(':').trim().toIntOrNull() ?: -1
+                    line.startsWith("Present State") -> cur.presented = line.contains("Presented")
+                    line.startsWith("Actual") && raw.startsWith(" ") -> {
+                        val f = cur
+                        cur = null
+                        val mine = if (pids.isNotEmpty()) f.pid in pids else f.layer.contains(pkg)
+                        if (!mine) continue
+                        if (f.token > newest) newest = f.token
+                        val present = line.split('|').lastOrNull()?.trim()?.toDoubleOrNull() ?: continue
+                        if (f.presented && present > 0) byLayer.getOrPut(f.layer) { ArrayList() } += present
+                    }
+                }
+            }
+            if (newest < 0) return null
+            val times = byLayer.values.maxByOrNull { it.size }?.sorted() ?: return 0 to newest
+            if (times.size < 2) return 0 to newest
+            val span = times.last() - times.first()
+            if (span <= 0) return 0 to newest
+            return Math.round((times.size - 1) * 1000.0 / span).toInt().coerceIn(0, 240) to newest
         }
 
         /**

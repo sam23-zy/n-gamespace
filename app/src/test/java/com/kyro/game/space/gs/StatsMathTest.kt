@@ -101,4 +101,39 @@ class StatsMathTest {
         assertEquals(null to "wait", com.kyro.game.space.gs.monitor.FpsHelper.parse("", now))
         assertTrue(com.kyro.game.space.gs.monitor.FpsHelper.parse("ERR NoSuchMethodError: x", now).second.startsWith("err"))
     }
+
+    @Test
+    fun layerName_android17_form() {
+        assertEquals("com.nox.gamespace/com.kyro.game.space.MainActivity#89759",
+            StatsMonitor.layerName("RequestedLayerState{4f6a144 com.nox.gamespace/com.kyro.game.space.MainActivity#89759 parentId=89750}"))
+        assertEquals("VRI-com.nox.gamespace/com.kyro.game.space.MainActivity#89760",
+            StatsMonitor.layerName("RequestedLayerState{VRI-com.nox.gamespace/com.kyro.game.space.MainActivity#89760 parentId=89759}"))
+        assertEquals("SurfaceView[com.game/com.game.Main](BLAST)#122", StatsMonitor.layerName("SurfaceView[com.game/com.game.Main](BLAST)#122"))
+    }
+
+    private fun tlFrame(layer: String, token: Long, pid: Int, present: Double, state: String = "Presented") = listOf(
+        "Display Frame $token",
+        "Actual  \t|\t     ${present - 10}\t|\t     ${present - 8}\t|\t     $present",
+        "    Layer - TX - $layer",
+        "    Token: $token",
+        "    Owner Pid : $pid",
+        "    Present State : $state",
+        "    Actual  \t|\t      0.00\t|\t      6.59\t|\t     $present",
+    ).joinToString("\n")
+
+    @Test
+    fun timelineFrames_counts_the_games_presented_frames() {
+        // Game (pid 500) at 60 fps on a 120 Hz screen, keyboard (pid 9) at 120, one dropped game frame.
+        val sb = StringBuilder()
+        var token = 1000L
+        for (i in 0 until 120) {
+            val t = 10.0 + i * 8.333
+            sb.append(tlFrame("VRI-InputMethod#1", token++, 9, t)).append('\n')
+            if (i % 2 == 0) sb.append(tlFrame("SurfaceView[com.game/com.game.Main]#7", token++, 500, t, if (i == 40) "Dropped" else "Presented")).append('\n')
+        }
+        val r = StatsMonitor.timelineFrames(sb.toString(), setOf(500), "com.game")!!
+        assertEquals(60.0, r.first.toDouble(), 1.5)
+        assertTrue(r.second > 1000)
+        assertEquals(null, StatsMonitor.timelineFrames(sb.toString(), setOf(77), "com.other"))
+    }
 }
