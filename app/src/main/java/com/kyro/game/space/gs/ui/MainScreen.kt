@@ -251,7 +251,7 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("NOX Game Space", color = GS.Text, fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                    Text("v${BuildConfig.VERSION_NAME} • booster", color = GS.Dim, fontSize = 11.sp)
+                    Text("v${BuildConfig.VERSION_NAME} • Game Space", color = GS.Dim, fontSize = 11.sp)
                 }
                 Row(
                     Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = .05f))
