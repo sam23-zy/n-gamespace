@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyro.game.space.gs.monitor.StatsMonitor
 import com.kyro.game.space.gs.shell.ShellManager
+import kotlinx.coroutines.launch
 
 /**
  * Settings › FPS reader check: tries each way of reading FPS on this phone and shows which one works.
@@ -35,6 +36,8 @@ fun FpsCheckDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var result by remember { mutableStateOf<List<StatsMonitor.FpsProbe>?>(null) }
     var run by remember { mutableIntStateOf(0) }
+    var copying by remember { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val core = ShellManager.status.value.anyGranted
     LaunchedEffect(run) {
         if (!core) return@LaunchedEffect
@@ -76,6 +79,17 @@ fun FpsCheckDialog(onDismiss: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             if (core && result != null) {
+                SmallButton(if (copying) "COLLECTING…" else "COPY DETAILS", primary = false, enabled = !copying) {
+                    copying = true
+                    scope.launch {
+                        val text = StatsMonitor(ctx) { ctx.packageName }.debugReport((ctx as? android.app.Activity)?.taskId)
+                        val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("NOX FPS details", text))
+                        copying = false
+                        ctx.toast("Copied. Paste it in a message to the developer.")
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
                 SmallButton("AGAIN", primary = false) { run++ }
                 Spacer(Modifier.width(8.dp))
             }

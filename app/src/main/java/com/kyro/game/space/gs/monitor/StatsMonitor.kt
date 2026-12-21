@@ -356,7 +356,7 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
                 "FPS listener", fl?.takeIf { it > 0 },
                 when {
                     fl != null && fl > 0 -> "Working"
-                    flNote.startsWith("err") -> "Not supported on this phone"
+                    flNote.startsWith("err") -> flNote.removePrefix("err:").trim().take(140)
                     fl == 0 -> "Nothing drawn"
                     else -> "No answer"
                 },
@@ -368,6 +368,39 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
         close()
         out += FpsProbe("TimeStats", ts?.takeIf { it > 0 }, if (tsLayer == null) "No data" else if (ts == null || ts == 0) "Nothing drawn" else "Working")
         out
+    }
+
+    /**
+     * Raw output of every FPS source on this phone, for the "Copy details" button of the FPS check:
+     * sent to the developer when no source works, so the right one can be added.
+     */
+    suspend fun debugReport(taskId: Int?): String = withContext(Dispatchers.IO) {
+        val pkg = focus() ?: ctx.packageName
+        val apk = ctx.applicationInfo.sourceDir.replace("'", "'\\''")
+        val dbg = "/data/local/tmp/nox_fps_dbg"
+        val cmds = listOf(
+            "device" to "getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.build.display.id; getprop ro.board.platform; id",
+            "sf 1013" to "service call SurfaceFlinger 1013 2>&1 | head -n 3",
+            "layers" to "dumpsys SurfaceFlinger --list 2>&1 | grep -F '$pkg' | head -n 12",
+            "latency" to "L=\$(dumpsys SurfaceFlinger --list 2>/dev/null | grep -F '$pkg' | grep -F BLAST | head -n 1); echo \"layer: \$L\"; dumpsys SurfaceFlinger --latency \"\$L\" 2>&1 | head -n 6",
+            "fps listener" to (if (taskId != null && android.os.Build.VERSION.SDK_INT >= 31)
+                "rm -f $dbg; touch $dbg.alive; CLASSPATH='$apk' timeout 5 /system/bin/app_process /system/bin ${FpsHelper::class.java.name} $taskId $dbg 2>&1 | tail -n 15; echo \"file: \$(cat $dbg 2>&1)\"; rm -f $dbg $dbg.alive $dbg.tmp"
+            else "echo 'not run (task ${taskId ?: "?"}, sdk ${android.os.Build.VERSION.SDK_INT})'"),
+            "timestats" to "dumpsys SurfaceFlinger --timestats -enable 2>&1; sleep 2; dumpsys SurfaceFlinger --timestats -dump -maxlayers 5 2>&1 | head -n 45; dumpsys SurfaceFlinger --timestats -disable 2>&1",
+            "frametimeline" to "dumpsys SurfaceFlinger --frametimeline -all 2>&1 | head -n 70",
+            "mtk fpsgo" to "ls /sys/kernel/fpsgo/fstb 2>&1 | head -n 20; cat /sys/kernel/fpsgo/fstb/fpsgo_status 2>&1 | head -n 10",
+            "mtk ged" to "ls /sys/kernel/ged/hal 2>&1 | head -n 40; cat /sys/kernel/ged/hal/current_fps /sys/kernel/ged/hal/fps 2>&1 | head -n 4",
+            "drm" to "cat /sys/class/drm/sde-crtc-0/measured_fps /sys/class/graphics/fb0/measured_fps 2>&1 | head -n 4",
+            "sf fps lines" to "dumpsys SurfaceFlinger 2>/dev/null | grep -i -E 'fps|frame ?rate' | head -n 20",
+        )
+        buildString {
+            append("NOX FPS details • ${com.kyro.game.space.BuildConfig.VERSION_NAME} • core ${ShellManager.status.value.active}\n")
+            for ((name, cmd) in cmds) {
+                append("\n== ").append(name).append('\n')
+                val r = try { ShellManager.exec(cmd, 15_000) } catch (t: Throwable) { null }
+                append(r?.let { "[exit ${it.code}] " + it.out.trim().take(6_000) } ?: "(no result)").append('\n')
+            }
+        }
     }
 
     /** Puts SurfaceFlinger back as it was (TimeStats off) when sampling ends. */

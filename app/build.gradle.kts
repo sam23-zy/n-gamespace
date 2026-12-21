@@ -13,8 +13,8 @@ android {
     applicationId = "com.nox.gamespace"
     minSdk = 28
     targetSdk = 36
-    versionCode = 11
-    versionName = "1.0.7"
+    versionCode = 12
+    versionName = "1.0.8"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     androidResources.localeFilters.addAll(listOf("en", "in", "id", "ms", "fil", "tl"))

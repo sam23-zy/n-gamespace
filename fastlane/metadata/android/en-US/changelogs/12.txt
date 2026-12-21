@@ -1,0 +1,3 @@
+• FPS reader check shows the exact reason when a source does not work.
+• New "Copy details" button in FPS reader check, to send the FPS details of your phone to the developer.
+• Bug fixes and stability improvements.
