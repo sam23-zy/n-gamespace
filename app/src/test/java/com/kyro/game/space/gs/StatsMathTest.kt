@@ -123,17 +123,29 @@ class StatsMathTest {
 
     @Test
     fun timelineFrames_counts_the_games_presented_frames() {
-        // Game (pid 500) at 60 fps on a 120 Hz screen, keyboard (pid 9) at 120, one dropped game frame.
+        // Game (pid 500, Unity: Token -1) at 60 fps on a 120 Hz screen, keyboard (pid 9) at 120, one dropped frame.
         val sb = StringBuilder()
         var token = 1000L
         for (i in 0 until 120) {
             val t = 10.0 + i * 8.333
             sb.append(tlFrame("VRI-InputMethod#1", token++, 9, t)).append('\n')
-            if (i % 2 == 0) sb.append(tlFrame("SurfaceView[com.game/com.game.Main]#7", token++, 500, t, if (i == 40) "Dropped" else "Presented")).append('\n')
+            if (i % 2 == 0) sb.append(tlFrame("SurfaceView[com.game/com.game.Main]#7", -1, 500, t, if (i == 40) "Dropped" else "Presented")).append('\n')
         }
         val r = StatsMonitor.timelineFrames(sb.toString(), setOf(500), "com.game")!!
-        assertEquals(60.0, r.first.toDouble(), 1.5)
-        assertTrue(r.second > 1000)
-        assertEquals(null, StatsMonitor.timelineFrames(sb.toString(), setOf(77), "com.other"))
+        assertTrue(r.found)
+        assertEquals(60.0, r.fps.toDouble(), 2.0)
+        // Another app: frames on screen but none of it.
+        assertEquals(StatsMonitor.Companion.Timeline(0, false), StatsMonitor.timelineFrames(sb.toString(), setOf(77), "com.other"))
+        assertEquals(null, StatsMonitor.timelineFrames("", setOf(500), "com.game"))
+    }
+
+    @Test
+    fun timelineFrames_paused_game_is_zero() {
+        // The game drew until 500 ms, then only the overlay kept drawing for 2 more seconds.
+        val sb = StringBuilder()
+        for (i in 0 until 30) sb.append(tlFrame("SurfaceView[com.game/com.game.Main]#7", -1, 500, 10.0 + i * 16.6)).append('\n')
+        for (i in 0 until 3) sb.append(tlFrame("VRI-com.nox.gamespace#3", 5000L + i, 9, 1500.0 + i * 1000)).append('\n')
+        val r = StatsMonitor.timelineFrames(sb.toString(), setOf(500), "com.game")!!
+        assertEquals(StatsMonitor.Companion.Timeline(0, true), r)
     }
 }

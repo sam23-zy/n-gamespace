@@ -260,7 +260,8 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
     private var tlPkg: String? = null
     private var tlPids: Set<Int> = emptySet()
     private var tlAge = 0
-    private var tlLastToken = -1L
+    private var tlSeen = false
+    private var tlLastHash = 0
 
     /**
      * FPS from SurfaceFlinger's FrameTimeline (`--frametimeline -all`): the frames of the game's
@@ -269,18 +270,23 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
     private suspend fun timelineFps(): Int? {
         val pkg = focus() ?: ctx.packageName
         if (tlPkg != pkg || tlAge++ > 20 || tlPids.isEmpty()) {
-            tlAge = 0; tlPkg = pkg; tlLastToken = -1
+            if (tlPkg != pkg) tlSeen = false
+            tlAge = 0; tlPkg = pkg
             tlPids = ShellManager.exec("pidof $pkg", 3_000).out.trim().split(Regex("\\s+")).mapNotNull { it.toIntOrNull() }.toSet()
             if (pkg == ctx.packageName) tlPids = tlPids + android.os.Process.myPid()
         }
         val r = ShellManager.exec(
-            "dumpsys SurfaceFlinger --frametimeline -all 2>/dev/null | grep -E '^ *(Layer - |Token|Owner Pid|Present State|Actual)'", 5_000,
+            "dumpsys SurfaceFlinger --frametimeline -all 2>/dev/null | grep -E '^ *(Layer - |Owner Pid|Present State|Actual)'", 5_000,
         )
-        val res = timelineFrames(r.out, tlPids, pkg) ?: return null
-        // Nothing new since the last sample: the game drew nothing (paused, menu) or the screen is idle.
-        val fps = if (res.second == tlLastToken) 0 else res.first
-        tlLastToken = res.second
-        return fps
+        val t = timelineFrames(r.out, tlPids, pkg) ?: return null
+        // The game has drawn before but has no frame in the window now: it is paused or in the background.
+        if (!t.found) return if (tlSeen) 0 else null
+        tlSeen = true
+        // The very same dump as last time: nothing at all was drawn in between.
+        val h = r.out.hashCode()
+        val same = h == tlLastHash
+        tlLastHash = h
+        return if (same) 0 else t.fps
     }
 
     private var flPkg: String? = null
@@ -553,41 +559,53 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
             return m.groupValues[1]
         }
 
+        /** What a FrameTimeline dump says about the game: its FPS, and whether it has frames in it at all. */
+        internal data class Timeline(val fps: Int, val found: Boolean)
+
         /**
-         * FPS of [pids] (or of layers named after [pkg]) from a filtered `--frametimeline -all` dump,
-         * and the newest frame token seen for them. The layer with the most presented frames wins.
-         * Times in the dump share one base, in ms.
+         * FPS of [pids] (or of layers named after [pkg]) from a filtered `--frametimeline -all` dump.
+         * Games that draw straight to a SurfaceView (Unity, Unreal) have no vsync token (`Token: -1`), so
+         * frames are matched by owner pid only. The layer with the most presented frames wins; only its
+         * last second counts. When its newest frame is well behind the newest frame on screen, the game
+         * has stopped drawing: 0. Times in the dump share one base, in ms. Null when the dump is empty.
          */
-        internal fun timelineFrames(out: String, pids: Set<Int>, pkg: String): Pair<Int, Long>? {
-            class F(val layer: String) { var pid = -1; var token = -1L; var presented = false }
+        internal fun timelineFrames(out: String, pids: Set<Int>, pkg: String): Timeline? {
+            class F(val layer: String) { var pid = -1; var presented = false }
             val byLayer = HashMap<String, MutableList<Double>>()
-            var newest = -1L
+            var found = false
+            var screenNewest = -1.0
             var cur: F? = null
+            fun last(line: String) = line.split('|').lastOrNull()?.trim()?.toDoubleOrNull()
             for (raw in out.lineSequence()) {
                 val line = raw.trim()
                 when {
                     line.startsWith("Layer - ") -> cur = F(line.removePrefix("Layer - "))
+                    line.startsWith("Actual") && !raw.startsWith(" ") -> last(line)?.let { if (it > screenNewest) screenNewest = it }
                     cur == null -> {}
-                    line.startsWith("Token") -> cur.token = line.substringAfter(':').trim().toLongOrNull() ?: -1
                     line.startsWith("Owner Pid") -> cur.pid = line.substringAfter(':').trim().toIntOrNull() ?: -1
                     line.startsWith("Present State") -> cur.presented = line.contains("Presented")
-                    line.startsWith("Actual") && raw.startsWith(" ") -> {
+                    line.startsWith("Actual") -> {
                         val f = cur
                         cur = null
                         val mine = if (pids.isNotEmpty()) f.pid in pids else f.layer.contains(pkg)
                         if (!mine) continue
-                        if (f.token > newest) newest = f.token
-                        val present = line.split('|').lastOrNull()?.trim()?.toDoubleOrNull() ?: continue
-                        if (f.presented && present > 0) byLayer.getOrPut(f.layer) { ArrayList() } += present
+                        found = true
+                        val present = last(line) ?: continue
+                        if (present > 0) {
+                            if (present > screenNewest) screenNewest = present
+                            if (f.presented) byLayer.getOrPut(f.layer) { ArrayList() } += present
+                        }
                     }
                 }
             }
-            if (newest < 0) return null
-            val times = byLayer.values.maxByOrNull { it.size }?.sorted() ?: return 0 to newest
-            if (times.size < 2) return 0 to newest
-            val span = times.last() - times.first()
-            if (span <= 0) return 0 to newest
-            return Math.round((times.size - 1) * 1000.0 / span).toInt().coerceIn(0, 240) to newest
+            if (!found) return if (screenNewest < 0) null else Timeline(0, false)
+            val times = byLayer.values.maxByOrNull { it.size }?.sorted() ?: return Timeline(0, true)
+            val newest = times.last()
+            if (times.size < 2 || screenNewest - newest > 1_500) return Timeline(0, true)
+            val recent = times.filter { it > newest - 1_000 }
+            val fps = if (times.first() <= newest - 1_000) recent.size
+            else Math.round((times.size - 1) * 1000.0 / (newest - times.first()).coerceAtLeast(1.0)).toInt()
+            return Timeline(fps.coerceIn(0, 240), true)
         }
 
         /**
