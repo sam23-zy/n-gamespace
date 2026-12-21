@@ -39,7 +39,7 @@ fun FpsCheckDialog(onDismiss: () -> Unit) {
     LaunchedEffect(run) {
         if (!core) return@LaunchedEffect
         result = null
-        result = StatsMonitor(ctx) { ctx.packageName }.diagnose()
+        result = StatsMonitor(ctx) { ctx.packageName }.diagnose((ctx as? android.app.Activity)?.taskId)
     }
     GlassDialog(onDismiss, "FPS reader check") {
         Text(

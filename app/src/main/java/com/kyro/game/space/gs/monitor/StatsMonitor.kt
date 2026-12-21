@@ -230,12 +230,55 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
      * after a few empty answers it is only retried now and then, so each sample stays cheap.
      */
     private suspend fun fallbackFps(): Int? {
+        // The SurfaceFlinger FPS listener (Android 12+) once it has answered: it is exact and cheap.
+        if (flState != FL_DEAD) {
+            val f = listenerFps()
+            if (flState == FL_OK) return f
+        }
         if (latencyMiss < 4 || tick % 30 == 0) {
             latencyFps()?.let { latencyMiss = 0; return it }
             latencyMiss++
         }
         return timeStatsFps()
     }
+
+    private var flPkg: String? = null
+    private var flState = FL_NEW
+    private var flTries = 0
+
+    /**
+     * FPS from the SurfaceFlinger FPS listener, through [FpsHelper] started with the active core.
+     * [taskId] is given by the FPS check (NOX's own task); in game it is looked up from the package.
+     */
+    private suspend fun listenerFps(taskId: Int? = null): Int? {
+        if (android.os.Build.VERSION.SDK_INT < 31) { flState = FL_DEAD; return null }
+        val pkg = focus() ?: ctx.packageName
+        if (flPkg != pkg) {
+            flPkg = pkg; flState = FL_NEW; flTries = 0
+            val task = taskId ?: FpsHelper.taskIdOf(
+                ShellManager.exec("am stack list 2>/dev/null; dumpsys activity recents 2>/dev/null | grep 'Task{'", 6_000).out, pkg,
+            )
+            if (task == null) { flPkg = null; return null }
+            ShellManager.exec(FpsHelper.launchCommand(ctx.applicationInfo.sourceDir, task), 6_000)
+            flStarted = true
+            return null
+        }
+        val r = ShellManager.exec("touch ${FpsHelper.ALIVE}; cat ${FpsHelper.OUT} 2>/dev/null", 3_000)
+        val (fps, state) = FpsHelper.parse(r.out, System.currentTimeMillis())
+        flNote = state
+        flStale = if (state == "stale") flStale + 1 else 0
+        if (flStale >= 15) { flStale = 0; flPkg = null } // game restarted in a new task: start over
+        when {
+            state == "ok" -> flState = FL_OK
+            state.startsWith("err") -> flState = FL_DEAD
+            flState == FL_NEW && ++flTries > 8 -> flState = FL_DEAD // never answered
+        }
+        return fps
+    }
+
+    private var flStarted = false
+    private var flStale = 0
+    private var flNote = ""
 
     private var tsOn = false
     private var tsLayer: String? = null
@@ -272,7 +315,7 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
      * Tries every FPS source on the focused app (NOX itself when nothing is focused) for about 3 s,
      * for the FPS check in Settings. Something must be moving on screen meanwhile.
      */
-    suspend fun diagnose(): List<FpsProbe> = withContext(Dispatchers.IO) {
+    suspend fun diagnose(taskId: Int? = null): List<FpsProbe> = withContext(Dispatchers.IO) {
         fun counter(s: String) = Regex("Parcel\\(\\s*([0-9a-fA-F]{8})[\\s')]").find(s)?.groupValues?.get(1)?.toLongOrNull(16)
         val out = ArrayList<FpsProbe>()
         val a = ShellManager.exec("service call SurfaceFlinger 1013", 4_000); val t0 = System.nanoTime()
@@ -301,7 +344,26 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
             },
         )
         timeStatsFps()
-        kotlinx.coroutines.delay(1_500)
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            listenerFps(taskId)
+            var fl: Int? = null
+            for (i in 0 until 6) {
+                kotlinx.coroutines.delay(500)
+                fl = listenerFps(taskId)
+                if (fl != null || flState == FL_DEAD) break
+            }
+            out += FpsProbe(
+                "FPS listener", fl?.takeIf { it > 0 },
+                when {
+                    fl != null && fl > 0 -> "Working"
+                    flNote.startsWith("err") -> "Not supported on this phone"
+                    fl == 0 -> "Nothing drawn"
+                    else -> "No answer"
+                },
+            )
+        } else {
+            kotlinx.coroutines.delay(1_500)
+        }
         val ts = timeStatsFps()
         close()
         out += FpsProbe("TimeStats", ts?.takeIf { it > 0 }, if (tsLayer == null) "No data" else if (ts == null || ts == 0) "Nothing drawn" else "Working")
@@ -310,10 +372,9 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
 
     /** Puts SurfaceFlinger back as it was (TimeStats off) when sampling ends. */
     suspend fun close() {
-        if (!tsOn) return
-        tsOn = false
         try {
-            ShellManager.exec("dumpsys SurfaceFlinger --timestats -disable", 4_000)
+            if (flStarted) { flStarted = false; flPkg = null; ShellManager.exec(FpsHelper.STOP, 4_000) }
+            if (tsOn) { tsOn = false; ShellManager.exec("dumpsys SurfaceFlinger --timestats -disable", 4_000) }
         } catch (_: Throwable) {
         }
     }
@@ -356,6 +417,10 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
     }
 
     companion object {
+        private const val FL_NEW = 0
+        private const val FL_OK = 1
+        private const val FL_DEAD = 2
+
         /**
          * The layer of [pkg] with the most frames in a `--timestats -dump`, and that frame count. Each layer can
          * be listed once per refresh-rate bucket, so its counts are added up.

@@ -80,4 +80,25 @@ class StatsMathTest {
         assertEquals("SurfaceView[com.game/com.game.Main]@0(BLAST)#21" to 1500L, StatsMonitor.timeStatsFrames(dump, "com.game"))
         assertEquals(null, StatsMonitor.timeStatsFrames(dump, "com.missing"))
     }
+
+    @Test
+    fun fpsHelper_task_id_and_parse() {
+        val stack = """
+            RootTask id=31 bounds=[0,0][1268,2756] displayId=0 userId=0
+              taskId=31: com.activision.callofduty.shooter/com.unity3d.player.UnityPlayerActivity bounds=[0,0][1268,2756] userId=0 visible=true
+            RootTask id=1 bounds=[0,0][1268,2756] displayId=0 userId=0
+              taskId=2: com.miui.home/.launcher.Launcher bounds=[0,0][1268,2756] userId=0 visible=false
+        """.trimIndent()
+        assertEquals(31, com.kyro.game.space.gs.monitor.FpsHelper.taskIdOf(stack, "com.activision.callofduty.shooter"))
+        val recents = "  * Recent #0: Task{8a1b2c3 #47 type=standard A=10234:com.game.x}\n  * Recent #1: Task{1 #3 type=home I=com.miui.home/.launcher.Launcher}"
+        assertEquals(47, com.kyro.game.space.gs.monitor.FpsHelper.taskIdOf(recents, "com.game.x"))
+        assertEquals(null, com.kyro.game.space.gs.monitor.FpsHelper.taskIdOf(recents, "com.game"))
+
+        val now = 1_000_000L
+        assertEquals(60 to "ok", com.kyro.game.space.gs.monitor.FpsHelper.parse("${now - 500} 59.7", now))
+        assertEquals(null to "stale", com.kyro.game.space.gs.monitor.FpsHelper.parse("${now - 9_000} 59.7", now))
+        assertEquals(null to "wait", com.kyro.game.space.gs.monitor.FpsHelper.parse("READY 123", now))
+        assertEquals(null to "wait", com.kyro.game.space.gs.monitor.FpsHelper.parse("", now))
+        assertTrue(com.kyro.game.space.gs.monitor.FpsHelper.parse("ERR NoSuchMethodError: x", now).second.startsWith("err"))
+    }
 }

@@ -29,3 +29,8 @@
 # LibADB daemon: launched by app_process by its class name, so keep it from being renamed/removed.
 -keep class com.kyro.game.space.gs.shell.daemon.NoxDaemon { public static void main(java.lang.String[]); *; }
 -keep class com.kyro.game.space.gs.shell.daemon.DaemonProtocol { *; }
+
+# FPS helper: started by app_process by its class name; its listener overrides a hidden
+# framework class (android.view.SurfaceControlFpsListener) that only exists on the phone.
+-keep class com.kyro.game.space.gs.monitor.FpsHelper* { *; }
+-dontwarn android.view.SurfaceControlFpsListener

@@ -1,0 +1,4 @@
+• FPS now uses Android's own frame rate reporting (the same source as the system game dashboard), so it works on more phones, including Android 16.
+• FPS reader check in Settings now also tests this new source.
+• The app is now described as Game Space, not a booster.
+• Bug fixes and stability improvements.

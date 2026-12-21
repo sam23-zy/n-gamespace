@@ -13,8 +13,8 @@ android {
     applicationId = "com.nox.gamespace"
     minSdk = 28
     targetSdk = 36
-    versionCode = 10
-    versionName = "1.0.6"
+    versionCode = 11
+    versionName = "1.0.7"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     androidResources.localeFilters.addAll(listOf("en", "in", "id", "ms", "fil", "tl"))
@@ -123,6 +123,7 @@ configurations.all {
 }
 
 dependencies {
+  compileOnly(project(":hidden-api"))
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.fragment.ktx)
   implementation(libs.androidx.activity.compose)
@@ -159,4 +160,3 @@ dependencies {
 
   "ksp"(libs.androidx.room.compiler)
 }
-

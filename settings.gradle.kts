@@ -26,3 +26,4 @@ dependencyResolutionManagement {
 rootProject.name = "NOX - Game Space"
 
 include(":app")
+include(":hidden-api")

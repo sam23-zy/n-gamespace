@@ -711,6 +711,7 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+FPS listener || Pendengar FPS || Pendengar FPS || FPS listener
 FPS reader check || Cek pembacaan FPS || Semak bacaan FPS || Suriin ang pagbasa ng FPS
 See which way of reading FPS works on this phone || Lihat cara membaca FPS yang berfungsi di HP ini || Lihat cara membaca FPS yang berfungsi pada telefon ini || Tingnan kung aling paraan ng pagbasa ng FPS ang gumagana sa phone na ito
 Tries each way of reading FPS on this phone. The first one that works is used in game. || Mencoba setiap cara membaca FPS di HP ini. Cara pertama yang berfungsi dipakai saat bermain. || Mencuba setiap cara membaca FPS pada telefon ini. Cara pertama yang berfungsi digunakan semasa bermain. || Sinusubukan ang bawat paraan ng pagbasa ng FPS sa phone na ito. Ang unang gumagana ang gagamitin sa laro.
