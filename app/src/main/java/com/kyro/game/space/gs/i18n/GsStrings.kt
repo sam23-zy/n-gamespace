@@ -711,6 +711,8 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Minimum session length || Durasi minimum sesi || Tempoh minimum sesi || Pinakamaikling haba ng session
+Shorter sessions are not saved in the Session report. || Sesi yang lebih pendek tidak disimpan di Laporan sesi. || Sesi yang lebih pendek tidak disimpan dalam Laporan sesi. || Hindi sine-save sa Session report ang mas maiikling session.
 Frame timeline || Linimasa frame || Garis masa bingkai || Frame timeline
 COPY DETAILS || SALIN DETAIL || SALIN BUTIRAN || KOPYAHIN ANG DETALYE
 COLLECTING… || MENGUMPULKAN… || MENGUMPUL… || KINOKOLEKTA…

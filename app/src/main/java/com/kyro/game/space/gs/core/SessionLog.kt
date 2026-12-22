@@ -76,9 +76,9 @@ data class SessionRecord(
 /** History of finished sessions (newest first), kept on the phone only. */
 object SessionLog {
     const val MAX = 60
-    /** Sessions shorter than this are not saved. */
-    const val MIN_MINUTES = 15
-    const val MIN_MS = MIN_MINUTES * 60_000L
+    /** Sessions shorter than this are not saved (Settings › Session, 5 minutes by default). */
+    val minMinutes: Int get() = Prefs.sessionMinMinutes.value
+    val minMs: Long get() = minMinutes * 60_000L
     private var sp: SharedPreferences? = null
     private val _records = MutableStateFlow<List<SessionRecord>>(emptyList())
     val records: StateFlow<List<SessionRecord>> = _records

@@ -115,7 +115,9 @@ class GameBoostService : Service() {
         if (!DataUsage.hasAccess(this)) sh.exec("appops set $packageName GET_USAGE_STATS allow")
 
         val sel = Prefs.settingsFor(pkg)
-        val result = FeatureEngine.apply(this, sh, pkg, sel)
+        val result = FeatureEngine.apply(this, sh, pkg, sel) { done, total, title ->
+            BoostSession.set(SessionState.Applying(pkg, done, total, title.ifBlank { null }))
+        }
         currentPkg = pkg
         currentLabel = label
         meter = if (!Prefs.recordSessions.value) null
@@ -126,6 +128,10 @@ class GameBoostService : Service() {
         BoostSession.set(SessionState.Active(pkg, label, appliedNow, sessionSince))
         notifyActive(label, appliedNow)
 
+        // The overlays are built on the main thread: a moment later, once the game is opening, so Game Space's
+        // own screen does not stutter right as it hands over to the game.
+        delay(600)
+        if (currentPkg != pkg) return@withLock
         sel["hud"]?.let { style -> showHud(style == "compact") }
         showFloating(pkg, label)
         statsJob = scope.launch { sampleLoop(pkg, label) }
@@ -304,7 +310,7 @@ class GameBoostService : Service() {
         val m = meter ?: return null
         meter = null
         val rec = withContext(Dispatchers.IO) { runCatching { m.finish(this@GameBoostService) }.getOrNull() } ?: return null
-        if (rec.durationMs < SessionLog.MIN_MS) return null
+        if (rec.durationMs < SessionLog.minMs) return null
         SessionLog.add(rec)
         return rec
     }

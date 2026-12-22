@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -228,6 +229,8 @@ private fun GameSpaceRoot(ready: Boolean, startPage: Page, startTexture: Boolean
     LaunchedEffect(Unit) {
         val mon = StatsMonitor(ctx)
         while (true) {
+            // While features are being turned on the shell is theirs: no sampling, so they finish sooner and the screen stays still.
+            if (pendingLaunch != null || BoostSession.state.value is SessionState.Applying) { delay(400); continue }
             stats = mon.sample(); history.add(stats); Stamina.refresh(); delay(1000)
         }
     }
@@ -345,13 +348,29 @@ private fun GameSpaceRoot(ready: Boolean, startPage: Page, startTexture: Boolean
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(28.dp), color = accent, strokeWidth = 3.dp)
                         Spacer(Modifier.width(16.dp))
-                        Column {
+                        Column(Modifier.widthIn(min = 200.dp, max = 300.dp)) {
                             Text(if (b != null && !activating) b.title else "ACTIVATING", color = GS.Text, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                            Text(
-                                if (b != null && !activating) b.sub
-                                else "${Prefs.settingsFor(selected).size} features • ${selected?.let { AppRepo.label(ctx, it) } ?: ""}",
-                                color = GS.Dim, fontSize = 12.sp,
-                            )
+                            if (b != null && !activating) Text(b.sub, color = GS.Dim, fontSize = 12.sp)
+                            else {
+                                val label = remember(selected) { selected?.let { AppRepo.label(ctx, it) } ?: "" }
+                                val step = session as? SessionState.Applying
+                                if (step == null || step.total == 0) Text(label, color = GS.Dim, fontSize = 12.sp, maxLines = 1)
+                                else {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(step.current ?: label, color = GS.Dim, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                                        Text("  ${minOf(step.done + 1, step.total)}/${step.total}", color = GS.Faint, fontSize = 12.sp, maxLines = 1)
+                                    }
+                                    val p by androidx.compose.animation.core.animateFloatAsState(
+                                        (step.done + 0.5f).coerceAtMost(step.total.toFloat()) / step.total,
+                                        androidx.compose.animation.core.tween(450), label = "apply",
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        progress = { p }, modifier = Modifier.fillMaxWidth().height(4.dp),
+                                        color = accent, trackColor = Color.White.copy(alpha = .08f), drawStopIndicator = {},
+                                    )
+                                }
+                            }
                         }
                     }
                 }

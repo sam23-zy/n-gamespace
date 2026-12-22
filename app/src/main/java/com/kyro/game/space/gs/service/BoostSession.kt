@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 sealed interface SessionState {
     data object Idle : SessionState
-    data class Applying(val pkg: String) : SessionState
+    /** Features being turned on: [done] of [total] finished, [current] is being applied now. */
+    data class Applying(val pkg: String, val done: Int = 0, val total: Int = 0, val current: String? = null) : SessionState
     data class Active(val pkg: String, val label: String, val features: List<AppliedFeature>, val since: Long) : SessionState
     data class Failed(val pkg: String, val message: String) : SessionState
 }

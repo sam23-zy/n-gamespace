@@ -84,6 +84,7 @@ object Prefs {
         _floating.value = sp.getBoolean("floating", true)
         _hiddenTags.value = sp.getStringSet("hidden_tags", emptySet())?.toSet() ?: emptySet()
         _recordSessions.value = sp.getBoolean("record_sessions", true)
+        _sessionMinMinutes.value = sp.getInt("session_min_minutes", 5).let { if (it in SESSION_MIN_CHOICES) it else 5 }
         _panelAlpha.value = sp.getFloat("panel_alpha", 0.86f).let { if (it < 0.7f) 0.7f else it }
     }
 
@@ -204,6 +205,15 @@ object Prefs {
 
     fun setRecordSessions(v: Boolean) {
         _recordSessions.value = v; sp.edit { putBoolean("record_sessions", v) }
+    }
+
+    /** Sessions shorter than this many minutes are not saved in the Session report. */
+    val SESSION_MIN_CHOICES = listOf(1, 3, 5, 10, 15)
+    private val _sessionMinMinutes = MutableStateFlow(5)
+    val sessionMinMinutes: StateFlow<Int> = _sessionMinMinutes
+
+    fun setSessionMinMinutes(v: Int) {
+        _sessionMinMinutes.value = v; sp.edit { putInt("session_min_minutes", v) }
     }
 
     /** The one-time rating prompt (shown after Game Space is opened) was already shown. */

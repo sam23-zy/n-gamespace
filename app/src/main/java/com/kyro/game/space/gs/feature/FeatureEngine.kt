@@ -83,11 +83,16 @@ object FeatureEngine {
 
     fun isSupported(f: Feature, hasRoot: Boolean): Boolean = sdk >= f.minSdk && (!f.root || hasRoot)
 
-    suspend fun apply(ctx: Context, sh: Shell, pkg: String, sel: Map<String, String>): ApplyResult = mutex.withLock {
+    suspend fun apply(
+        ctx: Context, sh: Shell, pkg: String, sel: Map<String, String>,
+        onStep: (done: Int, total: Int, title: String) -> Unit = { _, _, _ -> },
+    ): ApplyResult = mutex.withLock {
         val out = ArrayList<AppliedFeature>()
         val tx = Tx(sh)
         val byId = LinkedHashMap<String, List<String>>()
         val selected = Features.all.filter { sel.containsKey(it.id) }
+        val work = selected.filter { it.cat != Cat.MONITOR && it.id != "lt_sharp" && it.id != "lt_steps" }
+        var done = 0
         for (f in selected) {
             val v = sel[f.id] ?: continue
             if (f.id == "lt_sharp" || f.id == "lt_steps") continue // part of light_texture
@@ -97,6 +102,7 @@ object FeatureEngine {
             if (!isSupported(f, sh.isRoot)) {
                 out += AppliedFeature(f.id, f.title, v, false, if (f.root) "needs root" else "Android too old"); continue
             }
+            onStep(done, work.size, f.title)
             val before = tx.failures
             val start = tx.undo.size
             val note = try {
@@ -106,7 +112,9 @@ object FeatureEngine {
             }
             byId[f.id] = tx.undo.subList(start, tx.undo.size).toList()
             out += AppliedFeature(f.id, f.title, v, tx.failures == before, note)
+            done++
         }
+        onStep(work.size, work.size, "")
         Prefs.pendingRevert = tx.undo.toList()
         ApplyResult(out, tx.undo.toList(), byId)
     }

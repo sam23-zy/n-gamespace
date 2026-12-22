@@ -44,7 +44,7 @@ fun GameSpaceInfoDialog(onDismiss: () -> Unit) {
         InfoLine(null, "Watch a short ad to get +{0} right away.".replace("{0}", "${Stamina.AD_REWARD}"))
 
         InfoSection("Sessions", GS.Green)
-        InfoLine(null, "A session runs from PLAY until the game is closed. Sessions of {0} minutes or more are saved in Session report on Home.".replace("{0}", "${SessionLog.MIN_MINUTES}"))
+        InfoLine(null, "A session runs from PLAY until the game is closed. Sessions of {0} minutes or more are saved in Session report on Home.".replace("{0}", "${SessionLog.minMinutes}"))
 
         InfoSection("Safety", GS.Cyan)
         InfoLine("Reset to default", "Puts the selected game back to the recommended features.")

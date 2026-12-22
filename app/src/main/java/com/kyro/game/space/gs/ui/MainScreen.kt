@@ -487,6 +487,7 @@ private fun SettingsScreen() {
     val core by ShellManager.status.collectAsState()
     val fx by Prefs.effects.collectAsState()
     val record by Prefs.recordSessions.collectAsState()
+    val minMin by Prefs.sessionMinMinutes.collectAsState()
     var backend by remember { mutableStateOf(Prefs.backend) }
     var autoBg by remember { mutableStateOf(Prefs.autoStopBackground) }
     var console by remember { mutableStateOf(false) }
@@ -544,6 +545,7 @@ private fun SettingsScreen() {
                         autoBg = it; Prefs.autoStopBackground = it
                     }
                     ToggleRow("Record game sessions", "Save a Session report (FPS, temperature, battery, data used) after each game.", record) { Prefs.setRecordSessions(it) }
+                    if (record) SessionMinRow(minMin)
                     ToggleRow("Visual effects", "Animated background, glow and sparks. Turn off on low-end devices.", fx) { Prefs.setEffects(it) }
                 }
                 LanguageCard(Modifier.fillMaxWidth().appear(3))
@@ -607,6 +609,7 @@ private fun SettingsScreen() {
                         autoBg = it; Prefs.autoStopBackground = it
                     }
                     ToggleRow("Record game sessions", "Save a Session report (FPS, temperature, battery, data used) after each game.", record) { Prefs.setRecordSessions(it) }
+                    if (record) SessionMinRow(minMin)
                     ToggleRow("Visual effects", "Animated background, glow and sparks. Turn off on low-end devices.", fx) { Prefs.setEffects(it) }
                 }
                 LanguageCard(Modifier.fillMaxWidth().appear(3))
@@ -661,6 +664,19 @@ private fun PermRow(title: String, desc: String, ok: Boolean, onAllow: () -> Uni
         }
         if (ok) Text("Allowed", color = GS.Green, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         else SmallButton("ALLOW", onClick = onAllow)
+    }
+}
+
+/** Shortest session that is saved in the Session report. */
+@Composable
+private fun SessionMinRow(minutes: Int) {
+    Column(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 8.dp)) {
+        Text("Minimum session length", color = GS.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text("Shorter sessions are not saved in the Session report.", color = GS.Dim, fontSize = 11.sp)
+        Spacer(Modifier.height(6.dp))
+        Segmented(Prefs.SESSION_MIN_CHOICES.map { "$it" to "$it min" }, "$minutes", accent = GS.Amber) {
+            Prefs.setSessionMinMinutes(it.toInt())
+        }
     }
 }
 

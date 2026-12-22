@@ -154,7 +154,7 @@ fun SessionReportCard(modifier: Modifier) {
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text("ⓘ Only sessions of {0} minutes or more are saved.".replace("{0}", "${SessionLog.MIN_MINUTES}"), color = GS.Faint, fontSize = 10.sp)
+        Text("ⓘ Only sessions of {0} minutes or more are saved.".replace("{0}", "${SessionLog.minMinutes}"), color = GS.Faint, fontSize = 10.sp)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -249,7 +249,7 @@ private fun SessionInfo() {
         Spacer(Modifier.height(4.dp))
         listOf(
             "A session starts when you press PLAY in Game Space and ends when the game is closed or you press DISABLE ALL.",
-            "Only sessions of {0} minutes or more are saved. Shorter sessions are not counted.".replace("{0}", "${SessionLog.MIN_MINUTES}"),
+            "Only sessions of {0} minutes or more are saved. Shorter sessions are not counted.".replace("{0}", "${SessionLog.minMinutes}"),
             "Each session keeps FPS (average, 1% low, stability and a chart), temperature, battery, ping, data used and the features that were on.",
             "1% low is the FPS of the slowest moments. Stability is how much of the time the game stayed within 10% of its usual FPS.",
             "USE AGAIN turns those features back on for that game.",
