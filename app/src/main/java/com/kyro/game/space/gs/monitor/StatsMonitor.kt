@@ -223,12 +223,12 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
     }
 
     /** A fallback FPS source and how often in a row it gave nothing. */
-    private class Src(val name: String, val run: suspend () -> Int?) { var miss = 0 }
+    private class Src(val name: String, val retryEvery: Int, val run: suspend () -> Int?) { var miss = 0 }
 
     private val sources = listOf(
-        Src("timeline") { timelineFps() },   // Android 12+ FrameTimeline: works where the others are locked (Android 17)
-        Src("latency") { latencyFps() },
-        Src("timestats") { timeStatsFps() },
+        Src("timeline", 3) { timelineFps() },   // Android 12+ FrameTimeline: works where the others are locked (Android 17)
+        Src("latency", 30) { latencyFps() },
+        Src("timestats", 30) { timeStatsFps() },
     )
     private var current: Src? = null
 
@@ -249,7 +249,7 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
             current = null
         }
         for (s in sources) {
-            if (s.miss >= 4 && tick % 30 != 0) continue
+            if (s.miss >= 4 && tick % s.retryEvery != 0) continue
             val f = s.run()
             if (f != null) { s.miss = 0; current = s; return f }
             s.miss++
@@ -275,18 +275,31 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
             tlPids = ShellManager.exec("pidof $pkg", 3_000).out.trim().split(Regex("\\s+")).mapNotNull { it.toIntOrNull() }.toSet()
             if (pkg == ctx.packageName) tlPids = tlPids + android.os.Process.myPid()
         }
+        val t0 = System.currentTimeMillis()
         val r = ShellManager.exec(
-            "dumpsys SurfaceFlinger --frametimeline -all 2>/dev/null | grep -E '^ *(Layer - |Owner Pid|Present State|Actual)'", 5_000,
+            "dumpsys SurfaceFlinger --frametimeline -all 2>/dev/null | grep -E '^ *(Layer - |Owner Pid|Present State|Actual)'", 8_000,
         )
-        val t = timelineFrames(r.out, tlPids, pkg) ?: return null
-        // The game has drawn before but has no frame in the window now: it is paused or in the background.
-        if (!t.found) return if (tlSeen) 0 else null
-        tlSeen = true
-        // The very same dump as last time: nothing at all was drawn in between.
-        val h = r.out.hashCode()
-        val same = h == tlLastHash
-        tlLastHash = h
-        return if (same) 0 else t.fps
+        val ms = System.currentTimeMillis() - t0
+        val t = timelineFrames(r.out, tlPids, pkg)
+        val fps = when {
+            t == null -> null
+            // The game has drawn before but has no frame in the window now: it is paused or in the background.
+            !t.found -> if (tlSeen) 0 else null
+            else -> {
+                tlSeen = true
+                // The very same dump as last time: nothing at all was drawn in between.
+                val h = r.out.hashCode()
+                val same = h == tlLastHash
+                tlLastHash = h
+                if (same) 0 else t.fps
+            }
+        }
+        logTimeline(
+            "$pkg pids=${tlPids.joinToString(",")} exit=${r.code} ${ms}ms ${r.out.length}ch " +
+                timelineSummary(r.out, tlPids) + " -> ${fps ?: "null"}",
+            fail = fps == null, raw = r.out,
+        )
+        return fps
     }
 
     private var flPkg: String? = null
@@ -453,6 +466,7 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
         )
         buildString {
             append("NOX FPS details • ${com.kyro.game.space.BuildConfig.VERSION_NAME} • core ${ShellManager.status.value.active}\n")
+            append("\n== in-game frame timeline\n").append(timelineLog()).append('\n')
             for ((name, cmd) in cmds) {
                 append("\n== ").append(name).append('\n')
                 val r = try { ShellManager.exec(cmd, 15_000) } catch (t: Throwable) { null }
@@ -557,6 +571,46 @@ class StatsMonitor(private val ctx: Context, private val focus: () -> String? = 
             val body = line.removePrefix("RequestedLayerState{").removeSuffix("}")
             val m = Regex("^(?:[0-9a-f]{5,8} )?(.*?#\\d+)(?: |$)").find(body) ?: return body
             return m.groupValues[1]
+        }
+
+        private val tlLog = ArrayDeque<String>()
+        private val tlFails = ArrayDeque<String>()
+        private var tlRaw = ""
+
+        /** Keeps the last FrameTimeline samples (and failures apart, with the newest failed output) for the FPS details. */
+        private fun logTimeline(line: String, fail: Boolean, raw: String) = synchronized(tlLog) {
+            val e = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + " " + line
+            tlLog.addLast(e); while (tlLog.size > 20) tlLog.removeFirst()
+            if (fail) {
+                tlFails.addLast(e); while (tlFails.size > 15) tlFails.removeFirst()
+                tlRaw = raw.take(1_500)
+            }
+        }
+
+        /** The FrameTimeline samples taken in game, for "Copy details". */
+        fun timelineLog(): String = synchronized(tlLog) {
+            buildString {
+                append("last samples:\n"); tlLog.forEach { append(it).append('\n') }
+                append("failed samples:\n"); tlFails.forEach { append(it).append('\n') }
+                append("newest failed output:\n").append(tlRaw.ifBlank { "(none)" })
+            }
+        }
+
+        /** Counts in a filtered FrameTimeline dump: display frames, surface frames, and frames per owner pid. */
+        internal fun timelineSummary(out: String, pids: Set<Int>): String {
+            var disp = 0; var surf = 0
+            val byPid = HashMap<Int, Int>()
+            for (raw in out.lineSequence()) {
+                val line = raw.trim()
+                when {
+                    line.startsWith("Actual") && !raw.startsWith(" ") -> disp++
+                    line.startsWith("Layer - ") -> surf++
+                    line.startsWith("Owner Pid") -> line.substringAfter(':').trim().toIntOrNull()?.let { byPid[it] = (byPid[it] ?: 0) + 1 }
+                }
+            }
+            val mine = pids.sumOf { byPid[it] ?: 0 }
+            val top = byPid.entries.sortedByDescending { it.value }.take(4).joinToString(",") { "${it.key}:${it.value}" }
+            return "disp=$disp surf=$surf mine=$mine top=[$top]"
         }
 
         /** What a FrameTimeline dump says about the game: its FPS, and whether it has frames in it at all. */
