@@ -30,30 +30,40 @@ class StaminaTest {
     private fun advance(ms: Long) = ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
 
     @Test
-    fun refillsSixtyEveryTwelveHoursUpToMaxThenStops() {
+    fun refillsOnceADayOnlyUpToSixty() {
+        // Starts at 60: the daily cap, so no countdown.
         val start = Stamina.refresh()
         assertEquals(NoxEnergyManager.INITIAL_ENERGY, start.value)
-        assertEquals(12 * h, start.nextInMs)
-
-        advance(11 * h)
-        assertEquals(NoxEnergyManager.INITIAL_ENERGY, Stamina.refresh().value)
-        advance(1 * h)
-        assertEquals(NoxEnergyManager.INITIAL_ENERGY + 60, Stamina.refresh().value)
-
-        advance(12 * h)
-        val full = Stamina.refresh()
-        assertEquals(120, full.value) // never above 120
-        assertEquals(0L, full.nextInMs) // countdown stopped
-
+        assertEquals(0L, start.nextInMs)
         advance(48 * h)
-        assertEquals(120, Stamina.refresh().value)
-        assertEquals(0L, Stamina.state.value.nextInMs)
+        assertEquals(60, Stamina.refresh().value) // never refills above 60 by itself
 
-        // spending from full starts a fresh 12-hour countdown
+        // Playing drops it to 0: a 24-hour countdown starts.
         assertTrue(Stamina.consume())
-        val after = Stamina.state.value
-        assertEquals(60, after.value)
-        assertEquals(12 * h, after.nextInMs)
+        assertEquals(0, Stamina.state.value.value)
+        assertEquals(24 * h, Stamina.state.value.nextInMs)
+        advance(23 * h)
+        assertEquals(0, Stamina.refresh().value)
+        advance(1 * h)
+        val refilled = Stamina.refresh()
+        assertEquals(60, refilled.value)
+        assertEquals(0L, refilled.nextInMs) // back at 60: stopped
+
+        // Days pass: still 60, missed days are not made up for.
+        advance(72 * h)
+        assertEquals(60, Stamina.refresh().value)
+    }
+
+    @Test
+    fun adsGoAboveSixtyAndPlayingFromThereStartsNoCountdown() {
+        Stamina.refresh()
+        Stamina.add(Stamina.AD_REWARD)
+        assertEquals(120, Stamina.refresh().value)
+        assertTrue(Stamina.consume())
+        assertEquals(60, Stamina.state.value.value)
+        assertEquals(0L, Stamina.state.value.nextInMs)
+        assertTrue(Stamina.consume())
+        assertEquals(24 * h, Stamina.state.value.nextInMs)
     }
 
     @Test
@@ -67,15 +77,16 @@ class StaminaTest {
     @Test
     fun editedCountdownGivesNothing() {
         Stamina.refresh()
+        assertTrue(Stamina.consume())
         advance(11 * h)
         Stamina.refresh()
         // someone edits the saved countdown to "almost done"
         val p = ctx.getSharedPreferences("nox_secure_clock", Context.MODE_PRIVATE)
-        p.edit().putLong("p", 12 * h - 1).commit()
+        p.edit().putLong("p", 24 * h - 1).commit()
         advance(1000)
         val s = Stamina.refresh()
-        assertEquals(NoxEnergyManager.INITIAL_ENERGY, s.value)
-        assertEquals(12 * h, s.nextInMs) // signature broken -> countdown restarts
+        assertEquals(0, s.value)
+        assertEquals(24 * h, s.nextInMs) // signature broken -> countdown restarts
     }
 
     @Test

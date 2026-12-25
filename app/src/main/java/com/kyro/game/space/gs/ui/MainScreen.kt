@@ -315,7 +315,8 @@ private fun HomeScreen(onAddGames: () -> Unit) {
                             Box(Modifier.fillMaxWidth(stamina.value / stamina.max.toFloat()).fillMaxHeight().background(Brush.horizontalGradient(listOf(GS.Violet, GS.RedSoft, GS.Amber))))
                         }
                         if (stamina.locked == null && stamina.value < stamina.max) Text(
-                            "+${Stamina.REGEN_AMOUNT} in ${Stamina.fmt(stamina.nextInMs)} • or watch an ad for +${Stamina.AD_REWARD}",
+                            if (stamina.nextInMs > 0) "+${Stamina.REGEN_AMOUNT} in ${Stamina.fmt(stamina.nextInMs)} • or watch an ad for +${Stamina.AD_REWARD}"
+                            else "Watch an ad for +${Stamina.AD_REWARD}",
                             color = GS.Dim, fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp),
                         )
                     }

@@ -711,6 +711,11 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Daily refill done || Isi ulang harian selesai || Isian semula harian selesai || Tapos na ang araw-araw na refill
+watch ads for more || tonton iklan untuk tambah || tonton iklan untuk tambah || manood ng ads para sa dagdag
+Watch an ad for +{0} || Tonton iklan untuk +{0} || Tonton iklan untuk +{0} || Manood ng ad para sa +{0}
+Each PLAY uses {0}. Once a day stamina refills +{1}, up to {2} only. Above {3} (up to {4}) only by watching ads. || Setiap MAIN memakai {0}. Sekali sehari stamina terisi +{1}, hanya sampai {2}. Di atas {3} (sampai {4}) hanya dengan menonton iklan. || Setiap MAIN menggunakan {0}. Sekali sehari stamina diisi +{1}, hanya sehingga {2}. Melebihi {3} (sehingga {4}) hanya dengan menonton iklan. || Bawat LARO ay gumagamit ng {0}. Isang beses kada araw napupuno ang stamina ng +{1}, hanggang {2} lang. Higit sa {3} (hanggang {4}) sa panonood lang ng ads.
++{0} once a day, up to {1} only. Above {2} (up to {3}) only by watching ads. || +{0} sekali sehari, hanya sampai {1}. Di atas {2} (sampai {3}) hanya dengan menonton iklan. || +{0} sekali sehari, hanya sehingga {1}. Melebihi {2} (sehingga {3}) hanya dengan menonton iklan. || +{0} isang beses kada araw, hanggang {1} lang. Higit sa {2} (hanggang {3}) sa panonood lang ng ads.
 Minimum session length || Durasi minimum sesi || Tempoh minimum sesi || Pinakamaikling haba ng session
 Shorter sessions are not saved in the Session report. || Sesi yang lebih pendek tidak disimpan di Laporan sesi. || Sesi yang lebih pendek tidak disimpan dalam Laporan sesi. || Hindi sine-save sa Session report ang mas maiikling session.
 Frame timeline || Linimasa frame || Garis masa bingkai || Frame timeline

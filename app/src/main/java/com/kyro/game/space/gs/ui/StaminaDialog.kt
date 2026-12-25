@@ -50,7 +50,8 @@ fun StaminaDialog(onDismiss: () -> Unit) {
             when {
                 locked -> "Locked"
                 full -> "Full • countdown stopped"
-                else -> "+${Stamina.REGEN_AMOUNT} in ${Stamina.fmt(stamina.nextInMs)} • full in ${Stamina.fmt(stamina.fullInMs)}"
+                stamina.nextInMs <= 0 -> "Daily refill done • watch ads for more"
+                else -> "+${Stamina.REGEN_AMOUNT} in ${Stamina.fmt(stamina.nextInMs)}"
             },
         )
         Spacer(Modifier.height(10.dp))
@@ -67,8 +68,8 @@ fun StaminaDialog(onDismiss: () -> Unit) {
             Spacer(Modifier.height(10.dp))
         }
         Text(
-            "Each PLAY uses ${Stamina.COST}. Stamina refills +${Stamina.REGEN_AMOUNT} every ${Stamina.REGEN_MS / 3_600_000} hours, up to ${Stamina.MAX}. " +
-                "When it is full the countdown stops and starts again after you play.",
+            "Each PLAY uses ${Stamina.COST}. Once a day stamina refills +${Stamina.REGEN_AMOUNT}, up to ${Stamina.REGEN_CAP} only. " +
+                "Above ${Stamina.REGEN_CAP} (up to ${Stamina.MAX}) only by watching ads.",
             color = GS.Dim, fontSize = 12.sp, lineHeight = 17.sp,
         )
         Spacer(Modifier.height(4.dp))

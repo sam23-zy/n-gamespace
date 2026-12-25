@@ -57,7 +57,7 @@ class StaminaMirrorTest {
         val sh = SettingsShell()
         assertEquals(60, Stamina.refresh().value)
         StaminaMirror.sync(ctx, sh)
-        assertEquals(true, Stamina.consume()) // 60 -> 0, 12 h countdown starts
+        assertEquals(true, Stamina.consume()) // 60 -> 0, 24 h countdown starts
         StaminaMirror.sync(ctx, sh)
         ShadowSystemClock.advanceBy(Duration.ofMillis(5 * h))
         Stamina.refresh()
@@ -67,9 +67,9 @@ class StaminaMirrorTest {
         StaminaMirror.sync(ctx, sh)
         val s = Stamina.refresh()
         assertEquals(0, s.value) // back to the real balance
-        assertEquals(7 * h, s.nextInMs) // the countdown kept running
+        assertEquals(19 * h, s.nextInMs) // the countdown kept running
 
-        ShadowSystemClock.advanceBy(Duration.ofMillis(7 * h))
+        ShadowSystemClock.advanceBy(Duration.ofMillis(19 * h))
         assertEquals(60, Stamina.refresh().value)
     }
 

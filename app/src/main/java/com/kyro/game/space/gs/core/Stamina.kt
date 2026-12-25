@@ -14,7 +14,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * @param nextInMs time until the next +[Stamina.REGEN_AMOUNT], 0 when full (the countdown is stopped).
+ * @param nextInMs time until the daily refill, 0 when the countdown is stopped (stamina at [Stamina.REGEN_CAP] or more).
  * @param locked a reason when stamina is locked by the anti-hack checks, null when it is fine.
  */
 data class StaminaInfo(val value: Int, val max: Int, val nextInMs: Long, val fullInMs: Long, val locked: String? = null) {
@@ -23,8 +23,9 @@ data class StaminaInfo(val value: Int, val max: Int, val nextInMs: Long, val ful
 }
 
 /**
- * Stamina: max 120, every game run costs 60, +60 comes back every 12 hours. When stamina is full the
- * 12-hour countdown stops; it starts again from the moment stamina is spent.
+ * Stamina: max 120, every game run costs 60. The countdown refills it once a day, up to 60 only
+ * ([REGEN_CAP]); going above 60 (up to 120) is only possible by watching ads. While stamina is at 60 or
+ * more the 24-hour countdown is stopped; it starts again from the moment stamina drops below 60.
  *
  * Anti-hack / anti-mod:
  * - The balance lives in Nox's signed energy vault ([NoxEnergyManager]): SHA-256 signature tied to the
@@ -39,7 +40,9 @@ object Stamina {
     const val MAX = NoxEnergyManager.MAX_ENERGY
     const val COST = 60
     const val REGEN_AMOUNT = 60
-    const val REGEN_MS = 12 * 3_600_000L
+    /** The daily refill never takes stamina above this; only ads go higher, up to [MAX]. */
+    const val REGEN_CAP = 60
+    const val REGEN_MS = 24 * 3_600_000L
 
     /** Reward for watching an ad (Nox's rewarded ad amount). */
     const val AD_REWARD = NoxEnergyManager.AD_REWARD_ENERGY
@@ -97,23 +100,22 @@ object Stamina {
         var progress = clock?.progress ?: 0L
         when {
             lock != null -> Unit // frozen: nothing is gained while locked
-            v >= MAX -> progress = 0 // full: the countdown is stopped
+            v >= REGEN_CAP -> progress = 0 // at the daily cap or above (ads): the countdown is stopped
             else -> {
                 progress += clock?.let { Tick.trustedDelta(ctx, it, now) } ?: 0L
                 if (progress >= REGEN_MS) {
-                    val periods = (progress / REGEN_MS).toInt()
-                    v = NoxEnergyManager.addEnergy(ctx, periods * REGEN_AMOUNT)
-                    progress -= periods * REGEN_MS
+                    // Once a day, back up to 60 at most: a day missed is not made up for.
+                    v = NoxEnergyManager.addEnergy(ctx, minOf(REGEN_AMOUNT, REGEN_CAP - v))
+                    progress = 0
                 }
-                if (v >= MAX) progress = 0
+                if (v >= REGEN_CAP) progress = 0
             }
         }
         SignedClock.save(ctx, progress.coerceIn(0, REGEN_MS), now)
         val shown = v.coerceIn(0, MAX)
-        val counting = lock == null && shown < MAX
+        val counting = lock == null && shown < REGEN_CAP
         val next = if (counting) REGEN_MS - progress else 0
-        val periodsLeft = (MAX - shown + REGEN_AMOUNT - 1) / REGEN_AMOUNT
-        val full = if (counting) next + (periodsLeft - 1) * REGEN_MS else 0
+        val full = next
         val info = StaminaInfo(shown, MAX, next, full, lock)
         // Keep the backup outside the app data up to date when the balance or the countdown state changes.
         if (lock == null && StaminaMirror.checked(ctx) && lastMirrored != (shown to (next > 0)) && coreReady()) requestSync()
