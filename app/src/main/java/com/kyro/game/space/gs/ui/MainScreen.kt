@@ -495,6 +495,7 @@ private fun SettingsScreen() {
     var privacy by remember { mutableStateOf(false) }
     var gsInfo by remember { mutableStateOf(false) }
     var fpsCheck by remember { mutableStateOf(false) }
+    var colorCheck by remember { mutableStateOf(false) }
     var adb by remember { mutableStateOf(false) }
 
     // Re-check permission status every time the user comes back from a system settings page.
@@ -556,6 +557,7 @@ private fun SettingsScreen() {
                     SectionTitle("Tools", accent = GS.Blue)
                     SettingAction("Shell console", "Run any command through the active core") { console = true }
                     SettingAction("FPS reader check", "See which way of reading FPS works on this phone") { fpsCheck = true }
+                    SettingAction("Color check", "See which screen color controls work on this phone") { colorCheck = true }
                     SettingAction("LibADB / Wireless debugging", "Pair, connect or disconnect") { adb = true }
                     if (com.kyro.game.space.gs.ads.RewardAds.privacyOptionsRequired(ctx)) SettingAction("Ad privacy options", "Review or change your ad consent") {
                         ctx.findActivity()?.let { com.kyro.game.space.gs.ads.RewardAds.showPrivacyOptions(it) }
@@ -618,6 +620,7 @@ private fun SettingsScreen() {
                     SectionTitle("Tools", accent = GS.Blue)
                     SettingAction("Shell console", "Run any command through the active core") { console = true }
                     SettingAction("FPS reader check", "See which way of reading FPS works on this phone") { fpsCheck = true }
+                    SettingAction("Color check", "See which screen color controls work on this phone") { colorCheck = true }
                     SettingAction("LibADB / Wireless debugging", "Pair, connect or disconnect") { adb = true }
                     if (com.kyro.game.space.gs.ads.RewardAds.privacyOptionsRequired(ctx)) SettingAction("Ad privacy options", "Review or change your ad consent") {
                         ctx.findActivity()?.let { com.kyro.game.space.gs.ads.RewardAds.showPrivacyOptions(it) }
@@ -652,6 +655,7 @@ private fun SettingsScreen() {
     if (privacy) PrivacyDialog { privacy = false }
     if (gsInfo) GameSpaceInfoDialog { gsInfo = false }
     if (fpsCheck) FpsCheckDialog { fpsCheck = false }
+    if (colorCheck) ColorCheckDialog { colorCheck = false }
     if (console) ConsoleDialog { console = false }
     if (adb) AdbDialog { adb = false }
 }

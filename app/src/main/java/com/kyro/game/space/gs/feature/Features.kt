@@ -64,10 +64,15 @@ object Features {
         ),
         Feature(
             "game_filter", "Game filter",
-            "Full-screen color filter while you play: brighter shadows to spot enemies, richer colors, sharper contrast or softer warm light. Removed when the game closes.",
+            "Color grading for the whole screen while you play: HDR look, cinematic, vivid, brighter shadows, warm or cool, or your own mix of saturation, contrast, warmth and shadows. Removed when the game closes.",
             Cat.GRAPHICS, experimental = true,
-            options = listOf(Opt("shadow", "Shadow boost"), Opt("vivid", "Vivid"), Opt("contrast", "HD contrast"), Opt("warm", "Eye comfort"), Opt("night", "Night")),
-            defaultOpt = "shadow",
+            options = ColorGrade.PRESETS.map { Opt(it.first, it.second) },
+            defaultOpt = "hdr",
+        ),
+        Feature(
+            "night_light", "Warm screen (Night light)",
+            "Warmer colors through Android's Night light, for phones where Game filter is blocked. Removed when the game closes.",
+            Cat.GRAPHICS, defaultOpt = "50",
         ),
         Feature("skiavk", "HWUI Vulkan", "Vulkan pipeline for app UI rendering.", Cat.GRAPHICS, minSdk = 28, experimental = true),
         Feature("landscape", "Lock landscape", "Disables auto-rotate and locks the screen to landscape.", Cat.GRAPHICS),
@@ -182,7 +187,7 @@ object Features {
      * whether Android's setting is honoured. On other phones the switch turns on but nothing changes.
      */
     val SOME_PHONES = setOf(
-        "refresh", "saturation", "color_mode", "lw_texture", "fps_target", "msaa", "gpu_driver", "game_filter", "skiavk",
+        "refresh", "saturation", "color_mode", "lw_texture", "fps_target", "msaa", "gpu_driver", "game_filter", "night_light", "skiavk",
         "game_mode", "perf_mode", "thermal", "low_latency", "headsup_off", "panel_lock", "touch",
         "light_texture", "lt_sharp", "lt_steps",
         "cpu_gov", "gpu_boost", "top_app", "affinity", "priority", "io_boost",

@@ -143,7 +143,8 @@ fun FloatingBubble(onTap: () -> Unit) {
 private val PANEL_ALPHAS = listOf(0.94f, 0.86f, 0.7f)
 
 private enum class LiveTab(val title: String, val ids: List<String>) {
-    DISPLAY("Display", listOf("refresh", "game_filter", "brightness", "landscape", "hud")),
+    DISPLAY("Display", listOf("refresh", "brightness", "landscape", "hud")),
+    COLOR("Color", listOf("game_filter", "night_light", "color_mode")),
     PERFORMANCE("Performance", listOf("heat_guard", "perf_mode", "thermal", "bg_restrict", "wakelock_off", "protect", "doze_off", "saver_off", "battery_saver", "anim")),
     NETWORK("Network", listOf("low_latency", "scan_off", "bg_data", "mobile_boost", "data_saver_off", "dns")),
     FOCUS("Focus", listOf("dnd", "headsup_off", "panel_lock", "popup_block", "app_block", "screen_on", "touch", "haptic_off")),
@@ -698,7 +699,8 @@ private fun ColumnScope.LiveFeatures(pkg: String, ownScroll: Boolean) {
     Text("Changes apply to the running game right away and are saved for this game.", color = GS.Faint, fontSize = 10.sp, lineHeight = 12.sp)
     Spacer(Modifier.height(4.dp))
     Column(if (ownScroll) Modifier.weight(1f).fillMaxWidth().vScroll() else Modifier.fillMaxWidth()) {
-        cur.ids.mapNotNull { Features[it] }.forEach { f ->
+        if (cur == LiveTab.COLOR) ColorTab(pkg, sel, applied)
+        else cur.ids.mapNotNull { Features[it] }.forEach { f ->
             LiveRow(ctx, pkg, f, sel, applied[f.id], FeatureEngine.isSupported(f, core.hasRoot))
             Divider()
         }

@@ -199,9 +199,23 @@ class LiveUpdateTest {
         FeatureEngine.apply(ctx, sh, "com.game", mapOf("game_filter" to "shadow"))
         val set = sh.log.single { it.startsWith("service call SurfaceFlinger 1015 i32 1") }
         assertEquals(16, Regex(" f ").findAll(set).count())
-        assertTrue(set.endsWith("f 0.0800 f 0.0800 f 0.0800 f 1.0000"))
+        assertEquals(com.kyro.game.space.gs.feature.ColorGrade.command(com.kyro.game.space.gs.feature.ColorGrade.preset("shadow")!!), set)
         FeatureEngine.revert(sh, Prefs.pendingRevert)
         assertEquals("service call SurfaceFlinger 1015 i32 0", sh.log.last())
+    }
+
+    @Test
+    fun changingTheColorGradeDoesNotClearTheScreenInBetween() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val sh = FakeShell()
+        val old = mapOf("game_filter" to "hdr")
+        val r = FeatureEngine.apply(ctx, sh, "com.game", old)
+        val undo = LinkedHashMap(r.undoById)
+        sh.log.clear()
+        FeatureEngine.update(ctx, sh, "com.game", old, mapOf("game_filter" to "c:1.30,1.10,0.20,0.05"), undo, r.applied)
+        assertTrue(sh.log.none { it == "service call SurfaceFlinger 1015 i32 0" }) // no revert flash
+        assertEquals(1, sh.log.count { it.startsWith("service call SurfaceFlinger 1015 i32 1") })
+        assertEquals(listOf("service call SurfaceFlinger 1015 i32 0"), undo["game_filter"])
     }
 
     @Test

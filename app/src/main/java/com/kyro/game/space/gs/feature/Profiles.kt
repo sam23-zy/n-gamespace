@@ -132,6 +132,8 @@ object Profiles {
     }
 
     internal fun safeValue(f: Feature, v: String): String? = when {
+        f.id == "game_filter" -> ColorGrade.decode(v)?.let { ColorGrade.encode(it) }
+        f.id == "night_light" -> v.toIntOrNull()?.coerceIn(0, 100)?.toString()
         f.options.isNotEmpty() -> v.takeIf { x -> f.options.any { it.value == x } }
         f.id == "saturation" -> v.toFloatOrNull()?.takeIf { it in 0.5f..2.5f }?.let { "%.1f".format(java.util.Locale.US, it) }
         f.id == "lw_texture" -> v.toFloatOrNull()?.takeIf { it in 0.3f..1f }?.let { "%.2f".format(java.util.Locale.US, it) }

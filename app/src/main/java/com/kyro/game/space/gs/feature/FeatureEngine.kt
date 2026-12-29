@@ -21,6 +21,9 @@ class Tx(private val sh: Shell, private val base: List<String> = emptyList()) {
     var failures = 0
         private set
 
+    /** The command ran but did not take effect (e.g. refused by the system). */
+    fun markFailed() { failures++ }
+
     // The crash journal always holds every change still in effect: [base] (kept from earlier) + this Tx.
     private fun journal() {
         Prefs.pendingRevert = base + undo
@@ -119,6 +122,9 @@ object FeatureEngine {
         ApplyResult(out, tx.undo.toList(), byId)
     }
 
+    /** Features whose new value simply replaces the old one: no revert in between (see [update]). */
+    private val IN_PLACE = setOf("game_filter", "night_light")
+
     /** Features that are applied together: changing one re-applies the others of its group. */
     private val GROUPS = listOf(
         setOf("light_texture", "lt_sharp", "lt_steps", "gpu_driver", "msaa"),
@@ -138,9 +144,14 @@ object FeatureEngine {
         GROUPS.forEach { g -> if (changed.any { it in g }) changed += g }
         if (changed.isEmpty()) return@withLock applied
 
-        // 1. revert what changed (newest first)
-        for (id in changed) undoById.remove(id)?.asReversed()?.forEach { sh.exec(it) }
-        Prefs.pendingRevert = undoById.values.flatten()
+        // 1. revert what changed (newest first). Features set in place (a new color grade, another warmth)
+        // keep their first undo, so the screen does not flash back to normal between two values.
+        val inPlace = HashMap<String, List<String>>()
+        for (id in changed) {
+            if (id in IN_PLACE && old.containsKey(id) && new.containsKey(id)) { undoById.remove(id)?.let { inPlace[id] = it }; continue }
+            undoById.remove(id)?.asReversed()?.forEach { sh.exec(it) }
+        }
+        Prefs.pendingRevert = undoById.values.flatten() + inPlace.values.flatten()
 
         // 2. apply the new choices
         val fresh = LinkedHashMap<String, AppliedFeature>()
@@ -159,9 +170,10 @@ object FeatureEngine {
             } catch (t: Throwable) {
                 t.message
             }
-            undoById[f.id] = tx.undo.toList()
+            undoById[f.id] = inPlace[f.id]?.takeIf { it.isNotEmpty() } ?: tx.undo.toList()
             fresh[f.id] = AppliedFeature(f.id, f.title, v, tx.failures == 0, note)
         }
+        inPlace.forEach { (id, u) -> if (!undoById.containsKey(id)) undoById[id] = u }
         Prefs.pendingRevert = undoById.values.flatten()
 
         // 3. same order as the feature list
@@ -208,14 +220,25 @@ object FeatureEngine {
                 return "${f}x"
             }
             "game_filter" -> {
-                val m = FILTERS[v] ?: return "unknown filter"
-                tx.run(
-                    "service call SurfaceFlinger 1015 i32 1 " + m.joinToString(" ") { "f " + "%.4f".format(java.util.Locale.US, it) },
-                    "service call SurfaceFlinger 1015 i32 0",
-                )
+                val g = ColorGrade.decode(v) ?: return "unknown filter"
+                val r = tx.run(ColorGrade.command(g), ColorGrade.OFF)
+                if (ColorGrade.refused(r.out)) {
+                    tx.markFailed()
+                    Prefs.setColorSupport(Prefs.COLOR_BLOCKED)
+                    return "blocked on this phone"
+                }
+                Prefs.setColorSupport(Prefs.COLOR_FULL)
                 return null
             }
             "color_mode" -> tx.setting("system", "display_color_mode", v)
+            "night_light" -> {
+                // 0 = a light warm tint, 100 = the warmest; the phone keeps it within what its screen allows.
+                val k = 4500 - (v.toIntOrNull() ?: 50).coerceIn(0, 100) * 19
+                tx.setting("secure", "night_display_color_temperature", "$k")
+                tx.setting("secure", "night_display_auto_mode", "0")
+                tx.setting("secure", "night_display_activated", "1")
+                return "${k}K"
+            }
             "light_texture" -> {
                 val lvl = v.toIntOrNull()?.coerceIn(1, 4) ?: 1
                 if (sel["gpu_driver"] != "angle") routeAngle(tx, pkg)
@@ -451,36 +474,6 @@ object FeatureEngine {
 
     /** Packages stored in the value of App blocker (comma separated). */
     fun blockedApps(v: String?): List<String> = v.orEmpty().split(',').map { it.trim() }.filter { it.contains('.') }.distinct()
-
-    /**
-     * Color matrices of Game filter: 16 floats, column by column, the last column adds a constant
-     * (lifts dark areas). Linear and mild, so the screen never clips badly.
-     */
-    private val FILTERS: Map<String, FloatArray> by lazy {
-        fun mat(r: FloatArray, g: FloatArray, b: FloatArray, off: Float = 0f) = floatArrayOf(
-            r[0], g[0], b[0], 0f,
-            r[1], g[1], b[1], 0f,
-            r[2], g[2], b[2], 0f,
-            off, off, off, 1f,
-        )
-        fun sat(s: Float, c: Float = 1f, off: Float = 0f): FloatArray {
-            val lr = 0.2126f * (1 - s); val lg = 0.7152f * (1 - s); val lb = 0.0722f * (1 - s)
-            return mat(
-                floatArrayOf((lr + s) * c, lg * c, lb * c),
-                floatArrayOf(lr * c, (lg + s) * c, lb * c),
-                floatArrayOf(lr * c, lg * c, (lb + s) * c),
-                off,
-            )
-        }
-        fun tint(r: Float, g: Float, b: Float) = mat(floatArrayOf(r, 0f, 0f), floatArrayOf(0f, g, 0f), floatArrayOf(0f, 0f, b))
-        mapOf(
-            "shadow" to sat(1.05f, 0.90f, 0.08f),
-            "vivid" to sat(1.35f, 1.05f, -0.02f),
-            "contrast" to sat(1.10f, 1.18f, -0.08f),
-            "warm" to tint(1.0f, 0.92f, 0.78f),
-            "night" to tint(0.85f, 0.70f, 0.52f),
-        )
-    }
 
     /** Key of the temporary changes made by the heat guard in a session's undo map. */
     const val HEAT = "heat_guard_on"

@@ -84,6 +84,7 @@ object Prefs {
         _floating.value = sp.getBoolean("floating", true)
         _hiddenTags.value = sp.getStringSet("hidden_tags", emptySet())?.toSet() ?: emptySet()
         _recordSessions.value = sp.getBoolean("record_sessions", true)
+        _colorSupport.value = sp.getString("color_support", "") ?: ""
         _sessionMinMinutes.value = sp.getInt("session_min_minutes", 5).let { if (it in SESSION_MIN_CHOICES) it else 5 }
         _panelAlpha.value = sp.getFloat("panel_alpha", 0.86f).let { if (it < 0.7f) 0.7f else it }
     }
@@ -205,6 +206,17 @@ object Prefs {
 
     fun setRecordSessions(v: Boolean) {
         _recordSessions.value = v; sp.edit { putBoolean("record_sessions", v) }
+    }
+
+    /** Whether full color grading (SurfaceFlinger color matrix) works here: [COLOR_FULL], [COLOR_BLOCKED] or "" (not known yet). */
+    const val COLOR_FULL = "full"
+    const val COLOR_BLOCKED = "blocked"
+    private val _colorSupport = MutableStateFlow("")
+    val colorSupport: StateFlow<String> = _colorSupport
+
+    fun setColorSupport(v: String) {
+        if (_colorSupport.value == v) return
+        _colorSupport.value = v; sp.edit { putString("color_support", v) }
     }
 
     /** Sessions shorter than this many minutes are not saved in the Session report. */

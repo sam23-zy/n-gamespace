@@ -63,6 +63,8 @@ private fun featureLabels(m: Map<String, String>): List<String> = Features.all.f
     val opt = if (f.id == "refresh") "$v Hz" else f.label(v).ifEmpty {
         when (f.id) {
             "saturation" -> "${v}x"
+            "game_filter" -> "Custom"
+            "night_light" -> "$v%"
             "lw_texture" -> "${((v.toFloatOrNull() ?: 1f) * 100).toInt()}%"
             "app_block" -> "{0} apps".replace("{0}", "${com.kyro.game.space.gs.feature.FeatureEngine.blockedApps(v).size}")
             else -> ""

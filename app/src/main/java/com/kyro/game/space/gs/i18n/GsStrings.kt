@@ -711,6 +711,43 @@ Total data || Total data || Jumlah data || Kabuuang data
 {0} FPS || {0} FPS || {0} FPS || {0} FPS
 — = Android did not allow reading data usage. Grant usage access to Game Space. || — = Android tidak mengizinkan membaca pemakaian data. Berikan akses penggunaan ke Game Space. || — = Android tidak membenarkan membaca penggunaan data. Berikan akses penggunaan kepada Game Space. || — = Hindi pinayagan ng Android na basahin ang paggamit ng data. Bigyan ng usage access ang Game Space.
 CLEAR ALL || HAPUS SEMUA || PADAM SEMUA || BURAHIN LAHAT
+Color check || Cek warna || Semakan warna || Color check
+See which screen color controls work on this phone || Lihat kontrol warna layar mana yang berfungsi di HP ini || Lihat kawalan warna skrin mana yang berfungsi pada telefon ini || Tingnan kung aling kontrol ng kulay ng screen ang gumagana sa phone na ito
+Tests which ways of changing the screen colors this phone allows. Only neutral values are sent, so the screen does not change. || Menguji cara mengubah warna layar yang diizinkan HP ini. Hanya nilai netral yang dikirim, jadi layar tidak berubah. || Menguji cara menukar warna skrin yang dibenarkan telefon ini. Hanya nilai neutral dihantar, jadi skrin tidak berubah. || Sinusubok kung aling paraan ng pagpapalit ng kulay ng screen ang pinapayagan ng phone na ito. Neutral na value lang ang ipinapadala, kaya hindi nagbabago ang screen.
+Color matrix (full grading) || Matriks warna (grading penuh) || Matriks warna (grading penuh) || Color matrix (buong grading)
+Not tested while a game session runs || Tidak diuji saat sesi game berjalan || Tidak diuji semasa sesi permainan berjalan || Hindi sinubok habang may tumatakbong game session
+Blocked by Android on this phone || Diblokir Android di HP ini || Disekat oleh Android pada telefon ini || Hinarang ng Android sa phone na ito
+Saturation || Saturasi || Ketepuan || Saturation
+Available || Tersedia || Tersedia || Available
+the screen decides which modes it shows || layar yang menentukan mode yang tampil || skrin yang menentukan mod yang dipaparkan || ang screen ang nagpapasya kung aling mode ang ipapakita
+Night light (warm screen) || Night light (layar hangat) || Night light (skrin hangat) || Night light (mainit na screen)
+Not found on this phone || Tidak ditemukan di HP ini || Tidak dijumpai pada telefon ini || Hindi nakita sa phone na ito
+Phone color settings || Pengaturan warna HP || Tetapan warna telefon || Mga setting ng kulay ng phone
+{0} found || {0} ditemukan || {0} dijumpai || {0} ang nakita
+in Copy details || ada di Copy details || dalam Copy details || nasa Copy details
+None found || Tidak ada || Tiada || Wala
+Full color grading works: open the COLOR tab in the in-game floating panel. || Grading warna penuh berfungsi: buka tab COLOR di floating panel dalam game. || Grading warna penuh berfungsi: buka tab COLOR dalam panel terapung semasa bermain. || Gumagana ang buong color grading: buksan ang COLOR tab sa floating panel habang naglalaro.
+Full grading is blocked on this phone. The COLOR tab offers color mode and Night light instead. || Grading penuh diblokir di HP ini. Tab COLOR menyediakan mode warna dan Night light sebagai gantinya. || Grading penuh disekat pada telefon ini. Tab COLOR menawarkan mod warna dan Night light sebagai ganti. || Naka-block ang buong grading sa phone na ito. Nag-aalok ang COLOR tab ng color mode at Night light bilang kapalit.
+Close the game session and check again to test full grading. || Tutup sesi game lalu cek lagi untuk menguji grading penuh. || Tutup sesi permainan dan semak semula untuk menguji grading penuh. || Isara ang game session at mag-check ulit para masubok ang buong grading.
+Color grading || Grading warna || Grading warna || Color grading
+Warmth || Kehangatan || Kehangatan || Init ng kulay
+Shadows || Bayangan || Bayang || Anino
+Neutral || Netral || Neutral || Neutral
+Warm {0} || Hangat {0} || Hangat {0} || Mainit {0}
+Cool {0} || Dingin {0} || Sejuk {0} || Malamig {0}
+Very high values can wash out bright areas. || Nilai terlalu tinggi bisa membuat area terang jadi pudar. || Nilai terlalu tinggi boleh memudarkan kawasan terang. || Ang sobrang taas na value ay puwedeng magpaputi sa maliliwanag na bahagi.
+Full color grading is blocked on this phone || Grading warna penuh diblokir di HP ini || Grading warna penuh disekat pada telefon ini || Naka-block ang buong color grading sa phone na ito
+Android on this phone does not let apps change the screen colors directly. These options use the phone's own color settings instead. || Android di HP ini tidak mengizinkan aplikasi mengubah warna layar secara langsung. Opsi ini memakai pengaturan warna bawaan HP. || Android pada telefon ini tidak membenarkan aplikasi menukar warna skrin secara terus. Pilihan ini menggunakan tetapan warna telefon sendiri. || Hindi pinapayagan ng Android sa phone na ito na direktang baguhin ng apps ang kulay ng screen. Ginagamit ng mga opsyong ito ang sariling color settings ng phone.
+Saturated || Pekat || Pekat || Saturated
+Warm screen (Night light) || Layar hangat (Night light) || Skrin hangat (Night light) || Mainit na screen (Night light)
+TRY FULL GRADING AGAIN || COBA GRADING PENUH LAGI || CUBA GRADING PENUH SEMULA || SUBUKAN ULIT ANG BUONG GRADING
+HDR look || Tampilan HDR || Rupa HDR || HDR look
+Cinematic || Sinematik || Sinematik || Cinematic
+Bright shadows || Bayangan terang || Bayang terang || Maliwanag na anino
+Color || Warna || Warna || Kulay
+Color grading for the whole screen while you play: HDR look, cinematic, vivid, brighter shadows, warm or cool, or your own mix of saturation, contrast, warmth and shadows. Removed when the game closes. || Grading warna untuk seluruh layar saat bermain: tampilan HDR, sinematik, vivid, bayangan lebih terang, hangat atau dingin, atau racikan sendiri dari saturasi, kontras, kehangatan dan bayangan. Dihapus saat game ditutup. || Grading warna untuk seluruh skrin semasa bermain: rupa HDR, sinematik, terang, bayang lebih cerah, hangat atau sejuk, atau campuran sendiri ketepuan, kontras, kehangatan dan bayang. Dibuang apabila permainan ditutup. || Color grading para sa buong screen habang naglalaro: HDR look, cinematic, vivid, mas maliwanag na anino, mainit o malamig, o sarili mong timpla ng saturation, contrast, init at anino. Inaalis kapag isinara ang laro.
+Warmer colors through Android's Night light, for phones where Game filter is blocked. Removed when the game closes. || Warna lebih hangat lewat Night light Android, untuk HP yang memblokir Game filter. Dihapus saat game ditutup. || Warna lebih hangat melalui Night light Android, untuk telefon yang menyekat Game filter. Dibuang apabila permainan ditutup. || Mas mainit na kulay sa pamamagitan ng Night light ng Android, para sa phones na naka-block ang Game filter. Inaalis kapag isinara ang laro.
+blocked on this phone || diblokir di HP ini || disekat pada telefon ini || naka-block sa phone na ito
 Daily refill done || Isi ulang harian selesai || Isian semula harian selesai || Tapos na ang araw-araw na refill
 watch ads for more || tonton iklan untuk tambah || tonton iklan untuk tambah || manood ng ads para sa dagdag
 Watch an ad for +{0} || Tonton iklan untuk +{0} || Tonton iklan untuk +{0} || Manood ng ad para sa +{0}
